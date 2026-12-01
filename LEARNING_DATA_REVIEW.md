@@ -1,0 +1,561 @@
+# 学習データ レビュー記録
+
+`quiz-learning-data.js` の内容を一覧にしたもの（`node scripts/learning-data-review.js` で生成。手で編集しない）。
+
+- 登録済みの問題: 144 / 144問
+- 概念: 247件（公式資料で確認済み 210件）
+- サービス: 89件（公式資料で確認済み 82件）
+- 「確認日」は、教材の記述（summary・判断のポイント・比較の事実部分）を、記載のAWS公式ページと照合した日付。記述の一部でもページで直接確認できなかったもの（推論や否定の主張を含む）は未確認とし、理由を `verificationNote` に記録している。未確認の教材は画面に「未検証」と表示される。
+- 作成と検証の手順（仕様書9章）:
+  1. 代表10問は作成者（AI）が作成。残り134問は7つのAIエージェントが約20問ずつ並行して下書きし、作成者が概念・サービスのIDの重複を正規化して統合した。
+  2. 作成に関わっていない4つのAIエージェントが、全144問のタグと選択肢・メッセージの対応、教材の技術的な正しさを独立にレビューした（修正24件：タグの取り違え6件、教材の誤り・不足など）。
+  3. 8つのAIエージェントが、すべての教材をAWS公式ドキュメント（WebFetchで取得）と照合した。誤りや古い記述は修正し、修正後の記述が裏付けられたものを確認済みとした。
+- 限界: 下書き・レビュー・照合はいずれも同系統のAIモデルによるもので、人による確認や別のモデルによる確認はしていない。教材は試験対策の要約で、AWSの仕様・料金・名称は変わるため、確認日以降に古くなる可能性がある。
+
+## 1. 設問別のタグ
+
+| 問題 | 形式 | 正解 | 主概念 | 主要サービス | 誤答・選び忘れ → 概念 |
+|---|---|---|---|---|---|
+| Q001 | 4択1答 | C | iam.ec2-role<br>iam.least-privilege | iam | 誤A→iam.temporary-credentials<br>誤B→iam.workload-identity<br>誤D→iam.least-privilege・vpc.endpoint-policy |
+| Q002 | 4択1答 | D | s3.encryption-enforcement<br>s3.secure-transport<br>iam.cross-account-access | s3, kms | 誤A→iam.cross-account-access<br>誤B→s3.encryption-enforcement・s3.bucket-keys<br>誤C→governance.preventive-vs-detective |
+| Q003 | 4択1答 | D | vpc.gateway-vs-interface-endpoint<br>s3.source-vpce-condition | vpc-endpoint, s3 | 誤A→vpc.gateway-vs-interface-endpoint<br>誤B→vpc.nat-gateway-vs-nat-instance<br>誤C→s3.transfer-acceleration |
+| Q004 | 4択1答 | C | guardduty.threat-detection<br>security.automated-response | guardduty, eventbridge, lambda | 誤A→securityhub.security-standards<br>誤B→inspector.vulnerability-scanning・guardduty.threat-detection<br>誤D→guardduty.threat-detection |
+| Q005 | 4択1答 | D | s3.encryption-options<br>kms.aws-managed-vs-customer-managed | s3, kms | 誤A→s3.encryption-options<br>誤B→kms.aws-managed-vs-customer-managed<br>誤C→s3.encryption-options |
+| Q006 | 4択1答 | B | secretsmanager.rotation-strategies | secrets-manager, rds | 誤A→secretsmanager.vs-parameter-store<br>誤C→secretsmanager.rotation-strategies<br>誤D→iam.least-privilege・secretsmanager.rotation-strategies |
+| Q007 | 5択2答 | C,E | waf.managed-rule-groups | waf | 誤A→waf.managed-rule-groups<br>誤B→waf.managed-rule-groups<br>誤D→waf.managed-rule-groups<br>漏C→waf.managed-rule-groups<br>漏E→waf.managed-rule-groups |
+| Q008 | 4択1答 | A | shield.standard-vs-advanced | shield | 誤B→shield.standard-vs-advanced<br>誤C→network-firewall.use-cases・shield.standard-vs-advanced<br>誤D→waf.rate-based-rules・shield.standard-vs-advanced |
+| Q009 | 6択3答 | A,D,E | cloudtrail.organization-trail<br>s3.object-lock-modes<br>cloudtrail.cross-account-delivery | cloudtrail, s3 | 誤B→s3.object-lock-modes・org.scp-scope<br>誤C→logging.cloudtrail-vs-config<br>誤F→cloudtrail.organization-trail<br>漏A→cloudtrail.cross-account-delivery<br>漏D→s3.object-lock-modes<br>漏E→cloudtrail.organization-trail |
+| Q010 | 4択1答 | D | config.rules-remediation | config, systems-manager | 誤A→governance.preventive-vs-detective<br>誤B→config.rules-remediation<br>誤C→trusted-advisor.checks |
+| Q011 | 4択1答 | B | securityhub.cross-region-aggregation<br>securityhub.security-standards | security-hub | 誤A→securityhub.cross-region-aggregation<br>誤C→securityhub.security-standards<br>誤D→securityhub.security-standards |
+| Q012 | 4択1答 | A | inspector.vulnerability-scanning | inspector | 誤B→trusted-advisor.checks<br>誤C→inspector.vulnerability-scanning<br>誤D→guardduty.threat-detection・inspector.vulnerability-scanning |
+| Q013 | 4択1答 | B | macie.discovery-methods<br>macie.custom-data-identifiers | macie | 誤A→macie.discovery-methods<br>誤C→macie.custom-data-identifiers<br>誤D→macie.discovery-methods |
+| Q014 | 4択1答 | D | org.scp-scope<br>org.region-restriction | organizations | 誤A→org.scp-scope<br>誤B→iam.permissions-boundary・org.scp-scope<br>誤C→governance.preventive-vs-detective |
+| Q015 | 4択1答 | A | iam.permissions-boundary | iam | 誤B→governance.preventive-vs-detective<br>誤C→iam.access-analyzer-policy-generation<br>誤D→org.scp-scope・iam.permissions-boundary |
+| Q016 | 4択1答 | D | vpc.sharing | ram, vpc | 誤A→vpc.sharing<br>誤B→vpc.sharing・transit-gateway.use-cases<br>誤C→vpc.sharing |
+| Q017 | 5択2答 | B,E | vpc.security-group-vs-nacl<br>vpc.security-group-references | vpc | 誤A→vpc.security-group-vs-nacl<br>誤C→vpc.security-group-vs-nacl<br>誤D→vpc.security-group-vs-nacl<br>漏B→vpc.security-group-vs-nacl<br>漏E→vpc.security-group-references |
+| Q018 | 4択1答 | A | acm.certificate-types-renewal | acm, elb | 誤B→acm.certificate-types-renewal<br>誤C→acm.certificate-types-renewal<br>誤D→acm.certificate-types-renewal |
+| Q019 | 4択1答 | A | identity-center.identity-source | iam-identity-center, directory-service | 誤B→cognito.user-pools<br>誤C→identity-center.identity-source<br>誤D→iam.temporary-credentials |
+| Q020 | 4択1答 | D | iam.cross-account-access | iam, s3 | 誤A→iam.temporary-credentials<br>誤B→iam.cross-account-access<br>誤C→iam.cross-account-access |
+| Q021 | 4択1答 | D | privatelink.endpoint-services | vpc-endpoint, elb | 誤A→transit-gateway.use-cases<br>誤B→privatelink.endpoint-services<br>誤C→privatelink.endpoint-services |
+| Q022 | 4択1答 | C | kms.key-rotation | kms | 誤A→kms.key-rotation<br>誤B→kms.key-rotation<br>誤D→kms.key-rotation |
+| Q023 | 4択1答 | D | s3.object-lock-modes | s3 | 誤A→s3.object-lock-modes<br>誤B→s3.object-lock-modes<br>誤C→s3.mfa-delete |
+| Q024 | 5択2答 | D,E | s3.mfa-delete | s3 | 誤A→s3.mfa-delete・s3.object-lock-modes<br>誤B→s3.mfa-delete<br>誤C→config.managed-rules<br>漏D→s3.mfa-delete<br>漏E→s3.mfa-delete |
+| Q025 | 4択1答 | B | vpc.flow-logs<br>athena.serverless-s3-query | vpc, athena | 誤A→vpc.traffic-mirroring<br>誤C→logging.cloudtrail-vs-flow-logs<br>誤D→guardduty.threat-detection |
+| Q026 | 4択1答 | A | detective.behavior-graph | detective | 誤B→athena.serverless-s3-query・detective.behavior-graph<br>誤C→securityhub.insights<br>誤D→cloudtrail.lake |
+| Q027 | 4択1答 | C | network-firewall.use-cases | network-firewall | 誤A→waf.protected-resources<br>誤B→route53.dns-firewall・network-firewall.use-cases<br>誤D→guardduty.threat-detection・governance.preventive-vs-detective |
+| Q028 | 4択1答 | C | cognito.user-pool-vs-identity-pool<br>apigw.authorizers | cognito, api-gateway | 誤A→identity-center.workforce-access<br>誤B→cognito.user-pool-vs-identity-pool<br>誤D→architecture.managed-services |
+| Q029 | 4択1答 | B | secretsmanager.vs-parameter-store<br>systems-manager.parameter-store-tiers | secrets-manager, systems-manager | 誤A→secretsmanager.vs-parameter-store<br>誤C→secretsmanager.vs-parameter-store<br>誤D→systems-manager.parameter-store-tiers・secretsmanager.vs-parameter-store |
+| Q030 | 4択1答 | B | iam.access-analyzer-external-access | iam-access-analyzer | 誤A→config.managed-rules<br>誤C→trusted-advisor.security-checks<br>誤D→iam.access-analyzer-external-access |
+| Q031 | 4択1答 | B | elb.alb-vs-nlb<br>elb.tls-termination | elb | 誤A→elb.tls-termination・elb.alb-vs-nlb<br>誤C→elb.tls-termination<br>誤D→elb.tls-termination |
+| Q032 | 4択1答 | A | systems-manager.session-manager | systems-manager | 誤B→systems-manager.session-manager<br>誤C→ec2.instance-connect<br>誤D→ec2.instance-connect・systems-manager.session-manager |
+| Q033 | 6択3答 | C,E,F | fms.prerequisites | firewall-manager | 誤A→fms.prerequisites<br>誤B→fms.prerequisites<br>誤D→fms.prerequisites<br>漏C→fms.prerequisites<br>漏E→fms.prerequisites<br>漏F→fms.prerequisites |
+| Q034 | 4択1答 | D | s3.encryption-options | s3 | 誤A→kms.key-material-origin<br>誤B→kms.key-material-origin・s3.encryption-options<br>誤C→s3.encryption-options |
+| Q035 | 5択2答 | A,C | guardduty.protection-plans | guardduty | 誤B→guardduty.protection-plans<br>誤D→guardduty.protection-plans<br>誤E→guardduty.protection-plans<br>漏A→guardduty.protection-plans<br>漏C→guardduty.protection-plans |
+| Q036 | 5択2答 | A,B | waf.managed-rule-groups<br>shield.standard-vs-advanced | waf, shield, cloudfront | 誤C→guardduty.threat-detection<br>誤D→network-firewall.use-cases<br>誤E→inspector.vulnerability-scanning<br>漏A→waf.managed-rule-groups<br>漏B→shield.standard-vs-advanced |
+| Q037 | 4択1答 | B | cloudfront.signed-urls-vs-cookies<br>cloudfront.origin-access-control | cloudfront, s3 | 誤A→cloudfront.signed-urls-vs-cookies<br>誤C→cloudfront.signed-urls-vs-cookies<br>誤D→s3.presigned-urls・cloudfront.signed-urls-vs-cookies |
+| Q038 | 4択1答 | D | cognito.identity-pool-policy-variables<br>cognito.user-pool-vs-identity-pool | cognito, s3, iam | 誤A→s3.presigned-urls<br>誤B→cognito.user-pool-vs-identity-pool<br>誤C→iam.temporary-credentials |
+| Q039 | 4択1答 | B | rds.encrypt-existing-instance | rds, kms | 誤A→rds.encrypt-existing-instance<br>誤C→ebs.default-encryption<br>誤D→rds.encrypt-existing-instance |
+| Q040 | 4択1答 | A | org.scp-scope<br>governance.preventive-vs-detective | organizations | 誤B→org.scp-scope・iam.permissions-boundary<br>誤C→governance.preventive-vs-detective<br>誤D→governance.preventive-vs-detective |
+| Q041 | 4択1答 | C | ebs.default-encryption | ebs, kms | 誤A→kms.key-rotation<br>誤B→config.managed-rules・governance.preventive-vs-detective<br>誤D→ebs.default-encryption |
+| Q042 | 4択1答 | A | vpc.endpoint-policy | vpc-endpoint, dynamodb | 誤B→vpc.endpoint-policy<br>誤C→vpc.endpoint-policy<br>誤D→vpc.endpoint-policy・iam.least-privilege |
+| Q043 | 5択2答 | A,C | rds.snapshot-sharing<br>kms.aws-managed-vs-customer-managed | rds, kms | 誤B→rds.snapshot-sharing<br>誤D→kms.aws-managed-vs-customer-managed<br>誤E→rds.snapshot-sharing・kms.aws-managed-vs-customer-managed<br>漏A→kms.aws-managed-vs-customer-managed・rds.snapshot-sharing<br>漏C→rds.snapshot-sharing |
+| Q044 | 4択1答 | B | autoscaling.scaling-policies | ec2-auto-scaling | 誤A→autoscaling.scaling-policies<br>誤C→autoscaling.scaling-policies<br>誤D→autoscaling.scaling-policies |
+| Q045 | 4択1答 | C | elb.load-balancer-types<br>elb.listener-rules | elb | 誤A→elb.load-balancer-types<br>誤B→elb.load-balancer-types<br>誤D→elb.load-balancer-types・elb.listener-rules |
+| Q046 | 4択1答 | A | route53.routing-policies<br>route53.evaluate-target-health | route53 | 誤B→route53.routing-policies<br>誤C→route53.routing-policies<br>誤D→route53.routing-policies |
+| Q047 | 5択2答 | B,D | rds.read-replica-vs-multi-az<br>rds.multi-az-instance-vs-cluster | rds | 誤A→rds.multi-az-instance-vs-cluster<br>誤C→rds.cross-region-read-replica<br>誤E→rds.point-in-time-recovery<br>漏B→rds.read-replica-vs-multi-az<br>漏D→rds.read-replica-vs-multi-az |
+| Q048 | 4択1答 | A | aurora.global-database | aurora | 誤B→rds.cross-region-read-replica・aurora.global-database<br>誤C→dynamodb.global-tables<br>誤D→dms.ongoing-replication |
+| Q049 | 4択1答 | A | dynamodb.global-tables | dynamodb | 誤B→aurora.global-database<br>誤C→elasticache.global-datastore<br>誤D→rds.cross-region-read-replica |
+| Q050 | 4択1答 | C | dynamodb.ttl<br>dynamodb.capacity-modes | dynamodb | 誤A→elasticache.async-replication<br>誤B→dynamodb.dax・dynamodb.capacity-modes<br>誤D→elb.sticky-sessions |
+| Q051 | 4択1答 | C | sqs.decoupling-buffer<br>autoscaling.queue-backlog-scaling | sqs, ec2-auto-scaling | 誤A→apigw.throttling<br>誤B→sqs.decoupling-buffer<br>誤D→messaging.sns-vs-sqs |
+| Q052 | 4択1答 | C | lambda.reserved-concurrency<br>lambda.provisioned-concurrency | lambda | 誤A→lambda.reserved-concurrency<br>誤B→lambda.reserved-concurrency<br>誤D→lambda.provisioned-concurrency |
+| Q053 | 4択1答 | D | ecs.launch-types<br>containers.ecs-vs-eks | ecs, fargate | 誤A→ecs.launch-types<br>誤B→apigw.websocket-api<br>誤C→containers.ecs-vs-eks |
+| Q054 | 5択2答 | C,E | cloudfront.origin-failover<br>s3.replication-rtc | cloudfront, s3 | 誤A→cloudfront.origin-shield<br>誤B→cloudfront.origin-failover<br>誤D→cloudfront.origin-failover・route53.routing-policies<br>漏C→cloudfront.origin-failover<br>漏E→s3.replication-rtc |
+| Q055 | 4択1答 | D | s3.replication-rtc<br>s3.delete-marker-replication | s3 | 誤A→s3.delete-marker-replication<br>誤B→s3.replication-rtc<br>誤C→s3.replication-rtc |
+| Q056 | 4択1答 | B | rds.read-replica-vs-multi-az | rds | 誤A→rds.read-replica-vs-multi-az<br>誤C→elasticache.caching-strategies<br>誤D→rds.vertical-vs-horizontal-scaling |
+| Q057 | 4択1答 | C | kinesis.enhanced-fan-out<br>kinesis.partition-key | kinesis | 誤A→kinesis.enhanced-fan-out<br>誤B→kinesis.partition-key<br>誤D→kinesis.data-retention・messaging.fanout-pattern |
+| Q058 | 4択1答 | C | eventbridge.event-patterns<br>eventbridge.archive-replay | eventbridge | 誤A→stepfunctions.orchestration-vs-choreography<br>誤B→messaging.fanout-pattern<br>誤D→sns.message-filtering・eventbridge.archive-replay |
+| Q059 | 4択1答 | D | stepfunctions.standard-vs-express<br>stepfunctions.callback-task-token<br>stepfunctions.error-handling | step-functions | 誤A→stepfunctions.orchestration-vs-choreography<br>誤B→stepfunctions.standard-vs-express<br>誤C→stepfunctions.orchestration-vs-choreography |
+| Q060 | 4択1答 | B | messaging.fanout-pattern<br>sqs.message-retention | sns, sqs | 誤A→kinesis.data-retention<br>誤C→messaging.fanout-pattern<br>誤D→eventbridge.retry-policy |
+| Q061 | 4択1答 | B | apigw.usage-plans | api-gateway | 誤A→lambda.reserved-concurrency<br>誤C→waf.rate-based-rules<br>誤D→apigw.usage-plans |
+| Q062 | 4択1答 | A | eks.compute-options | eks | 誤B→eks.compute-options<br>誤C→eks.compute-options<br>誤D→eks.compute-options・containers.ecs-vs-eks |
+| Q063 | 4択1答 | B | lambda.event-source-mapping<br>lambda.failure-handling | lambda, dynamodb | 誤A→dynamodb.streams<br>誤C→lambda.event-source-mapping<br>誤D→lambda.failure-handling |
+| Q064 | 4択1答 | C | sqs.visibility-timeout | sqs | 誤A→sqs.fifo-dedup<br>誤B→sqs.polling<br>誤D→sqs.dead-letter-queue |
+| Q065 | 4択1答 | A | autoscaling.lifecycle-hooks | ec2-auto-scaling | 誤B→autoscaling.grace-period-vs-warmup<br>誤C→autoscaling.lifecycle-hooks<br>誤D→autoscaling.grace-period-vs-warmup |
+| Q066 | 5択2答 | B,C | route53.routing-policies<br>dynamodb.global-tables<br>route53.evaluate-target-health | route53, dynamodb | 誤A→s3.replication-rtc<br>誤D→rds.cross-region-read-replica<br>誤E→route53.routing-policies<br>漏B→dynamodb.global-tables<br>漏C→route53.routing-policies・route53.evaluate-target-health |
+| Q067 | 4択1答 | C | elb.deregistration-delay | elb | 誤A→elb.idle-timeout<br>誤B→elb.sticky-sessions<br>誤D→elb.cross-zone-load-balancing |
+| Q068 | 4択1答 | C | elb.weighted-target-groups | elb | 誤A→elb.listener-rules<br>誤B→route53.routing-policies・elb.weighted-target-groups<br>誤D→route53.routing-policies |
+| Q069 | 4択1答 | B | aurora.serverless-v2-capacity | aurora | 誤A→rds.stop-start<br>誤C→ec2.burstable-instances<br>誤D→aurora.serverless-v2-capacity |
+| Q070 | 5択2答 | A,C | s3.versioning<br>s3.lifecycle-rules | s3 | 誤B→s3.versioning<br>誤D→s3.mfa-delete<br>誤E→s3.object-lock-modes<br>漏A→s3.versioning<br>漏C→s3.lifecycle-rules |
+| Q071 | 4択1答 | D | dr.strategies<br>aurora.global-database | aurora, ec2-auto-scaling, elb | 誤A→dr.strategies<br>誤B→dr.strategies<br>誤C→dr.strategies |
+| Q072 | 4択1答 | B | sqs.fifo-ordering<br>sqs.fifo-dedup<br>messaging.idempotency | sqs | 誤A→sqs.fifo-ordering・messaging.idempotency<br>誤C→messaging.idempotency・sqs.fifo-dedup<br>誤D→kinesis.partition-key |
+| Q073 | 4択1答 | C | lambda.destinations-vs-dlq<br>lambda.failure-handling | lambda | 誤A→lambda.destinations-vs-dlq<br>誤B→lambda.event-source-mapping・sqs.dead-letter-queue<br>誤D→lambda.destinations-vs-dlq |
+| Q074 | 5択2答 | B,E | autoscaling.warm-pools<br>autoscaling.lifecycle-hooks | ec2-auto-scaling | 誤A→autoscaling.warm-pools<br>誤C→autoscaling.cooldown<br>誤D→autoscaling.health-checks<br>漏B→autoscaling.lifecycle-hooks<br>漏E→autoscaling.warm-pools |
+| Q075 | 4択1答 | C | backup.cross-account-copy<br>backup.vault-lock-modes | backup, organizations | 誤A→backup.backup-plans<br>誤B→backup.vault-lock-modes・backup.cross-account-copy<br>誤D→backup.cross-account-copy |
+| Q076 | 4択1答 | A | autoscaling.health-checks | ec2-auto-scaling, elb | 誤B→ec2.status-checks<br>誤C→autoscaling.health-checks<br>誤D→autoscaling.health-checks |
+| Q077 | 4択1答 | B | route53.alias-records | route53 | 誤A→route53.alias-records<br>誤C→route53.alias-records<br>誤D→route53.alias-records |
+| Q078 | 6択3答 | A,E,F | sqs.dead-letter-queue<br>lambda.partial-batch-response | sqs, lambda | 誤B→lambda.partial-batch-response<br>誤C→sqs.visibility-timeout<br>誤D→lambda.failure-handling<br>漏A→sqs.dead-letter-queue<br>漏E→lambda.partial-batch-response<br>漏F→sqs.dead-letter-queue |
+| Q079 | 4択1答 | C | dynamodb.point-in-time-recovery<br>backup.cross-account-copy | dynamodb, backup | 誤A→dynamodb.point-in-time-recovery<br>誤B→dynamodb.streams<br>誤D→dynamodb.point-in-time-recovery |
+| Q080 | 4択1答 | C | dynamodb.capacity-modes | dynamodb, api-gateway, lambda | 誤A→aurora.serverless-v2-capacity・dynamodb.capacity-modes<br>誤B→dynamodb.capacity-modes<br>誤D→ecs.service-auto-scaling |
+| Q081 | 4択1答 | B | cloudfront.origin-access-control | cloudfront, s3 | 誤A→global-accelerator.vs-cloudfront<br>誤C→cloudfront.origin-access-control・s3.replication-rtc<br>誤D→s3.transfer-acceleration |
+| Q082 | 4択1答 | B | elasticache.serverless-vs-node-based | elasticache | 誤A→elasticache.serverless-vs-node-based<br>誤C→elasticache.serverless-vs-node-based<br>誤D→dynamodb.dax |
+| Q083 | 4択1答 | A | dynamodb.dax | dynamodb | 誤B→dynamodb.global-tables<br>誤C→elasticache.caching-strategies<br>誤D→dynamodb.dax |
+| Q084 | 4択1答 | C | global-accelerator.vs-cloudfront | global-accelerator | 誤A→global-accelerator.vs-cloudfront<br>誤B→global-accelerator.vs-cloudfront<br>誤D→route53.routing-policies |
+| Q085 | 4択1答 | D | direct-connect.vs-vpn | direct-connect | 誤A→snowball.offline-transfer<br>誤B→direct-connect.vs-vpn<br>誤C→s3.transfer-acceleration |
+| Q086 | 5択2答 | A,D | ebs.volume-types | ebs | 誤B→ebs.volume-types<br>誤C→ebs.volume-types<br>誤E→ebs.volume-types<br>漏A→ebs.volume-types<br>漏D→ebs.volume-types |
+| Q087 | 4択1答 | C | storage.efs-vs-fsx-vs-ebs | efs | 誤A→ebs.multi-attach<br>誤B→storage.efs-vs-fsx-vs-ebs<br>誤D→storage.efs-vs-fsx-vs-ebs |
+| Q088 | 4択1答 | A | storage.efs-vs-fsx-vs-ebs | fsx | 誤B→storage.efs-vs-fsx-vs-ebs<br>誤C→storage.efs-vs-fsx-vs-ebs<br>誤D→storage.efs-vs-fsx-vs-ebs |
+| Q089 | 4択1答 | A | s3.transfer-acceleration<br>s3.multipart-upload | s3 | 誤B→s3.replication-rtc<br>誤C→snowball.offline-transfer<br>誤D→vpc.gateway-endpoint-scope |
+| Q090 | 4択1答 | B | redshift.olap-vs-oltp | redshift | 誤A→redshift.olap-vs-oltp<br>誤C→redshift.olap-vs-oltp<br>誤D→redshift.olap-vs-oltp |
+| Q091 | 4択1答 | C | athena.serverless-s3-query<br>athena.partitioning | athena, glue | 誤A→analytics.service-selection<br>誤B→athena.serverless-s3-query<br>誤D→analytics.service-selection |
+| Q092 | 5択2答 | B,D | emr.node-types-spot<br>emr.instance-fleets | emr, ec2 | 誤A→emr.instance-fleets<br>誤C→emr.node-types-spot<br>誤E→emr.node-types-spot<br>漏B→emr.instance-fleets<br>漏D→emr.node-types-spot |
+| Q093 | 4択1答 | B | glue.crawler-data-catalog<br>glue.serverless-etl | glue | 誤A→lambda.execution-limits<br>誤C→glue.serverless-etl<br>誤D→glue.serverless-etl・glue.crawler-data-catalog |
+| Q094 | 4択1答 | B | cloudwatch.database-insights<br>rds.monitoring-options | cloudwatch, rds | 誤A→rds.monitoring-options<br>誤C→rds.monitoring-options<br>誤D→rds.monitoring-options |
+| Q095 | 4択1答 | B | aurora.custom-endpoints<br>aurora.failover-priority | aurora | 誤A→aurora.cloning<br>誤C→aurora.custom-endpoints<br>誤D→aurora.failover-priority・aurora.custom-endpoints |
+| Q096 | 4択1答 | C | firehose.delivery-and-transform | firehose, redshift | 誤A→firehose.delivery-and-transform<br>誤B→kinesis.streams-vs-firehose<br>誤D→redshift.data-loading |
+| Q097 | 5択2答 | B,C | datasync.online-transfer<br>datasync.verification-incremental | datasync, efs | 誤A→datasync.online-transfer<br>誤D→migration.online-vs-offline<br>誤E→datasync.online-transfer<br>漏B→datasync.verification-incremental<br>漏C→datasync.online-transfer |
+| Q098 | 4択1答 | B | storage-gateway.gateway-types | storage-gateway, s3 | 誤A→storage-gateway.gateway-types<br>誤C→datasync.online-transfer<br>誤D→storage-gateway.gateway-types |
+| Q099 | 4択1答 | D | fsx.lustre-s3-integration<br>storage.efs-vs-fsx-vs-ebs | fsx, s3 | 誤A→storage.efs-vs-fsx-vs-ebs<br>誤B→storage.efs-vs-fsx-vs-ebs<br>誤C→storage.efs-vs-fsx-vs-ebs |
+| Q100 | 5択2答 | B,E | ec2.placement-groups | ec2 | 誤A→ec2.placement-groups<br>誤C→ec2.placement-groups<br>誤D→ec2.placement-groups<br>漏B→ec2.placement-groups<br>漏E→ec2.placement-groups |
+| Q101 | 4択1答 | D | database.purpose-built-selection | neptune | 誤A→database.purpose-built-selection<br>誤B→database.purpose-built-selection<br>誤C→database.purpose-built-selection |
+| Q102 | 4択1答 | D | opensearch.log-analytics | opensearch | 誤A→opensearch.log-analytics<br>誤B→analytics.service-selection<br>誤C→analytics.service-selection |
+| Q103 | 4択1答 | D | documentdb.mongodb-compatibility | documentdb | 誤A→database.purpose-built-selection<br>誤B→documentdb.mongodb-compatibility<br>誤C→documentdb.mongodb-compatibility |
+| Q104 | 4択1答 | A | rds.proxy-connection-pooling | rds, lambda | 誤B→rds.proxy-connection-pooling<br>誤C→rds.proxy-connection-pooling<br>誤D→lambda.reserved-concurrency |
+| Q105 | 4択1答 | A | elasticache.sorted-set-leaderboard | elasticache | 誤B→analytics.service-selection<br>誤C→elasticache.sorted-set-leaderboard<br>誤D→dynamodb.secondary-indexes・elasticache.sorted-set-leaderboard |
+| Q106 | 4択1答 | B | lambda.snapstart | lambda | 誤A→lambda.provisioned-concurrency<br>誤C→lambda.snapstart<br>誤D→lambda.snapstart |
+| Q107 | 4択1答 | D | apigw.caching | api-gateway | 誤A→waf.rate-based-rules<br>誤B→apigw.caching<br>誤C→lambda.reserved-concurrency |
+| Q108 | 4択1答 | B | sagemaker.inference-options | sagemaker | 誤A→sagemaker.inference-options<br>誤C→sagemaker.inference-options<br>誤D→sagemaker.inference-options |
+| Q109 | 5択2答 | A,E | elasticache.cluster-mode | elasticache | 誤B→elasticache.cluster-mode<br>誤C→elasticache.cluster-mode<br>誤D→elasticache.cluster-mode<br>漏A→elasticache.cluster-mode<br>漏E→elasticache.cluster-mode |
+| Q110 | 4択1答 | A | dynamodb.secondary-indexes<br>dynamodb.query-vs-scan | dynamodb | 誤B→dynamodb.secondary-indexes<br>誤C→dynamodb.dax・dynamodb.query-vs-scan<br>誤D→dynamodb.secondary-indexes |
+| Q111 | 4択1答 | B | s3.prefix-request-rate<br>s3.byte-range-fetches | s3 | 誤A→s3.transfer-acceleration<br>誤C→s3.storage-classes<br>誤D→s3.versioning・s3.prefix-request-rate |
+| Q112 | 4択1答 | B | kinesis.capacity-modes | kinesis | 誤A→kinesis.data-retention<br>誤C→kinesis.enhanced-fan-out<br>誤D→messaging.kinesis-vs-sqs |
+| Q113 | 4択1答 | D | aurora.replica-auto-scaling | aurora | 誤A→autoscaling.scheduled-actions<br>誤B→rds.proxy-connection-pooling<br>誤C→aurora.replica-auto-scaling |
+| Q114 | 4択1答 | A | elasticache.caching-strategies | elasticache | 誤B→elasticache.caching-strategies<br>誤C→elasticache.caching-strategies<br>誤D→elasticache.caching-strategies |
+| Q115 | 4択1答 | C | efs.throughput-modes | efs | 誤A→efs.performance-modes<br>誤B→efs.throughput-modes<br>誤D→efs.throughput-modes |
+| Q116 | 4択1答 | A | cost.savings-plans-types<br>ec2.reserved-instance-types | savings-plans, ec2 | 誤B→cost.savings-plans-types<br>誤C→ec2.reserved-instance-types<br>誤D→ec2.reserved-instance-types |
+| Q117 | 4択1答 | B | ec2.spot-instances<br>batch.compute-environments | ec2, batch | 誤A→ec2.burstable-instances<br>誤C→cost.commitment-utilization<br>誤D→cost.savings-plans-types・ec2.spot-instances |
+| Q118 | 4択1答 | D | s3.intelligent-tiering | s3 | 誤A→s3.storage-classes<br>誤B→s3.storage-classes<br>誤C→s3.lifecycle-rules・s3.intelligent-tiering |
+| Q119 | 4択1答 | D | s3.lifecycle-rules<br>s3.storage-classes | s3 | 誤A→s3.intelligent-tiering<br>誤B→s3.storage-classes<br>誤C→s3.storage-classes・s3.lifecycle-rules |
+| Q120 | 4択1答 | B | cost.rightsizing-recommendation-tools | compute-optimizer | 誤A→cost.rightsizing-recommendation-tools<br>誤C→trusted-advisor.cost-optimization-checks<br>誤D→cost.rightsizing-recommendation-tools |
+| Q121 | 4択1答 | C | trusted-advisor.cost-optimization-checks | trusted-advisor | 誤A→trusted-advisor.cost-optimization-checks<br>誤B→cost.cost-tool-selection<br>誤D→trusted-advisor.cost-optimization-checks |
+| Q122 | 4択1答 | D | cost-explorer.granularity-and-grouping<br>cost.cost-tool-selection | cost-explorer | 誤A→cost.cost-tool-selection<br>誤B→cost.cost-tool-selection<br>誤C→cost-explorer.granularity-and-grouping |
+| Q123 | 4択1答 | D | lambda.execution-limits<br>lambda.event-source-mapping<br>cost.serverless-vs-always-on | lambda, sqs, eventbridge | 誤A→cost.serverless-vs-always-on<br>誤B→ec2.spot-instances・cost.serverless-vs-always-on<br>誤C→lambda.execution-limits |
+| Q124 | 4択1答 | A | s3.storage-classes<br>s3.lifecycle-rules | s3 | 誤B→s3.storage-classes<br>誤C→s3.storage-classes<br>誤D→s3.lifecycle-rules |
+| Q125 | 5択2答 | A,D | vpc.peering-vs-transit-gateway<br>vpc.route-table-longest-prefix | vpc, transit-gateway | 誤B→privatelink.endpoint-services<br>誤C→vpc.peering-vs-transit-gateway<br>誤E→vpc.route-table-longest-prefix<br>漏A→vpc.peering-vs-transit-gateway<br>漏D→vpc.route-table-longest-prefix |
+| Q126 | 4択1答 | A | cloudfront.data-transfer-cost | cloudfront, s3 | 誤B→s3.transfer-acceleration<br>誤C→s3.storage-classes<br>誤D→cloudfront.data-transfer-cost |
+| Q127 | 4択1答 | A | rds.reserved-db-instances | aurora | 誤B→rds.reserved-db-instances<br>誤C→aurora.serverless-v2-capacity<br>誤D→cost.savings-plans-types |
+| Q128 | 4択1答 | C | ec2.rightsizing-instance-selection | ec2 | 誤A→ec2.rightsizing-instance-selection<br>誤B→ec2.rightsizing-instance-selection<br>誤D→ec2.rightsizing-instance-selection |
+| Q129 | 4択1答 | B | org.consolidated-billing-discount-sharing | organizations | 誤A→ec2.reserved-instance-types<br>誤C→org.consolidated-billing-discount-sharing<br>誤D→cost.commitment-utilization |
+| Q130 | 5択2答 | A,E | ebs.snapshot-archive<br>ebs.dlm-snapshot-policies | ebs, dlm | 誤B→ebs.volume-types<br>誤C→ebs.snapshot-archive<br>誤D→ebs.dlm-snapshot-policies<br>漏A→ebs.snapshot-archive<br>漏E→ebs.dlm-snapshot-policies |
+| Q131 | 4択1答 | D | autoscaling.predictive-scaling | ec2-auto-scaling | 誤A→autoscaling.scheduled-actions・autoscaling.predictive-scaling<br>誤B→autoscaling.predictive-scaling<br>誤C→cloudfront.dynamic-content-caching |
+| Q132 | 4択1答 | B | ec2.spot-allocation-strategies<br>autoscaling.mixed-instances-policy | ec2, ec2-auto-scaling | 誤A→autoscaling.mixed-instances-policy・ec2.spot-allocation-strategies<br>誤C→ec2.purchasing-options<br>誤D→ec2.spot-allocation-strategies |
+| Q133 | 4択1答 | C | cost.savings-plans-types | savings-plans | 誤A→ec2.reserved-instance-types・cost.savings-plans-types<br>誤B→ec2.reserved-instance-types・cost.savings-plans-types<br>誤D→cost.savings-plans-types |
+| Q134 | 4択1答 | C | s3.incomplete-multipart-upload<br>s3.lifecycle-rules | s3 | 誤A→s3.incomplete-multipart-upload<br>誤B→s3.incomplete-multipart-upload<br>誤D→s3.storage-lens・s3.incomplete-multipart-upload |
+| Q135 | 4択1答 | D | cost.allocation-tags | cost-explorer | 誤A→cost.allocation-tags<br>誤B→cost.allocation-tags<br>誤C→cost.allocation-tags |
+| Q136 | 5択2答 | B,D | lambda.provisioned-concurrency | lambda | 誤A→lambda.provisioned-concurrency<br>誤C→lambda.reserved-concurrency・lambda.provisioned-concurrency<br>誤E→lambda.provisioned-concurrency<br>漏B→lambda.provisioned-concurrency<br>漏D→lambda.provisioned-concurrency |
+| Q137 | 4択1答 | A | s3.storage-lens | s3-storage-lens | 誤B→s3.storage-lens<br>誤C→s3.storage-lens<br>誤D→s3.storage-lens |
+| Q138 | 5択2答 | B,C | ec2.capacity-reservations | ec2 | 誤A→ec2.capacity-reservations<br>誤D→ec2.capacity-reservations・cost.savings-plans-types<br>誤E→ec2.capacity-reservations<br>漏B→ec2.capacity-reservations・cost.savings-plans-types<br>漏C→ec2.capacity-reservations |
+| Q139 | 4択1答 | A | cost.anomaly-detection | cost-anomaly-detection | 誤B→cost.budgets-and-billing-alarms・cost.anomaly-detection<br>誤C→cost.anomaly-detection<br>誤D→cost.budgets-and-billing-alarms |
+| Q140 | 4択1答 | C | cloudwatch-logs.retention<br>s3.storage-classes | cloudwatch-logs, s3, firehose | 誤A→cloudwatch-logs.log-classes<br>誤B→cloudwatch-logs.retention・s3.storage-classes<br>誤D→s3.storage-classes・s3.lifecycle-rules |
+| Q141 | 4択1答 | C | dynamodb.capacity-modes | dynamodb | 誤A→dynamodb.capacity-modes<br>誤B→dynamodb.table-classes<br>誤D→dynamodb.dax・dynamodb.capacity-modes |
+| Q142 | 4択1答 | C | s3.storage-classes<br>s3.lifecycle-rules | s3 | 誤A→s3.storage-classes<br>誤B→s3.storage-classes<br>誤D→s3.storage-classes |
+| Q143 | 4択1答 | C | s3.glacier-retrieval-tiers | s3 | 誤A→s3.lifecycle-rules<br>誤B→s3.glacier-retrieval-tiers<br>誤D→s3.glacier-retrieval-tiers |
+| Q144 | 4択1答 | A | ec2.scheduled-stop-start | ec2, rds | 誤B→cost.savings-plans-types・ec2.scheduled-stop-start<br>誤C→ec2.purchasing-options<br>誤D→cost.budgets-and-billing-alarms・ec2.scheduled-stop-start |
+
+## 2. 概念
+
+| ID | 名称 | 確認日 | 根拠 |
+|---|---|---|---|
+| acm.certificate-types-renewal | ACMの証明書の種類と自動更新 | 2026-12-01 | https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html<br>https://docs.aws.amazon.com/acm/latest/userguide/dns-renewal-validation.html<br>https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html |
+| analytics.service-selection | 分析・検索サービスの選定 | 未確認 | https://docs.aws.amazon.com/athena/latest/ug/what-is.html<br>https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html<br>https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html |
+| apigw.authorizers | API Gatewayのオーソライザーの種類 | 2026-12-01 | https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html<br>https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html |
+| apigw.caching | API Gatewayのキャッシュ | 2026-12-01 | https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-caching.html<br>https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-use-lambda-authorizer.html |
+| apigw.throttling | API Gatewayのスロットリング | 2026-12-01 | https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html |
+| apigw.usage-plans | API Gatewayの使用量プラン | 2026-11-25 | https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html |
+| apigw.websocket-api | API GatewayのWebSocket APIの制約 | 2026-12-01 | https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api.html<br>https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-execution-service-websocket-limits-table.html |
+| architecture.managed-services | マネージドサービスによる運用負荷の削減 | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html<br>https://aws.amazon.com/cognito/ |
+| athena.partitioning | Athenaのパーティションと列指向形式によるスキャン量の削減 | 2026-12-01 | https://docs.aws.amazon.com/athena/latest/ug/partitions.html<br>https://docs.aws.amazon.com/athena/latest/ug/columnar-storage.html |
+| athena.serverless-s3-query | AthenaによるS3上のログ分析 | 2026-12-01 | https://docs.aws.amazon.com/athena/latest/ug/what-is.html<br>https://docs.aws.amazon.com/athena/latest/ug/partitions.html<br>https://docs.aws.amazon.com/detective/latest/userguide/detective-investigation-about.html |
+| aurora.cloning | Auroraのクローン | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Managing.Clone.html |
+| aurora.custom-endpoints | Auroraのエンドポイントの種類（カスタムエンドポイント） | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.Endpoints.html |
+| aurora.failover-priority | Auroraのフェイルオーバーの優先度（昇格の階層） | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html |
+| aurora.global-database | Auroraグローバルデータベース | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html |
+| aurora.replica-auto-scaling | Aurora Auto Scaling（レプリカ数の自動増減） | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Integrating.AutoScaling.Add.html |
+| aurora.serverless-v2-capacity | Aurora Serverless v2の容量設定と自動一時停止 | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html |
+| autoscaling.cooldown | Auto Scalingのクールダウン期間 | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html |
+| autoscaling.grace-period-vs-warmup | ヘルスチェックの猶予期間とインスタンスウォームアップ | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-check-grace-period.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html |
+| autoscaling.health-checks | Auto Scalingグループのヘルスチェックの種類と猶予期間 | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html |
+| autoscaling.lifecycle-hooks | Auto Scalingのライフサイクルフック | 未確認 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html |
+| autoscaling.mixed-instances-policy | Auto Scalingの混合インスタンスポリシー | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/allocation-strategies.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html |
+| autoscaling.predictive-scaling | Auto Scalingの予測スケーリング | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html |
+| autoscaling.queue-backlog-scaling | SQSのバックログに基づくAuto Scaling | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html |
+| autoscaling.scaling-policies | Auto Scalingのスケーリングポリシーの種類 | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/simple-scaling-policies.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html |
+| autoscaling.scheduled-actions | スケジュールされたスケーリングとターゲット追跡 | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/application/userguide/what-is-application-auto-scaling.html<br>https://docs.aws.amazon.com/autoscaling/application/userguide/application-auto-scaling-scheduled-scaling.html |
+| autoscaling.warm-pools | Auto Scalingのウォームプール | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html |
+| backup.backup-plans | AWS Backupのバックアッププランによる一元管理 | 2026-12-01 | https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html<br>https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html |
+| backup.cross-account-copy | AWS Backupのクロスアカウントコピー | 未確認 | https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html |
+| backup.vault-lock-modes | AWS Backup Vault Lockのモード | 2026-12-01 | https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html |
+| batch.compute-environments | AWS Batchのコンピューティング環境 | 2026-12-01 | https://docs.aws.amazon.com/batch/latest/userguide/managed_compute_environments.html<br>https://docs.aws.amazon.com/batch/latest/userguide/job_retries.html |
+| cloudfront.data-transfer-cost | CloudFrontによるデータ転送費用の削減 | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html |
+| cloudfront.dynamic-content-caching | CloudFrontでキャッシュできるコンテンツ | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/ConfiguringCaching.html<br>https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html |
+| cloudfront.origin-access-control | CloudFrontのオリジンアクセスコントロール（OAC） | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html |
+| cloudfront.origin-failover | CloudFrontのオリジンフェイルオーバー | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html |
+| cloudfront.origin-shield | CloudFrontのOrigin Shield | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html |
+| cloudfront.signed-urls-vs-cookies | CloudFrontの署名付きURLと署名付きCookie | 未確認 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html |
+| cloudtrail.cross-account-delivery | 別アカウントのバケットへのログ配信 | 2026-12-01 | https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html<br>https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-receive-logs-from-multiple-accounts.html |
+| cloudtrail.lake | CloudTrail Lake | 2026-12-01 | https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html<br>https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-copy-trail-to-lake-eds.html<br>https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html |
+| cloudtrail.organization-trail | CloudTrailの組織の証跡 | 2026-12-01 | https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html |
+| cloudwatch-logs.log-classes | CloudWatch Logsのログクラス | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html |
+| cloudwatch-logs.retention | CloudWatch Logsの保持期間と長期保管 | 未確認 | https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html |
+| cloudwatch.database-insights | CloudWatch Database Insights（Performance Insights） | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Database-Insights.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html |
+| cognito.identity-pool-policy-variables | IDプールのロールとポリシー変数による利用者ごとの制限 | 未確認 | https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html |
+| cognito.user-pool-vs-identity-pool | CognitoユーザープールとIDプールの違い | 2026-12-01 | https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html<br>https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html |
+| cognito.user-pools | Cognitoユーザープールの用途 | 2026-12-01 | https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html<br>https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-ad.html |
+| config.managed-rules | AWS Configのマネージドルール | 2026-12-01 | https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_use-managed-rules.html<br>https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config-rules.html<br>https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html |
+| config.rules-remediation | Configルールによる検出と自動修復 | 未確認 | https://docs.aws.amazon.com/config/latest/developerguide/remediation.html<br>https://docs.aws.amazon.com/config/latest/developerguide/monitor-config-with-cloudwatchevents.html<br>https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html |
+| containers.ecs-vs-eks | ECSとEKSの使い分け | 2026-12-01 | https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html<br>https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html<br>https://aws.amazon.com/eks/pricing/ |
+| cost-explorer.granularity-and-grouping | Cost Explorerの粒度・グループ化・予測 | 未確認 | https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/ce-filtering.html |
+| cost.allocation-tags | コスト配分タグ | 2026-12-01 | https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html |
+| cost.anomaly-detection | AWS Cost Anomaly Detectionによるコスト異常検知 | 未確認 | https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html |
+| cost.budgets-and-billing-alarms | AWS BudgetsとCloudWatch請求アラーム | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html |
+| cost.commitment-utilization | コミットメントの使用率と実質的な削減 | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html<br>https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html |
+| cost.cost-tool-selection | コスト管理ツールの使い分け | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html |
+| cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | 未確認 | https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html |
+| cost.savings-plans-types | Savings Plansの種類と適用範囲 | 2026-12-01 | https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html |
+| cost.serverless-vs-always-on | 常時稼働のサーバーとサーバーレスの費用比較 | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/welcome.html |
+| database.purpose-built-selection | 目的別データベースの選定 | 2026-12-01 | https://docs.aws.amazon.com/neptune/latest/userguide/intro.html<br>https://docs.aws.amazon.com/documentdb/latest/developerguide/what-is.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html |
+| datasync.online-transfer | DataSyncによるオンラインのデータ転送 | 2026-12-01 | https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html<br>https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html<br>https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html |
+| datasync.verification-incremental | DataSyncの転送データ検証と差分転送 | 2026-12-01 | https://docs.aws.amazon.com/datasync/latest/userguide/configure-data-verification-options.html<br>https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html |
+| detective.behavior-graph | Detectiveの行動グラフによる調査 | 2026-12-01 | https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html<br>https://docs.aws.amazon.com/detective/latest/userguide/detective-source-data-about.html |
+| direct-connect.vs-vpn | Direct ConnectとSite-to-Site VPNの使い分け | 未確認 | https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html<br>https://aws.amazon.com/directconnect/faqs/<br>https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html |
+| dms.ongoing-replication | DMSによる継続的なレプリケーション | 未確認 | https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html |
+| documentdb.mongodb-compatibility | DocumentDBのMongoDB互換性 | 2026-12-01 | https://docs.aws.amazon.com/documentdb/latest/developerguide/what-is.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html |
+| dr.strategies | 災害対策の4つの戦略 | 2026-12-01 | https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html |
+| dynamodb.capacity-modes | DynamoDBのキャパシティモード | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html |
+| dynamodb.dax | DynamoDB Accelerator（DAX） | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.consistency.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html |
+| dynamodb.global-tables | DynamoDBグローバルテーブル | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html |
+| dynamodb.point-in-time-recovery | DynamoDBのポイントインタイムリカバリ | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/PointInTimeRecovery_Howitworks.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/backuprestore_HowItWorksAWS.html |
+| dynamodb.query-vs-scan | DynamoDBのQueryとScan | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-query-scan.html |
+| dynamodb.secondary-indexes | DynamoDBのGSIとLSI | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html |
+| dynamodb.streams | DynamoDB Streams | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/logging-using-cloudtrail.html |
+| dynamodb.table-classes | DynamoDBのテーブルクラス | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.TableClasses.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithTables.tableclasses.html |
+| dynamodb.ttl | DynamoDBのTTL（有効期限） | 未確認 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html |
+| ebs.default-encryption | EBSのデフォルト暗号化 | 未確認 | https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html |
+| ebs.dlm-snapshot-policies | Data Lifecycle Managerのスナップショットポリシー | 2026-12-01 | https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-ami-policy.html<br>https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html |
+| ebs.multi-attach | EBSマルチアタッチ | 2026-12-01 | https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html<br>https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html |
+| ebs.snapshot-archive | EBSスナップショットのアーカイブ階層 | 2026-12-01 | https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html<br>https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-considerations.html |
+| ebs.volume-types | EBSボリュームタイプの選定 | 2026-12-01 | https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html |
+| ec2.burstable-instances | バースト可能なインスタンス | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-standard-mode.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html |
+| ec2.capacity-reservations | EC2オンデマンドキャパシティ予約 | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html |
+| ec2.instance-connect | EC2 Instance ConnectとInstance Connectエンドポイント | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-eic.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-with-ec2-instance-connect-endpoint.html<br>https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html |
+| ec2.placement-groups | EC2の配置グループ（クラスター・スプレッド・パーティション） | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html |
+| ec2.purchasing-options | EC2の購入オプションの使い分け | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html<br>https://aws.amazon.com/ec2/spot/ |
+| ec2.reserved-instance-types | スタンダードとコンバーティブルのリザーブドインスタンス | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/apply_ri.html<br>https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html |
+| ec2.rightsizing-instance-selection | 使用率に基づくインスタンスタイプの選定 | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html<br>https://aws.amazon.com/ec2/graviton/getting-started/ |
+| ec2.scheduled-stop-start | 使わない時間帯のインスタンスの自動停止 | 2026-12-01 | https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html<br>https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html |
+| ec2.spot-allocation-strategies | スポットインスタンスの割り当て戦略 | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-fleet-allocation-strategy.html |
+| ec2.spot-instances | EC2スポットインスタンス | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html<br>https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html |
+| ec2.status-checks | EC2のステータスチェック | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html |
+| ecs.launch-types | ECSのFargateとEC2起動タイプ | 未確認 | https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html<br>https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html<br>https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html |
+| ecs.service-auto-scaling | ECSサービスのAuto Scaling | 未確認 | https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html<br>https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html |
+| efs.performance-modes | EFSのパフォーマンスモード | 2026-12-01 | https://docs.aws.amazon.com/efs/latest/ug/performance.html<br>https://docs.aws.amazon.com/efs/latest/ug/creating-using-create-fs.html |
+| efs.throughput-modes | EFSのスループットモード | 2026-12-01 | https://docs.aws.amazon.com/efs/latest/ug/performance.html |
+| eks.compute-options | EKSのノードの選択肢（マネージド型ノードグループ・セルフマネージド型・Fargate） | 2026-12-01 | https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html<br>https://docs.aws.amazon.com/eks/latest/userguide/fargate.html<br>https://docs.aws.amazon.com/eks/latest/userguide/worker.html |
+| elasticache.async-replication | ElastiCacheのレプリケーションと耐久性 | 2026-12-01 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/AutoFailover.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html |
+| elasticache.caching-strategies | キャッシュの戦略とデータの鮮度 | 2026-12-01 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html |
+| elasticache.cluster-mode | ElastiCache（Redis OSS/Valkey）のクラスターモード | 2026-12-01 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Replication.Redis-RedisCluster.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Shards.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Endpoints.html |
+| elasticache.global-datastore | ElastiCacheのグローバルデータストア | 2026-12-01 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Redis-Global-Datastore.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html |
+| elasticache.serverless-vs-node-based | ElastiCache Serverlessとノードベースのクラスター | 2026-12-01 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html<br>https://docs.aws.amazon.com/autoscaling/application/userguide/services-that-can-integrate-elasticache.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/AutoScaling.html |
+| elasticache.sorted-set-leaderboard | Redis OSS/Valkeyのソート済みセットによるランキング | 未確認 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html |
+| elb.alb-vs-nlb | ALBとNLBの使い分け | 未確認 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html |
+| elb.cross-zone-load-balancing | クロスゾーン負荷分散 | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html |
+| elb.deregistration-delay | ターゲットグループの登録解除の遅延（Connection Draining） | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html |
+| elb.idle-timeout | ロードバランサーの接続アイドルタイムアウト | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html |
+| elb.listener-rules | ALBのリスナールール（パス・ホストベースのルーティング） | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html |
+| elb.load-balancer-types | ALB・NLB・GWLBの使い分け | 未確認 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html |
+| elb.sticky-sessions | ロードバランサーのスティッキーセッション | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html |
+| elb.tls-termination | ロードバランサーでのTLS終端とパススルー | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html |
+| elb.weighted-target-groups | ALBの加重ターゲットグループ | 未確認 | https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html<br>https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html |
+| emr.instance-fleets | EMRのインスタンスフリートと割り当て戦略 | 2026-12-01 | https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-instance-fleet.html<br>https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html |
+| emr.node-types-spot | EMRのノードの種類とスポットインスタンスの使い分け | 2026-12-01 | https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-master-core-task-nodes.html |
+| eventbridge.archive-replay | EventBridgeのアーカイブとリプレイ | 2026-12-01 | https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html<br>https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html |
+| eventbridge.event-patterns | EventBridgeのルールとイベントパターン | 2026-12-01 | https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern-operators.html<br>https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-saas.html<br>https://docs.aws.amazon.com/sns/latest/dg/message-archiving-and-replay-topic-owner.html |
+| eventbridge.retry-policy | EventBridgeのターゲットへの再試行とデッドレターキュー | 2026-12-01 | https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html<br>https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_RetryPolicy.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html |
+| firehose.delivery-and-transform | Firehoseのバッファリング・変換・配信 | 2026-12-01 | https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html<br>https://docs.aws.amazon.com/streams/latest/dev/introduction.html |
+| fms.prerequisites | Firewall Managerの前提条件 | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/join-aws-orgs.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/enable-integration.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/enable-config.html |
+| fsx.lustre-s3-integration | FSx for LustreとS3の連携（データリポジトリの関連付け） | 2026-12-01 | https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html |
+| global-accelerator.vs-cloudfront | Global AcceleratorとCloudFrontの使い分け | 2026-12-01 | https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html<br>https://aws.amazon.com/global-accelerator/faqs/ |
+| glue.crawler-data-catalog | GlueクローラーとData Catalog | 2026-12-01 | https://docs.aws.amazon.com/glue/latest/dg/add-crawler.html<br>https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html |
+| glue.serverless-etl | GlueのサーバーレスETLジョブ | 2026-12-01 | https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html<br>https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format.html<br>https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html |
+| governance.preventive-vs-detective | 予防的な統制と発見的な統制 | 2026-12-01 | https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html<br>https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html<br>https://docs.aws.amazon.com/config/latest/developerguide/remediation.html |
+| guardduty.protection-plans | GuardDutyの保護プラン | 2026-12-01 | https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html |
+| guardduty.threat-detection | GuardDutyによる脅威検出 | 2026-12-01 | https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html<br>https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html<br>https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html |
+| iam.access-analyzer-external-access | IAM Access Analyzerの外部アクセス分析 | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-eventbridge.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-create-external.html |
+| iam.access-analyzer-policy-generation | IAM Access Analyzerのポリシー生成 | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html |
+| iam.cross-account-access | クロスアカウントアクセスの方式 | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html |
+| iam.ec2-role | EC2のIAMロールとインスタンスプロファイル | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html<br>https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html |
+| iam.least-privilege | 最小権限の原則 | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html |
+| iam.permissions-boundary | アクセス許可の境界 | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html<br>https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html |
+| iam.temporary-credentials | 一時的な認証情報と長期的な認証情報 | 未確認 | https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html<br>https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html |
+| iam.workload-identity | ワークロードの場所に応じた認証方式 | 2026-12-01 | https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html |
+| identity-center.identity-source | IAM Identity Centerと外部IDソース | 2026-12-01 | https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-ad.html |
+| identity-center.workforce-access | IAM Identity Centerの用途（従業員向けアクセス管理） | 2026-12-01 | https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html<br>https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html |
+| inspector.vulnerability-scanning | Inspectorによる脆弱性とネットワーク到達性の評価 | 2026-12-01 | https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html<br>https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html |
+| kinesis.capacity-modes | Kinesis Data Streamsのキャパシティモード | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html<br>https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html<br>https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html |
+| kinesis.data-retention | Kinesis Data Streamsのデータ保持と再処理 | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html |
+| kinesis.enhanced-fan-out | Kinesis Data Streamsの拡張ファンアウト | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html |
+| kinesis.partition-key | Kinesis Data Streamsのパーティションキー | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html |
+| kinesis.streams-vs-firehose | Kinesis Data StreamsとData Firehoseの違い | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/introduction.html<br>https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html<br>https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html |
+| kms.aws-managed-vs-customer-managed | カスタマーマネージドキーとAWSマネージドキー | 2026-12-01 | https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingServerSideEncryption.html |
+| kms.key-material-origin | KMSキーのキーマテリアルの出所（インポート・カスタムキーストア） | 2026-12-01 | https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html<br>https://docs.aws.amazon.com/kms/latest/developerguide/keystore-external.html |
+| kms.key-rotation | KMSキーの自動ローテーション | 2026-12-01 | https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html |
+| lambda.destinations-vs-dlq | Lambdaの非同期呼び出しの送信先とデッドレターキュー | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html |
+| lambda.event-source-mapping | Lambdaのイベントソースマッピング | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html<br>https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html |
+| lambda.execution-limits | Lambdaの実行時間とリソースの上限 | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html<br>https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html |
+| lambda.failure-handling | Lambdaの失敗時の扱い（呼び出し方式ごと） | 未確認 | https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html<br>https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html |
+| lambda.partial-batch-response | 部分的なバッチレスポンス | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html |
+| lambda.provisioned-concurrency | Lambdaのプロビジョニングされた同時実行数 | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html |
+| lambda.reserved-concurrency | Lambdaの予約された同時実行数 | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html |
+| lambda.snapstart | Lambda SnapStart | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html |
+| logging.cloudtrail-vs-config | CloudTrailとAWS Configの記録の違い | 2026-12-01 | https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html<br>https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html |
+| logging.cloudtrail-vs-flow-logs | CloudTrailとVPCフローログの記録の違い | 2026-12-01 | https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html<br>https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html |
+| macie.custom-data-identifiers | Macieのカスタムデータ識別子 | 2026-12-01 | https://docs.aws.amazon.com/macie/latest/user/custom-data-identifiers.html<br>https://docs.aws.amazon.com/macie/latest/user/managed-data-identifiers.html |
+| macie.discovery-methods | Macieの自動化された機密データ検出と検出ジョブ | 未確認 | https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html<br>https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html |
+| messaging.fanout-pattern | SNSとSQSによるファンアウト | 2026-12-01 | https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html<br>https://docs.aws.amazon.com/streams/latest/dev/introduction.html |
+| messaging.idempotency | コンシューマー側の冪等性 | 2026-11-25 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html |
+| messaging.kinesis-vs-sqs | Kinesis Data StreamsとSQSの使い分け | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html<br>https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html |
+| messaging.sns-vs-sqs | SNSとSQSの違い（プッシュとプル） | 2026-12-01 | https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html<br>https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html |
+| migration.online-vs-offline | オンライン転送とオフライン転送（Snowファミリー）の選択 | 2026-12-01 | https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html<br>https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html |
+| network-firewall.use-cases | AWS Network Firewallの用途 | 2026-12-01 | https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html |
+| opensearch.log-analytics | OpenSearch Serviceによるログの全文検索と可視化 | 2026-12-01 | https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html |
+| org.consolidated-billing-discount-sharing | 一括請求とRI・Savings Plansの割引の共有 | 2026-12-01 | https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html |
+| org.region-restriction | aws:RequestedRegionによるリージョン制限とグローバルサービス | 2026-11-25 | https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html |
+| org.scp-scope | SCPの適用範囲 | 2026-11-25 | https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html |
+| privatelink.endpoint-services | VPCエンドポイントサービス（PrivateLink）による提供 | 未確認 | https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html<br>https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html |
+| rds.cross-region-read-replica | クロスリージョンリードレプリカ | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html |
+| rds.encrypt-existing-instance | 暗号化されていないRDSインスタンスの暗号化 | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html<br>https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html |
+| rds.monitoring-options | RDSのモニタリング手段の使い分け | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.html<br>https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html |
+| rds.multi-az-instance-vs-cluster | マルチAZ DBインスタンス配置とマルチAZ DBクラスター配置 | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html |
+| rds.point-in-time-recovery | RDSのポイントインタイムリカバリ | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html |
+| rds.proxy-connection-pooling | RDS Proxyによる接続プーリング | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html |
+| rds.read-replica-vs-multi-az | RDSのリードレプリカとマルチAZの使い分け | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html |
+| rds.reserved-db-instances | リザーブドDBインスタンス | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_WorkingWithReservedDBInstances.html<br>https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-services.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html |
+| rds.snapshot-sharing | RDSスナップショットのアカウント間共有 | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/share-encrypted-snapshot.html<br>https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html |
+| rds.stop-start | RDSのDBインスタンスの停止と起動 | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2-auto-pause.html |
+| rds.vertical-vs-horizontal-scaling | データベースの垂直スケーリングと読み取りの水平分散 | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ModifyInstance.Settings.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html |
+| redshift.data-loading | Redshiftへのデータロード（COPYコマンド） | 2026-12-01 | https://docs.aws.amazon.com/redshift/latest/dg/c_best-practices-use-copy.html<br>https://docs.aws.amazon.com/firehose/latest/dev/create-destination.html |
+| redshift.olap-vs-oltp | データウェアハウス（OLAP）とトランザクション処理（OLTP） | 未確認 | https://docs.aws.amazon.com/redshift/latest/dg/c_challenges_achieving_high_performance_queries.html<br>https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html |
+| route53.alias-records | Route 53のエイリアスレコード | 2026-12-01 | https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html |
+| route53.dns-firewall | Route 53 Resolver DNS Firewall | 2026-12-01 | https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall.html |
+| route53.evaluate-target-health | Route 53のヘルスチェックとターゲットのヘルスの評価 | 2026-12-01 | https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-complex-configs.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html<br>https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html |
+| route53.routing-policies | Route 53のルーティングポリシーの使い分け | 2026-12-01 | https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html |
+| s3.bucket-keys | S3バケットキー | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html |
+| s3.byte-range-fetches | S3のバイト範囲指定GET | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html |
+| s3.delete-marker-replication | 削除マーカーのレプリケーション | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/delete-marker-replication.html |
+| s3.encryption-enforcement | S3の暗号化方式の強制 | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html |
+| s3.encryption-options | S3のサーバー側暗号化の方式（SSE-S3・SSE-KMS・SSE-C） | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerSideEncryptionCustomerKeys.html |
+| s3.glacier-retrieval-tiers | S3 Glacierの取り出し階層 | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html |
+| s3.incomplete-multipart-upload | 未完了のマルチパートアップロードの削除 | 未確認 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-lens-optimize-storage.html |
+| s3.intelligent-tiering | S3 Intelligent-Tiering | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html |
+| s3.lifecycle-rules | S3ライフサイクルルール | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html |
+| s3.mfa-delete | S3のMFA Delete | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html |
+| s3.multipart-upload | S3のマルチパートアップロード | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html |
+| s3.object-lock-modes | S3オブジェクトロックの保持モード | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html |
+| s3.prefix-request-rate | S3のプレフィックスごとのリクエストレート | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html |
+| s3.presigned-urls | S3の署名付きURL | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html<br>https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html<br>https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html |
+| s3.replication-rtc | S3レプリケーションとS3 RTC | 未確認 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html<br>https://aws.amazon.com/s3/sla-rtc/ |
+| s3.secure-transport | aws:SecureTransportによるHTTPS強制 | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html |
+| s3.source-vpce-condition | aws:SourceVpceによるアクセス元VPCエンドポイントの制限 | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html |
+| s3.storage-classes | S3ストレージクラスの選択 | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects-retrieval-options.html |
+| s3.storage-lens | S3 Storage Lensによる使用状況の可視化 | 未確認 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html |
+| s3.transfer-acceleration | S3 Transfer Acceleration | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html |
+| s3.versioning | S3のバージョニング | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html |
+| sagemaker.inference-options | SageMakerの推論方式の選択 | 2026-12-01 | https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html<br>https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html<br>https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html |
+| secretsmanager.rotation-strategies | Secrets Managerのローテーション戦略（単一ユーザーと交代ユーザー） | 未確認 | https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html<br>https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html |
+| secretsmanager.vs-parameter-store | Secrets ManagerとParameter Storeの使い分け | 2026-12-01 | https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html<br>https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html |
+| security.automated-response | 検出結果をきっかけにした自動対応 | 2026-12-01 | https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html<br>https://docs.aws.amazon.com/config/latest/developerguide/remediation.html |
+| securityhub.cross-region-aggregation | Security Hub CSPMのクロスリージョン集約 | 2026-12-01 | https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html |
+| securityhub.insights | Security Hub CSPMのインサイト | 2026-12-01 | https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-insights.html<br>https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html |
+| securityhub.security-standards | Security Hub CSPMのセキュリティ標準と検出結果の集約 | 2026-12-01 | https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html<br>https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html |
+| shield.standard-vs-advanced | Shield StandardとShield Advanced | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html |
+| snowball.offline-transfer | オフラインのデータ転送（Snowball Edge） | 2026-12-01 | https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html<br>https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html |
+| sns.message-filtering | SNSのメッセージフィルタリング | 2026-12-01 | https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html<br>https://docs.aws.amazon.com/sns/latest/dg/fifo-message-archiving-replay.html<br>https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html |
+| sqs.dead-letter-queue | SQSのデッドレターキューとリドライブ | 2026-12-01 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html |
+| sqs.decoupling-buffer | SQSによる疎結合とバッファリング | 2026-12-01 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html<br>https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html |
+| sqs.fifo-dedup | SQS FIFOキューの重複排除 | 2026-11-25 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html |
+| sqs.fifo-ordering | SQS FIFOキューのメッセージグループ | 未確認 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html<br>https://docs.aws.amazon.com/sns/latest/dg/fifo-message-delivery.html |
+| sqs.message-retention | SQSのメッセージ保持期間 | 2026-12-01 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html<br>https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html<br>https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-retry-policy.html |
+| sqs.polling | SQSのショートポーリングとロングポーリング | 2026-12-01 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html |
+| sqs.visibility-timeout | SQSの可視性タイムアウト | 2026-11-25 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html |
+| stepfunctions.callback-task-token | Step Functionsのタスクトークンによるコールバック | 2026-12-01 | https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html |
+| stepfunctions.error-handling | Step FunctionsのRetryとCatch | 2026-12-01 | https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html<br>https://docs.aws.amazon.com/step-functions/latest/dg/state-choice.html<br>https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html |
+| stepfunctions.orchestration-vs-choreography | オーケストレーションとイベント駆動（コレオグラフィ）の使い分け | 未確認 | https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html<br>https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html |
+| stepfunctions.standard-vs-express | Step Functionsの標準ワークフローとExpressワークフロー | 2026-12-01 | https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html<br>https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html |
+| storage-gateway.gateway-types | Storage Gatewayの種類の使い分け | 2026-12-01 | https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html<br>https://docs.aws.amazon.com/storagegateway/latest/vgw/WhatIsStorageGateway.html<br>https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html |
+| storage.efs-vs-fsx-vs-ebs | 共有ファイルストレージの選定（EFS・FSx・EBS・S3） | 2026-12-01 | https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html<br>https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html<br>https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html |
+| systems-manager.parameter-store-tiers | Parameter Storeの標準パラメータとアドバンスドパラメータ | 2026-12-01 | https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html<br>https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-policies.html |
+| systems-manager.session-manager | Session Managerによるインスタンス接続 | 未確認 | https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-prerequisites.html |
+| transit-gateway.use-cases | Transit Gatewayの用途と制約 | 未確認 | https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html<br>https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html |
+| trusted-advisor.checks | Trusted Advisorのチェックの範囲 | 2026-12-01 | https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html<br>https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor-check-reference.html<br>https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html |
+| trusted-advisor.cost-optimization-checks | Trusted Advisorのコスト最適化チェック | 未確認 | https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html<br>https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html<br>https://docs.aws.amazon.com/awssupport/latest/user/get-started-with-aws-trusted-advisor.html |
+| trusted-advisor.security-checks | Trusted Advisorのセキュリティチェック | 未確認 | https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html |
+| vpc.endpoint-policy | VPCエンドポイントポリシーの効果範囲 | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html |
+| vpc.flow-logs | VPCフローログの記録内容 | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html |
+| vpc.gateway-endpoint-scope | ゲートウェイエンドポイントを利用できる範囲 | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html<br>https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html |
+| vpc.gateway-vs-interface-endpoint | ゲートウェイエンドポイントとインターフェースエンドポイント | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html |
+| vpc.nat-gateway-vs-nat-instance | NAT GatewayとNATインスタンス | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-comparison.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html |
+| vpc.peering-vs-transit-gateway | VPCピアリングとTransit Gatewayの使い分け | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html<br>https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html<br>https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html |
+| vpc.route-table-longest-prefix | VPCルートテーブルの最長プレフィックス一致 | 未確認 | https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html<br>https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html |
+| vpc.security-group-references | セキュリティグループの参照 | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html |
+| vpc.security-group-vs-nacl | セキュリティグループとネットワークACLの違い | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html |
+| vpc.sharing | VPCの共有（AWS RAM） | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/vpc-share-limitations.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/vpc-share-billing.html |
+| vpc.traffic-mirroring | VPCトラフィックミラーリング | 未確認 | https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html<br>https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html |
+| waf.managed-rule-groups | WAFのAWSマネージドルールグループの選択 | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-ip-rep.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html |
+| waf.protected-resources | WAFが保護する対象 | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html<br>https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html |
+| waf.rate-based-rules | WAFのレートベースルール | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-aggregation-options.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-request-limiting.html |
+
+## 3. サービス
+
+| ID | 名称 | 確認日 | 根拠 |
+|---|---|---|---|
+| acm | AWS Certificate Manager (ACM) | 2026-12-01 | https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html<br>https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate.html |
+| api-gateway | Amazon API Gateway | 2026-12-01 | https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html<br>https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html |
+| application-auto-scaling | Application Auto Scaling | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/application/userguide/what-is-application-auto-scaling.html |
+| athena | Amazon Athena | 2026-12-01 | https://docs.aws.amazon.com/athena/latest/ug/what-is.html |
+| aurora | Amazon Aurora | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html |
+| backup | AWS Backup | 2026-12-01 | https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html |
+| batch | AWS Batch | 2026-12-01 | https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html |
+| budgets | AWS Budgets | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html |
+| cloudformation | AWS CloudFormation | 2026-12-01 | https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html |
+| cloudfront | Amazon CloudFront | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html |
+| cloudhsm | AWS CloudHSM | 2026-12-01 | https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html |
+| cloudtrail | AWS CloudTrail | 2026-12-01 | https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html |
+| cloudwatch | Amazon CloudWatch | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html |
+| cloudwatch-logs | Amazon CloudWatch Logs | 2026-12-01 | https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html |
+| cognito | Amazon Cognito | 2026-12-01 | https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html |
+| comprehend | Amazon Comprehend | 2026-12-01 | https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html<br>https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html |
+| compute-optimizer | AWS Compute Optimizer | 未確認 | https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html |
+| config | AWS Config | 2026-12-01 | https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html |
+| cost-anomaly-detection | AWS Cost Anomaly Detection | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html |
+| cost-explorer | AWS Cost Explorer | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html |
+| datasync | AWS DataSync | 2026-12-01 | https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html<br>https://docs.aws.amazon.com/datasync/latest/userguide/task-scheduling.html |
+| dax | Amazon DynamoDB Accelerator (DAX) | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html |
+| detective | Amazon Detective | 2026-12-01 | https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html |
+| direct-connect | AWS Direct Connect | 未確認 | https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html<br>https://aws.amazon.com/directconnect/faqs/ |
+| directory-service | AWS Directory Service | 2026-12-01 | https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html |
+| dlm | Amazon Data Lifecycle Manager | 2026-12-01 | https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html |
+| dms | AWS Database Migration Service (AWS DMS) | 2026-12-01 | https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html |
+| documentdb | Amazon DocumentDB | 2026-12-01 | https://docs.aws.amazon.com/documentdb/latest/developerguide/what-is.html |
+| dynamodb | Amazon DynamoDB | 2026-12-01 | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html |
+| ebs | Amazon EBS | 2026-12-01 | https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html<br>https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html |
+| ec2 | Amazon EC2 | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html |
+| ec2-auto-scaling | Amazon EC2 Auto Scaling | 2026-12-01 | https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/scale-your-group.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html |
+| ecs | Amazon Elastic Container Service (Amazon ECS) | 2026-12-01 | https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html |
+| efs | Amazon EFS | 2026-12-01 | https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html |
+| eks | Amazon Elastic Kubernetes Service (Amazon EKS) | 2026-12-01 | https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html |
+| elasticache | Amazon ElastiCache | 2026-12-01 | https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Replication.html<br>https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Redis-Global-Datastore.html |
+| elb | Elastic Load Balancing (ALB / NLB) | 2026-12-01 | https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html<br>https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html |
+| emr | Amazon EMR | 2026-12-01 | https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html<br>https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-instances-guidelines.html |
+| eventbridge | Amazon EventBridge | 2026-12-01 | https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html |
+| fargate | AWS Fargate | 2026-12-01 | https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html<br>https://docs.aws.amazon.com/eks/latest/userguide/fargate.html |
+| firehose | Amazon Data Firehose | 未確認 | https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html |
+| firewall-manager | AWS Firewall Manager | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html |
+| fsx | Amazon FSx | 2026-12-01 | https://aws.amazon.com/fsx/<br>https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html |
+| global-accelerator | AWS Global Accelerator | 2026-12-01 | https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html |
+| glue | AWS Glue | 2026-12-01 | https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html |
+| guardduty | Amazon GuardDuty | 2026-12-01 | https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html |
+| iam | AWS Identity and Access Management (IAM) | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html |
+| iam-access-analyzer | IAM Access Analyzer | 2026-12-01 | https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html |
+| iam-identity-center | AWS IAM Identity Center | 2026-12-01 | https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html |
+| iam-roles-anywhere | IAM Roles Anywhere | 2026-12-01 | https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html |
+| inspector | Amazon Inspector | 2026-12-01 | https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html |
+| kinesis | Amazon Kinesis Data Streams | 2026-12-01 | https://docs.aws.amazon.com/streams/latest/dev/introduction.html<br>https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html |
+| kms | AWS Key Management Service (KMS) | 2026-12-01 | https://docs.aws.amazon.com/kms/latest/developerguide/overview.html<br>https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html<br>https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html |
+| lambda | AWS Lambda | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/welcome.html |
+| macie | Amazon Macie | 2026-12-01 | https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html |
+| neptune | Amazon Neptune | 2026-12-01 | https://docs.aws.amazon.com/neptune/latest/userguide/intro.html |
+| network-firewall | AWS Network Firewall | 2026-12-01 | https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html |
+| opensearch | Amazon OpenSearch Service | 2026-12-01 | https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html |
+| organizations | AWS Organizations | 2026-12-01 | https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html |
+| private-ca | AWS Private Certificate Authority | 2026-12-01 | https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html |
+| privatelink | AWS PrivateLink | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html |
+| quicksight | Amazon QuickSight | 2026-12-01 | https://docs.aws.amazon.com/quicksight/latest/user/welcome.html |
+| ram | AWS Resource Access Manager (RAM) | 未確認 | https://docs.aws.amazon.com/ram/latest/userguide/what-is.html |
+| rds | Amazon RDS | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html<br>https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html |
+| rds-proxy | Amazon RDS Proxy | 2026-12-01 | https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html |
+| redshift | Amazon Redshift | 2026-12-01 | https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html<br>https://docs.aws.amazon.com/redshift/latest/dg/c_high_level_system_architecture.html<br>https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html |
+| route53 | Amazon Route 53 | 2026-12-01 | https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html |
+| s3 | Amazon S3 | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html |
+| s3-storage-lens | Amazon S3 Storage Lens | 2026-12-01 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html |
+| sagemaker | Amazon SageMaker AI | 2026-12-01 | https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html |
+| savings-plans | Savings Plans | 2026-12-01 | https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html |
+| secrets-manager | AWS Secrets Manager | 2026-12-01 | https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html |
+| security-hub | AWS Security Hub CSPM | 未確認 | https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html |
+| service-quotas | Service Quotas | 未確認 | https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html |
+| shield | AWS Shield | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html |
+| site-to-site-vpn | AWS Site-to-Site VPN | 2026-12-01 | https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html |
+| snowball | AWS Snowball Edge | 2026-12-01 | https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html |
+| sns | Amazon SNS | 2026-12-01 | https://docs.aws.amazon.com/sns/latest/dg/welcome.html |
+| sqs | Amazon SQS | 2026-12-01 | https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html |
+| step-functions | AWS Step Functions | 2026-12-01 | https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html |
+| storage-gateway | AWS Storage Gateway | 2026-12-01 | https://docs.aws.amazon.com/storagegateway/latest/userguide/WhatIsStorageGateway.html |
+| sts | AWS Security Token Service (STS) | 2026-12-01 | https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html<br>https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html |
+| systems-manager | AWS Systems Manager | 2026-12-01 | https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html<br>https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html |
+| transit-gateway | AWS Transit Gateway | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html |
+| trusted-advisor | AWS Trusted Advisor | 未確認 | https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html |
+| vpc | Amazon VPC | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html |
+| vpc-endpoint | VPCエンドポイント | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html |
+| waf | AWS WAF | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html |
+| xray | AWS X-Ray | 2026-12-01 | https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html |
+
+## 4. 公式資料で確認できなかった教材と理由（概念 37件、サービス 7件）
+
+| 種別 | ID | 理由 |
+|---|---|---|
+| 概念 | analytics.service-selection | Athena（S3へのアドホックSQL、サーバーレスで実行したクエリ分のみ課金）、Redshift（大規模データの分析向けデータウェアハウス）、EMR（Hadoop/Spark）、OpenSearch（ログ分析・検索、Dashboards、SNSアラート）は確認できた。比較の「Athenaは1秒未満の全文検索に向かない」「Redshiftはミリ秒応答のアプリ用途に向かない」は公式ページで明示を確認できなかった。 |
+| 概念 | autoscaling.lifecycle-hooks | ELBとの比較と判断のポイントをページで確認できていない。元の記述は「CONTINUEでInServiceに移行して登録」としていたが、公式では登録はInServiceになる前に行われる。元のELB比較（外部登録で不整合）とヘルスチェックの判断ポイントはページで確認できなかったため、ページの記述（登録タイミングの制御、ウォームプールでの使用）に置き換えた。 |
+| 概念 | backup.cross-account-copy | IAMとの比較が推論。同じOrganizations内の別アカウントのボールトへ、運用上またはセキュリティ上の理由でバックアップをコピーでき、元のバックアップを失ってもコピー先から復元できる。IAMとの比較は一般的な推論で、ページに直接の記述はない。 |
+| 概念 | cloudfront.signed-urls-vs-cookies | summaryと判断ポイント1・2（HLSなど複数ファイル・URLを変えたくない場合はCookie、個別ファイル・Cookie非対応クライアントは署名付きURL）は確認できた。一方、「Refererヘッダーは偽装できる」と「S3の署名付きURLはCloudFrontのキャッシュを使えない」は取得したページで確認できなかった。 |
+| 概念 | cloudwatch-logs.retention | 既定で無期限保存（Never Expire）、S3へのエクスポート、サブスクリプションでのData Firehose配信は確認できた。比較の「Glacier Deep Archiveより保管料金がはるかに高い」は料金ページで Deep Archive の単価を取得できず裏付けられなかった。 |
+| 概念 | cognito.identity-pool-policy-variables | IDプールのロールで${cognito-identity.amazonaws.com:sub}を使いS3プレフィックスを利用者ごとに制限する公式例と、一時的な認証情報で長期キー配布が不要なことは確認できた。比較の「署名付きURLは発行するバックエンドが必要」は推論で、公式ページで直接確認できなかった（作成に有効な認証情報が必要とだけ記載）。 |
+| 概念 | config.rules-remediation | Systems Manager Automationドキュメントによる修復（手動・自動）とEventBridgeでのコンプライアンス変更通知は確認できた。比較の「Trusted Advisorには自動修復の仕組みがない」はTrusted Advisorのページで明示を確認できなかった。 |
+| 概念 | cost-explorer.granularity-and-grouping | 日次/月次（オプトインで時間単位）の粒度、Group by、Linked account等でのフィルター、最大18か月の予測は確認できた。判断ポイントの「コンソールのグループ化は1つのディメンション」は公式ページで明示を確認できなかった。 |
+| 概念 | cost.anomaly-detection | 機械学習による検知、根本原因（サービス・アカウント・リージョン・使用タイプ）、メール/SNS通知、Budgetsの予算額通知、請求アラームの閾値発報は確認できた。「請求アラームは原因のサービスを示さない」は否定の主張で、公式ページで直接確認できなかった。 |
+| 概念 | cost.rightsizing-recommendation-tools | Compute OptimizerがEC2・Auto Scalingグループ・EBS・Lambdaなどを対象とすること、組織の管理アカウントでオプトインすると複数アカウントを確認できること、Cost ExplorerのライトサイジングがEC2対象であることは確認。比較の「Trusted Advisorは最適なタイプやサイズを示さない」は確認できなかった（なおCost Explorerのページは現在Cost Optimization Hubの利用を推奨している）。 |
+| 概念 | direct-connect.vs-vpn | インターネットを経由しない専用接続で一貫した性能、VPNは数分で構成できインターネットの変動を受けること、Transit GatewayのVPN ECMPは確認できた。「導入に数週間以上かかることがある」は確認したAWS公式ページ（ユーザーガイド・FAQ）に記載がなく確認できない。 |
+| 概念 | dms.ongoing-replication | DMSが継続的な変更の複製と異種エンジン間の移行に対応すること、Auroraグローバルデータベースが通常1秒未満の遅延で複製し、マネージドなスイッチオーバー/フェイルオーバーを提供することは確認。summaryの「論理レプリケーションの運用が必要で遅延は保証されず、切り替えも自前で設計」はページで確認できなかった。 |
+| 概念 | dynamodb.ttl | summaryとdecisionPointsは裏付けあり（書き込みスループットを消費せず削除、通常は期限後数日以内、Scan/Queryではフィルターで除外を推奨）。比較の「ElastiCacheのキーの有効期限は即時に効く」はAWS公式ページで確認できなかった。 |
+| 概念 | ebs.default-encryption | リージョン単位の設定、新規ボリュームとスナップショットのコピーの暗号化、既存リソースに影響しないこと、デフォルトキーにカスタマーマネージドキーを指定できることは確認できた。「RDSには影響しない」とConfig・IAM（ec2:Encrypted）の比較は公式ページで確認できなかった。 |
+| 概念 | ecs.launch-types | Fargateのサーバー・クラスター管理不要とCPU・メモリ指定、EC2では利用者がインスタンスの選択・設定・保守を行うこと、GPU等はEC2を使うことは確認できた。比較のEKSの「アドオン管理」が必要という点は公式ページで直接確認できなかった。 |
+| 概念 | ecs.service-auto-scaling | CPUなどのCloudWatchメトリクスでタスク数を増減できること、メトリクスが1分間隔で送られることは確認できた。しかし「数分間の急増の直後には処理能力が不足しやすい」という結論や、Lambdaの「リクエストがない時間の費用はほとんどかからない」はページで直接確認できなかった。 |
+| 概念 | elasticache.sorted-set-leaderboard | ソート済みセットで要素がスコア順に保たれ、ZREVRANGEBYSCOREで上位一覧、ZREVRANKで個人の順位を取得できることは確認できた。一方「対数時間で処理」と、DynamoDBとの比較（個人の順位を求める仕組みがない）はAWS公式ページで確認できなかった。 |
+| 概念 | elb.alb-vs-nlb | 「ALBは固定IPを持たない」が直接の記述でない。ALBはレイヤー7でパス・ホスト等によるルーティングとWAF連携、NLBはレイヤー4でTCP/UDP/TLS等を扱い数百万リクエスト/秒、AZごとの静的IPとサブネットごとのElastic IP割り当てを確認。ALB側の説明に固定IPの記載はない。 |
+| 概念 | elb.load-balancer-types | ALB（L7、パス・ホスト振り分け、gRPC）、NLB（L4、TCP/UDP/TLS、サブネットごとのElastic IP）、GWLB（仮想アプライアンスを透過的に挟む）、Global Acceleratorの固定エニーキャストIPは確認できた。比較の「背後のALBがUDPを扱えるようになるわけではない」は否定の主張で直接確認できなかった。 |
+| 概念 | elb.weighted-target-groups | 転送アクションで複数ターゲットグループに0〜999の重みを付けて振り分けることは確認。一方「重みの変更が即座に反映される」「DNSのTTLの間キャッシュされ切り戻しが遅れる」は確認したページに記載がなく裏付けられない。 |
+| 概念 | iam.temporary-credentials | 一時的な認証情報が短期で期限切れになること、EC2インスタンスプロファイルの認証情報が定期的にローテーションされることは確認できた。「アクセスキーはローテーションしても長期的な認証情報のまま」と、比較の「Secrets Managerはアクセスキーを一時的な認証情報に変えるものではない」は推論・否定の主張で、直接確認できなかった。 |
+| 概念 | lambda.failure-handling | 非同期呼び出しの失敗時の送信先/DLQ、Kinesis等のイベントソースマッピング側の失敗時の送信先、SQSはキュー側にDLQを設定することは確認できた。「いずれの場合も関数の非同期DLQは使われない」はSQS以外（Kinesis・DynamoDB Streams）について直接の記載を確認できなかった。 |
+| 概念 | macie.discovery-methods | 自動化された機密データ検出がサンプリングで代表的なオブジェクトを継続的に分析すること、検出ジョブが指定範囲を分析することは確認できた。「費用を抑えて」と、比較の「Comprehendでは処理を自作する必要がある」は公式ページで確認できなかった。 |
+| 概念 | privatelink.endpoint-services | NLB（またはGWLB）背後のエンドポイントサービス、利用者のインターフェースエンドポイント、許可するプリンシパルと承認の要求、Transit GatewayがCIDR重複のVPC間ルーティングに対応しないことは確認できた。「PrivateLinkではCIDRの重複は問題にならない」は公式ページで明示を確認できなかった。 |
+| 概念 | redshift.olap-vs-oltp | Auroraのリーダーに分離する案の限界が推論。RedshiftがMPPと列指向ストレージで大量データの複雑なクエリ（結合・集計）を高速に実行すること、行指向ストレージがOLTPに最適であることを確認。 |
+| 概念 | s3.incomplete-multipart-upload | 未完了のパートは使えない状態でバケットに残り完了か中止まで課金されること、AbortIncompleteMultipartUploadで開始から指定日数後に中止・削除できること、Storage Lensで未完了MPUのバイト数を可視化できることは確認できた。「オブジェクト一覧に表示されない」は公式ページで明示を確認できなかった。 |
+| 概念 | s3.replication-rtc | SRR/CRR、両バケットのバージョニング必須、既存オブジェクトはBatch Replication、RTCの数秒/99.9%を15分以内、メトリクスとOperationMissedThreshold、SLAのサービスクレジットは確認できた。「SLAは個々のオブジェクトの保証ではない」と比較の「DataSyncは保存ごとに複製する仕組みではない」は推論・否定の主張で直接確認できなかった。 |
+| 概念 | s3.storage-lens | 比較を個別に確認していない。組織全体の使用状況とアクティビティを集約してダッシュボードに表示し、コスト最適化とデータ保護の推奨事項を示すこと、高度なメトリクスは追加料金であることを確認。比較は一般的な位置づけで、個別には確認していない。 |
+| 概念 | secretsmanager.rotation-strategies | 単一ユーザー戦略はローテーション中に拒否される低いリスクがあること、交代ユーザー戦略は有効な認証情報が残ること、Parameter Storeに認証情報ローテーションがないことは確認できた。判断のポイントの「接続時にシークレットを取得し古い値をキャッシュし続けない」は公式ページで確認できなかった。 |
+| 概念 | sqs.fifo-ordering | 同じメッセージグループIDは厳密な順序、異なるグループは並行処理されうることは確認。比較の「SNS標準トピックは配信の順序を保証しない」は確認したページで標準トピックの順序について明記がなく裏付けられない。 |
+| 概念 | stepfunctions.orchestration-vs-choreography | Step Functionsの順序制御・Choice分岐・Retry/Catch・実行履歴と、EventBridgeによる疎結合な接続は確認できた。比較の「キューや関数の連鎖では分岐や追跡を独自実装することになる」は推論で、直接確認できなかった。 |
+| 概念 | systems-manager.session-manager | EC2 Instance Connectがコマンドを記録しない点が推論。インバウンドポートの開放・踏み台・SSHキーが不要で、IAMポリシーでアクセスを制御し、セッションのログをS3やCloudWatch Logsに送れること、Session ManagerのAPI呼び出しがCloudTrailに記録されることを確認。EC2 Instance Connectはポート22のインバウンドSSHを許可する必要がある。 |
+| 概念 | transit-gateway.use-cases | VPCとオンプレミスを相互接続するハブ、CIDRが同一・重複するVPC間のルーティング非対応、アタッチメント時間と処理データ量の課金は確認できた。比較の「PrivateLinkはCIDRの重複に関係なく接続を提供」は取得したPrivateLinkのページで明示を確認できなかった。 |
+| 概念 | trusted-advisor.cost-optimization-checks | 誤りを確認した: チェック名は「Amazon EC2 Reserved Instance optimization」で「RIの使用率」ではない。全チェックの対象プランは現在Business Support+・Enterprise Support・Unified Operations（Business Supportは2027年1月1日終了予定）。週次通知メール、削減見込み額、Compute Optimizerのライトサイジングは確認できたが、比較の「Configは使用率の判定はしない」は否定の主張で直接確認できなかったため unverified とした。 |
+| 概念 | trusted-advisor.security-checks | Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 |
+| 概念 | vpc.route-table-longest-prefix | 最長プレフィックス一致とピアリング時の双方へのルート追加は確認できた。比較の「Transit Gatewayのアタッチメントを削除するとそのVPCはTGW経由の通信ができなくなる」は公式ページで直接確認していない。 |
+| 概念 | vpc.traffic-mirroring | 設定前の通信を取得できない点が推論。ENIの通信を複製してコンテンツ検査用のアプライアンスに送る機能であること、フローログがIP通信の情報を記録することを確認。設定前の通信を取得できない点は、セッション作成後の通信を複製する仕組みから導かれる。 |
+| サービス | compute-optimizer | 削減見込み額の記述をページで確認できていない。対象リソース（EC2、ASG、EBS、Lambda、Fargate上のECS、RDS/Aurora等）とライトサイジング・アイドル検出、組織の管理アカウントでのオプトインを確認。「削減見込み額」はこのページで明示を確認できなかったため、アイドルリソースの検出に置き換えた。 |
+| サービス | direct-connect | 専用回線でインターネットプロバイダを経由せずAWSへ接続し、インターネット接続より一貫したネットワーク体験を提供することは確認。試験ポイントの「導入に数週間以上かかる」は公式ページで記載を確認できなかった。 |
+| サービス | firehose | S3・Redshift・OpenSearch Serviceなどへのフルマネージドな配信とバッファサイズ・間隔によるバッファリングは確認。括弧内の旧称「Kinesis Data Firehose」は取得したページに記載がなく確認できなかった。 |
+| サービス | ram | Transit Gatewayを共有できる点をページで確認できていない。リソースを他のアカウント、組織、OUと共有するサービスで、VPCのサブネットの共有例が記載されていることを確認。 |
+| サービス | security-hub | Security Hub CSPMが検出結果を集約し、セキュリティ標準・ベストプラクティスへの準拠を評価することは確認。括弧内の「従来のSecurity Hub」という旧称の関係は取得したページで明示されておらず確認できなかった。 |
+| サービス | service-quotas | クォータを一元的に確認し引き上げを申請できることは確認できた。試験ポイントの「引き上げは特定のワークロードへの割り当てを保証しない」は公式ページで確認できなかった。 |
+| サービス | trusted-advisor | 「自動修復は行わない」がページに明記されていない。環境を検査し、コスト削減・可用性と性能・セキュリティの改善機会について推奨事項を示すと確認。全チェックの利用はサポートプランに依存する。examPointの「自動修復は行わない」は直接の記載はないが、推奨を示すサービスとして説明されている。 |
+
+## 5. 既存問題の課題
+
+学習データの作成中に見つかった問題本文・解説の課題は [QUESTION_ISSUES.md](QUESTION_ISSUES.md) に記録している（正解が変わるものはない）。

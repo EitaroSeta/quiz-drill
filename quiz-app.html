@@ -75,7 +75,7 @@
       </div>
       <div class="bg-slate-50 rounded-xl p-4 text-center">
         <div id="pass-score-display" class="text-2xl font-bold text-orange-500"></div>
-        <div class="text-xs text-slate-500 mt-1">合格スコア</div>
+        <div id="pass-score-label" class="text-xs text-slate-500 mt-1">合格スコア</div>
       </div>
       <div class="bg-slate-50 rounded-xl p-4 text-center">
         <div id="domain-count-display" class="text-2xl font-bold text-slate-800"></div>
@@ -89,6 +89,11 @@
       <div class="flex items-center gap-2"><span class="w-2 h-2 bg-orange-400 rounded-full"></span>結果は分野別に表示</div>
     </div>
     <button onclick="startExam()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition text-base">試験を開始する</button>
+    <div id="learning-entry" class="grid grid-cols-2 gap-3 mt-3">
+      <button onclick="openKarte()" class="border border-slate-300 hover:border-orange-400 text-slate-700 font-medium py-2.5 rounded-xl transition text-sm">📊 学習カルテ</button>
+      <button onclick="startWeakReview()" class="border border-slate-300 hover:border-orange-400 text-slate-700 font-medium py-2.5 rounded-xl transition text-sm">🔁 苦手分野を復習</button>
+    </div>
+    <p id="learning-entry-note" class="text-xs text-slate-500 mt-2"></p>
     <p id="quiz-disclaimer" class="text-xs text-slate-400 mt-4 leading-relaxed"></p>
   </div>
 </div>
@@ -194,6 +199,7 @@
       <h2 class="text-base font-bold text-slate-700 mb-4">分野別スコア</h2>
       <div id="domain-breakdown" class="space-y-3"></div>
     </div>
+    <div id="learning-analysis" class="bg-white rounded-2xl shadow p-6 mb-4" hidden></div>
     <div class="flex gap-3">
       <button onclick="reviewAnswers()" class="flex-1 border border-slate-300 hover:border-orange-400 text-slate-700 font-medium py-3 rounded-xl transition text-sm">解答を確認する</button>
       <button onclick="location.reload()" class="flex-1 bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition text-sm">もう一度挑戦</button>
@@ -217,7 +223,31 @@
   </div>
 </div>
 
+<!-- ===== LEARNING KARTE SCREEN ===== -->
+<div id="screen-karte" hidden class="min-h-screen bg-slate-100">
+  <header class="bg-slate-800 text-white px-4 py-3 flex items-center gap-3 sticky top-0 z-20">
+    <button onclick="closeKarte()" class="text-slate-300 hover:text-white text-sm">← 戻る</button>
+    <span class="text-sm font-bold flex-1 text-center">学習カルテ</span>
+    <span class="w-10"></span>
+  </header>
+  <div id="karte-container" class="max-w-2xl mx-auto p-4"></div>
+</div>
+
+<!-- ===== LEARNING MATERIAL SCREEN ===== -->
+<div id="screen-learn" hidden class="min-h-screen bg-slate-100">
+  <header class="bg-slate-800 text-white px-4 py-3 flex items-center gap-3 sticky top-0 z-20">
+    <button onclick="closeLearn()" class="text-slate-300 hover:text-white text-sm">← 戻る</button>
+    <span class="text-sm font-bold flex-1 text-center">関連知識</span>
+    <span class="w-10"></span>
+  </header>
+  <div id="learn-container" class="max-w-2xl mx-auto p-4"></div>
+</div>
+
+<div id="toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm w-[calc(100%-2rem)]" role="status" aria-live="polite"></div>
+
 <script src="quiz-data.js"></script>
+<script src="quiz-learning-data.js"></script>
+<script src="quiz-learning.js"></script>
 <script>
 // ===================== APP STATE =====================
 const S = {
@@ -233,6 +263,13 @@ const S = {
 };
 
 let TOTAL = QUIZ_CONFIG.defaultQuestionCount;
+// 結果の表示方式: 'percent'（正答率と目標ライン）または 'scaled'（従来の換算スコアと合格ライン、既定）
+const PERCENT_MODE = QUIZ_CONFIG.scoreDisplay === 'percent' && typeof QUIZ_CONFIG.targetPercent === 'number';
+function passLineText() {
+  return PERCENT_MODE
+    ? `目標ライン: 正答率 ${QUIZ_CONFIG.targetPercent}%（本番試験の合格基準ではありません）`
+    : `合格ライン: ${QUIZ_CONFIG.passScore} / ${QUIZ_CONFIG.scoreMax}`;
+}
 
 function shuffle(arr) {
   const a = [...arr];
@@ -241,7 +278,7 @@ function shuffle(arr) {
 }
 
 function show(id) {
-  ['screen-start','screen-exam','screen-review','screen-results','screen-answers']
+  ['screen-start','screen-exam','screen-review','screen-results','screen-answers','screen-karte','screen-learn']
     .forEach(s => document.getElementById(s).hidden = s !== id);
 }
 
@@ -296,6 +333,7 @@ function startExam() {
   TOTAL = Math.min(parseInt(document.getElementById('q-count-slider').value), pool.length);
 
   S.qs = pool.slice(0, TOTAL);
+  beginSession('normal');
   S.ans = {};
   S.flagged = new Set();
   S.cur = 0;
@@ -474,12 +512,15 @@ function submitExam() {
     if (isCorrect) { correct++; domainStats[q.d].c++; }
   });
   const scaled = Math.round((correct / TOTAL) * (QUIZ_CONFIG.scoreMax - QUIZ_CONFIG.scoreMin) + QUIZ_CONFIG.scoreMin);
-  const pass = scaled >= QUIZ_CONFIG.passScore;
+  const percent = Math.round((correct / TOTAL) * 100);
+  const pass = PERCENT_MODE ? percent >= QUIZ_CONFIG.targetPercent : scaled >= QUIZ_CONFIG.passScore;
 
   document.getElementById('result-icon').textContent = pass ? '🎉' : '📚';
-  document.getElementById('result-title').textContent = pass ? '合格！おめでとうございます' : '不合格 - もう一度挑戦しましょう';
+  document.getElementById('result-title').textContent = PERCENT_MODE
+    ? (pass ? '目標ラインに到達しました' : '目標ライン未到達 - もう一度挑戦しましょう')
+    : (pass ? '合格！おめでとうございます' : '不合格 - もう一度挑戦しましょう');
   document.getElementById('result-title').className = `text-2xl font-bold mb-1 ${pass?'text-green-600':'text-red-500'}`;
-  document.getElementById('result-score').textContent = scaled;
+  document.getElementById('result-score').textContent = PERCENT_MODE ? `${percent}%` : scaled;
   document.getElementById('res-correct').textContent = `${correct} / ${TOTAL}`;
   document.getElementById('res-wrong').textContent = `${TOTAL - correct} / ${TOTAL}`;
   const em = Math.floor(elapsed/60), es = elapsed%60;
@@ -503,6 +544,7 @@ function submitExam() {
       </div>`;
   });
   show('screen-results');
+  try { afterSubmitLearning(correct); } catch (e) { console.error(e); }
 }
 
 // ===================== ANSWER REVIEW =====================
@@ -551,6 +593,334 @@ function renderAnswerReview() {
       <div class="text-xs font-bold text-amber-700 mb-2">解説</div>
       <p class="text-slate-700 text-sm leading-relaxed">${q.exp}</p>
     </div>`;
+  try { c.appendChild(renderQuestionLearning(q, chosen)); } catch (e) { console.error(e); }
+}
+
+// ===================== LEARNING SUPPORT =====================
+// 解答履歴の保存・弱点分析・関連知識・復習出題。学習データや保存領域がなくても従来のクイズは動く。
+const QL = window.QuizLearning || null;
+const LDATA = {
+  meta: typeof QUIZ_LEARNING_META !== 'undefined' ? QUIZ_LEARNING_META : {},
+  concepts: typeof CONCEPT_MASTER !== 'undefined' ? CONCEPT_MASTER : {},
+  services: typeof SERVICE_MASTER !== 'undefined' ? SERVICE_MASTER : {},
+};
+const QUIZ_ID = QUIZ_CONFIG.quizId || 'default';
+const LS = { mode: 'normal', sessionId: null, lastSessionId: null, memHistory: null, karteScope: 'recent', learnBack: 'screen-start' };
+const MODE_LABEL = { normal: '通常', study: '学習', review: '復習' };
+
+// DOM を安全に組み立てる（文字列は textContent で入れる）
+function h(tag, attrs, ...children) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => {
+    if (v === null || v === undefined || v === false) return;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  });
+  children.flat().forEach(c => { if (c === null || c === undefined || c === false) return; e.appendChild(c instanceof Node ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function notify(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(notify.tm); notify.tm = setTimeout(() => { t.hidden = true; }, 6000);
+}
+const newSessionId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+function beginSession(mode) { LS.mode = mode; LS.sessionId = newSessionId(); }
+const conceptName = id => (LDATA.concepts[id] && LDATA.concepts[id].name) || id;
+const serviceName = id => (LDATA.services[id] && LDATA.services[id].name) || id;
+
+function loadLearningHistory() {
+  if (!QL) return { ok: false, history: null, error: 'unavailable' };
+  const r = QL.loadHistory(QUIZ_ID);
+  // 保存できなかった当回分はメモリに残っていれば合わせて使う
+  if (LS.memHistory) LS.memHistory.sessions.forEach(s => { if (!r.history.sessions.some(x => x.sessionId === s.sessionId)) r.history.sessions.push(s); });
+  return r;
+}
+const STORAGE_MSG = {
+  unavailable: 'このブラウザでは学習履歴を保存できません（プライベートモードなど）。今回の分析だけを表示します。',
+  corrupt: '保存済みの学習履歴が読み取れない状態です。既存のデータは上書きせず、今回の分析だけを表示します。',
+  'unknown-schema': '保存済みの学習履歴の形式が新しいか不明なため、上書きせず今回の分析だけを表示します。',
+  quota: 'ブラウザの保存容量が不足したため、今回の結果を保存できませんでした。今回の分析だけを表示します。',
+};
+
+// ---- 提出後：保存と「今回の学習分析」 ----
+function afterSubmitLearning(correct) {
+  const box = document.getElementById('learning-analysis');
+  box.hidden = true; box.textContent = '';
+  if (LS.mode === 'review') {
+    // 復習は通常試験の評価と分けて表示する
+    document.getElementById('result-icon').textContent = '🔁';
+    document.getElementById('result-title').textContent = '復習の結果';
+    document.getElementById('result-title').className = 'text-2xl font-bold mb-1 text-slate-700';
+    document.getElementById('result-score').textContent = `${Math.round(correct / TOTAL * 100)}%`;
+    document.getElementById('pass-line-display').textContent = '復習時の正答率（通常試験の評価・学習カルテには含めません）';
+  } else {
+    document.getElementById('pass-line-display').textContent = passLineText();
+  }
+  if (!QL || !LS.sessionId) return;
+  const session = QL.buildSession({ quizId: QUIZ_ID, sessionId: LS.sessionId, mode: LS.mode, questions: S.qs, answers: S.ans });
+  if (S.qs.some(q => !q.qid)) return; // 問題IDのない問題集では履歴を取らない
+  const res = QL.recordCompletedSession(session, undefined);
+  LS.lastSessionId = LS.sessionId;
+  if (!res.saved) {
+    LS.memHistory = LS.memHistory || { schemaVersion: 1, quizId: QUIZ_ID, sessions: [] };
+    if (!LS.memHistory.sessions.some(s => s.sessionId === LS.sessionId)) { const { quizId, ...st } = session; LS.memHistory.sessions.push(st); }
+  }
+  LS.sessionId = null; // 同じセッションの再保存を防ぐ
+  const history = res.saved ? res.history : LS.memHistory;
+  const a = QL.analyzeHistory(history, QUESTION_BANK, LDATA, { scope: 'session', sessionId: LS.lastSessionId, modes: [session.mode] });
+  box.appendChild(renderAnalysisPanel(a, {
+    title: LS.mode === 'review' ? '今回の復習の学習分析' : '今回の学習分析',
+    warning: res.saved ? (res.trimmed ? `保存上限のため、古い履歴を${res.trimmed}回分削除しました。` : null) : STORAGE_MSG[res.error] || STORAGE_MSG.unavailable,
+    scopeNote: '今回の解答だけの分析です。複数回の傾向は学習カルテで確認できます。',
+  }));
+  box.hidden = false;
+}
+
+function rateText(x) { return x.n > 0 ? `${x.c}/${x.n}問正解（${x.rate}%）` : '正答率の対象となる問題なし'; }
+const STATUS_STYLE = { priority: 'bg-red-100 text-red-700', check: 'bg-yellow-100 text-yellow-800', good: 'bg-green-100 text-green-700', insufficient: 'bg-slate-100 text-slate-600', unseen: 'bg-slate-100 text-slate-600' };
+
+function conceptCard(x, i) {
+  const msgs = (x.messages || []).slice(0, 2);
+  return h('div', { class: 'border border-slate-200 rounded-xl p-4' },
+    h('div', { class: 'flex items-start gap-2 flex-wrap' },
+      h('span', { class: 'text-sm font-bold text-slate-800 flex-1 min-w-0' }, `${i + 1}. ${conceptName(x.id)}`),
+      h('span', { class: `domain-badge ${STATUS_STYLE[x.status] || ''}` }, x.label)),
+    h('div', { class: 'text-xs text-slate-600 mt-1' }, rateText(x)),
+    h('div', { class: 'text-xs text-slate-500 mt-1' }, `推薦理由：${x.reasons.join('／')}`),
+    x.trend ? h('div', { class: 'text-xs text-slate-500 mt-1' }, `誤答の傾向：${x.trend}`) : null,
+    msgs.length ? h('ul', { class: 'text-xs text-slate-600 mt-2 space-y-1 list-disc pl-4' }, msgs.map(m => h('li', {}, `${m.qid}：${m.text}`))) : null,
+    h('div', { class: 'flex gap-2 mt-3 flex-wrap' },
+      h('button', { class: 'border border-slate-300 hover:border-orange-400 text-slate-700 text-xs px-3 py-1.5 rounded-lg', onclick: () => openLearn(x.id) }, '関連知識を見る'),
+      h('button', { class: 'bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg', onclick: () => startConceptReview([x.id]) }, '関連問題を解く')));
+}
+
+function renderAnalysisPanel(a, opts) {
+  const wrap = h('div', {}, h('h2', { class: 'text-base font-bold text-slate-700 mb-1' }, opts.title));
+  if (opts.scopeNote) wrap.appendChild(h('p', { class: 'text-xs text-slate-500 mb-3' }, opts.scopeNote));
+  if (opts.warning) wrap.appendChild(h('p', { class: 'text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-3', role: 'alert' }, opts.warning));
+  const main = a.priorities.filter(x => x.status !== 'insufficient' || x.m > 0);
+  const top = main.slice(0, 3), rest = main.slice(3);
+  if (top.length === 0) {
+    wrap.appendChild(h('p', { class: 'text-sm text-slate-600' }, a.counts.untagged === a.overall.n && a.overall.n > 0
+      ? '今回の問題には学習データが未登録のため、概念別の分析はありません。'
+      : '優先して復習する概念は見つかりませんでした。'));
+  } else {
+    wrap.appendChild(h('div', { class: 'text-sm font-bold text-slate-700 mb-2' }, '優先して復習する概念'));
+    wrap.appendChild(h('div', { class: 'space-y-2' }, top.map(conceptCard)));
+    if (rest.length) {
+      const d = h('details', { class: 'mt-2' }, h('summary', { class: 'text-sm text-slate-600 cursor-pointer py-1' }, `ほかの候補（${rest.length}件）`));
+      d.appendChild(h('div', { class: 'space-y-2 mt-2' }, rest.map((x, i) => conceptCard(x, i + 3))));
+      wrap.appendChild(d);
+    }
+  }
+  const few = a.concepts.filter(x => x.status === 'insufficient' && x.m === 0);
+  if (few.length) {
+    const d = h('details', { class: 'mt-3' }, h('summary', { class: 'text-xs text-slate-500 cursor-pointer py-1' }, `判定材料が少ない概念（${few.length}件）`));
+    d.appendChild(h('ul', { class: 'text-xs text-slate-600 mt-1 space-y-1 pl-4 list-disc' }, few.map(x => h('li', {}, `${conceptName(x.id)}：${rateText(x)}`))));
+    wrap.appendChild(d);
+  }
+  const c = a.counts, notes = [];
+  if (c.unanswered) notes.push(`未回答 ${c.unanswered}問`);
+  if (c.untagged) notes.push(`学習データ未登録 ${c.untagged}問`);
+  if (c.oldRevision) notes.push(`旧版の問題 ${c.oldRevision}件`);
+  if (c.hintUsed) notes.push(`ヒント利用 ${c.hintUsed}件`);
+  if (notes.length) wrap.appendChild(h('p', { class: 'text-xs text-slate-500 mt-3' }, `分析の対象外：${notes.join('、')}（概念別の正答率の分母に含めていません）`));
+  wrap.appendChild(h('p', { class: 'text-xs text-slate-400 mt-2' }, '判定は直近の解答に基づく目安で、理解度や合格を保証するものではありません。'));
+  return wrap;
+}
+
+// ---- 解答レビュー：設問ごとの関連知識 ----
+function renderQuestionLearning(q, chosen) {
+  const box = h('div', { class: 'bg-white border border-slate-200 rounded-2xl p-4 mt-3' });
+  const content = QL && q.qid ? QL.getLearningContent(q.qid, chosen, LDATA, QUESTION_BANK) : null;
+  if (!content) {
+    box.appendChild(h('p', { class: 'text-xs text-slate-500' }, 'この問題の学習データ（関連知識）は未登録です。'));
+    return box;
+  }
+  if (content.signals.length) {
+    box.appendChild(h('div', { class: 'text-xs font-bold text-red-700 mb-2' }, '誤答から推定される確認ポイント'));
+    box.appendChild(h('ul', { class: 'text-sm text-slate-700 space-y-1.5 mb-3 list-disc pl-5' }, content.signals.map(s =>
+      h('li', {}, `${s.kind === 'missed' ? `選ばなかった正解 ${s.optionId}` : `選択した ${s.optionId}`}：${s.message}`))));
+  } else if (content.status === 'incorrect') {
+    box.appendChild(h('p', { class: 'text-xs text-slate-500 mb-3' }, 'この誤答に対応する確認ポイントは未登録です。下の概念を復習しましょう。'));
+  }
+  box.appendChild(h('div', { class: 'text-xs font-bold text-slate-700 mb-2' }, 'この問題を解くために必要な知識'));
+  box.appendChild(h('div', { class: 'flex flex-wrap gap-2 mb-3' }, content.concepts.map(c =>
+    h('button', { class: `text-xs px-3 py-1.5 rounded-lg border ${content.primaryConceptIds.includes(c.id) ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700'}`, onclick: () => openLearn(c.id) },
+      `${c.name}${content.primaryConceptIds.includes(c.id) ? '' : '（誤答関連）'}`))));
+  const d = h('details', {}, h('summary', { class: 'text-xs text-slate-600 cursor-pointer py-1' }, `関連サービス（${content.services.length}件）`));
+  d.appendChild(h('ul', { class: 'text-xs text-slate-600 mt-2 space-y-1.5' }, content.services.map(s =>
+    h('li', {}, h('span', { class: 'font-bold' }, s.name), s.summary ? `：${s.summary}` : '（教材未登録）'))));
+  box.appendChild(d);
+  return box;
+}
+
+// ---- 関連知識（教材）画面 ----
+function sourceLinks(urls) {
+  return h('ul', { class: 'text-xs space-y-1' }, urls.map(u => h('li', {}, h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', class: 'text-blue-700 underline break-all' }, u))));
+}
+function verifiedBadge(x) {
+  return x.verifiedOn
+    ? h('span', { class: 'domain-badge bg-green-100 text-green-700' }, `公式資料で確認済み（${x.verifiedOn}）`)
+    : h('span', { class: 'domain-badge bg-amber-100 text-amber-800' }, '未検証：公式資料で確認してください');
+}
+function openLearn(conceptId, back) {
+  const cur = ['screen-results', 'screen-answers', 'screen-karte', 'screen-start'].find(id => !document.getElementById(id).hidden);
+  LS.learnBack = back || cur || 'screen-start';
+  const c = LDATA.concepts[conceptId];
+  const box = document.getElementById('learn-container'); box.textContent = '';
+  if (!c) {
+    box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-6' }, h('p', { class: 'text-sm text-slate-600' }, `「${conceptId}」の教材は未登録です。`)));
+  } else {
+    const related = QL ? QL.questionsForConcepts([conceptId], LDATA, QUESTION_BANK) : [];
+    box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-6 mb-4' },
+      h('div', { class: 'flex items-start gap-2 flex-wrap mb-2' }, h('h1', { class: 'text-lg font-bold text-slate-800 flex-1 min-w-0' }, c.name), verifiedBadge(c)),
+      h('p', { class: 'text-sm text-slate-700 leading-relaxed mb-4' }, c.summary),
+      (c.decisionPoints || []).length ? h('div', {}, h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, '判断のポイント'),
+        h('ul', { class: 'text-sm text-slate-700 list-disc pl-5 space-y-1 mb-4' }, c.decisionPoints.map(p => h('li', {}, p)))) : null,
+      (c.comparisons || []).length ? h('div', {}, h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, '比較・混同しやすい点'),
+        h('ul', { class: 'text-sm text-slate-700 space-y-1.5 mb-4' }, c.comparisons.map(x => h('li', {}, h('span', { class: 'font-bold' }, serviceName(x.serviceId)), `：${x.point}`)))) : null,
+      h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, 'AWS公式資料'),
+      sourceLinks((c.sources || []).filter(QL ? QL.isSafeAwsUrl : () => false)),
+      h('button', { class: 'w-full mt-5 bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm disabled:opacity-40', disabled: related.length === 0, onclick: () => startConceptReview([conceptId]) },
+        related.length ? `関連問題を解く（${related.length}問）` : '関連問題は未登録です')));
+    const svcs = (c.serviceIds || []).map(id => [id, LDATA.services[id]]);
+    if (svcs.length) {
+      box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-6 mb-4' },
+        h('div', { class: 'text-sm font-bold text-slate-700 mb-3' }, '関連サービス'),
+        h('div', { class: 'space-y-3' }, svcs.map(([id, s]) => s
+          ? h('div', { class: 'border-t border-slate-100 pt-3 first:border-0 first:pt-0' },
+              h('div', { class: 'flex items-start gap-2 flex-wrap' }, h('span', { class: 'text-sm font-bold text-slate-800 flex-1 min-w-0' }, s.name), verifiedBadge(s)),
+              h('p', { class: 'text-sm text-slate-700 mt-1' }, s.summary),
+              (s.examPoints || []).length ? h('p', { class: 'text-xs text-slate-500 mt-1' }, `よく問われる点：${s.examPoints.join('、')}`) : null,
+              sourceLinks((s.sources || []).filter(QL ? QL.isSafeAwsUrl : () => false)))
+          : h('p', { class: 'text-xs text-slate-500' }, `${id}：教材未登録`)))));
+    }
+  }
+  box.appendChild(h('p', { class: 'text-xs text-slate-400 px-1' }, '教材は学習用の要約です。仕様・料金・上限は変わることがあるため、必ずAWS公式資料で確認してください。'));
+  show('screen-learn'); window.scrollTo(0, 0);
+}
+function closeLearn() { show(LS.learnBack || 'screen-start'); }
+
+// ---- 学習カルテ ----
+function openKarte() { LS.karteBack = document.getElementById('screen-results').hidden ? 'screen-start' : 'screen-results'; renderKarte(); show('screen-karte'); window.scrollTo(0, 0); }
+function closeKarte() { show(LS.karteBack || 'screen-start'); refreshLearningEntry(); }
+
+function renderKarte() {
+  const box = document.getElementById('karte-container'); box.textContent = '';
+  if (!QL) { box.appendChild(h('p', { class: 'text-sm text-slate-600' }, '学習支援機能を読み込めませんでした。')); return; }
+  const r = loadLearningHistory();
+  const history = r.history;
+  if (!r.ok) box.appendChild(h('p', { class: 'text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-3', role: 'alert' }, STORAGE_MSG[r.error] || STORAGE_MSG.unavailable));
+  const normals = history.sessions.filter(s => s.mode === 'normal').sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt));
+  const last = normals[normals.length - 1];
+  const scopes = [['session', '今回（直近の1回）'], ['recent', `直近${QL.SETTINGS.recentSessionCount}回`], ['all', 'すべて']];
+  const sel = h('select', { class: 'border border-slate-300 rounded-lg text-sm px-2 py-1.5 bg-white', 'aria-label': '集計範囲', onchange: e => { LS.karteScope = e.target.value; renderKarte(); } },
+    scopes.map(([v, t]) => { const o = h('option', { value: v }, t); if (v === LS.karteScope) o.selected = true; return o; }));
+  box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' },
+    h('div', { class: 'flex items-center gap-3 flex-wrap' }, h('span', { class: 'text-sm font-bold text-slate-700 flex-1' }, '集計範囲（通常出題）'), sel),
+    h('p', { class: 'text-xs text-slate-500 mt-2' }, `保存されている通常出題 ${normals.length}回・復習 ${history.sessions.length - normals.length}回。同じ問題は最新の自力解答だけを数えます。`)));
+  if (normals.length === 0) {
+    box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-6 mb-4 text-sm text-slate-600' }, '問題を解くと学習傾向が表示されます。'));
+  } else {
+    const filter = LS.karteScope === 'session' ? { scope: 'session', sessionId: last.sessionId } : LS.karteScope === 'recent' ? { scope: 'recent', count: QL.SETTINGS.recentSessionCount } : { scope: 'all' };
+    const a = QL.analyzeHistory(history, QUESTION_BANK, LDATA, filter);
+    // 全体と分野
+    const dom = h('div', { class: 'space-y-2 mt-3' }, Object.keys(QUIZ_CONFIG.domains).map(d => {
+      const x = a.domains[d] || { n: 0, c: 0 };
+      return h('div', { class: 'flex justify-between text-xs gap-2' }, h('span', { class: 'text-slate-600' }, `Domain ${d}: ${QUIZ_CONFIG.domains[d]}`),
+        h('span', { class: 'font-bold text-slate-700 whitespace-nowrap' }, x.n ? `${x.c}/${x.n}（${Math.round(100 * x.c / x.n)}%）` : '未出題'));
+    }));
+    box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' },
+      h('div', { class: 'text-sm font-bold text-slate-700' }, `全体：${a.overall.n ? `${a.overall.c}/${a.overall.n}問正解（${a.overall.rate}%）` : '回答なし'}`), dom));
+    box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' }, renderAnalysisPanel(a, { title: '概念別の分析' })));
+    // 概念の一覧
+    const rows = a.concepts.slice().sort((x, y) => x.tier - y.tier || (y.n - x.n));
+    if (rows.length) {
+      box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' },
+        h('div', { class: 'text-sm font-bold text-slate-700 mb-2' }, '概念ごとの正答数'),
+        h('ul', { class: 'divide-y divide-slate-100' }, rows.map(x => h('li', { class: 'py-2 flex items-start gap-2 flex-wrap' },
+          h('button', { class: 'text-sm text-blue-800 underline text-left flex-1 min-w-0', onclick: () => openLearn(x.id, 'screen-karte') }, conceptName(x.id)),
+          h('span', { class: 'text-xs text-slate-600 whitespace-nowrap' }, x.n ? `${x.c}/${x.n}` : '－'),
+          h('span', { class: `domain-badge ${STATUS_STYLE[x.status] || ''}` }, x.label))))));
+    }
+    const seen = new Set(a.concepts.map(x => x.id));
+    const unseen = Object.keys(LDATA.concepts).filter(id => !seen.has(id));
+    if (unseen.length) {
+      const d = h('details', { class: 'bg-white rounded-2xl shadow p-5 mb-4' }, h('summary', { class: 'text-sm font-bold text-slate-700 cursor-pointer' }, `未出題の概念（${unseen.length}件）`));
+      d.appendChild(h('ul', { class: 'mt-2 space-y-1' }, unseen.map(id => h('li', {}, h('button', { class: 'text-sm text-blue-800 underline text-left', onclick: () => openLearn(id, 'screen-karte') }, conceptName(id))))));
+      box.appendChild(d);
+    }
+    if (a.services.length) {
+      box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' },
+        h('div', { class: 'text-sm font-bold text-slate-700' }, 'サービス別（参考）'),
+        h('p', { class: 'text-xs text-slate-500 mb-2' }, 'その問題で直接理解を問うサービスだけで集計した参考値です。'),
+        h('ul', { class: 'text-xs text-slate-700 space-y-1' }, a.services.sort((x, y) => (x.rate ?? 101) - (y.rate ?? 101)).map(s => h('li', { class: 'flex justify-between gap-2' }, h('span', {}, serviceName(s.id)), h('span', { class: 'whitespace-nowrap' }, `${s.c}/${s.n}（${s.label}）`))))));
+    }
+  }
+  // 復習の結果（別集計）
+  const rv = QL.analyzeHistory(history, QUESTION_BANK, LDATA, { scope: 'all', modes: ['review'] });
+  if (rv.counts.sessions) {
+    box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' },
+      h('div', { class: 'text-sm font-bold text-slate-700' }, `復習時の正答率：${rv.overall.n ? `${rv.overall.c}/${rv.overall.n}（${rv.overall.rate}%）` : '回答なし'}`),
+      h('p', { class: 'text-xs text-slate-500 mt-1' }, '復習は同じ問題を解き直すため、通常出題の評価とは分けています。通常出題で別の関連問題に正解できるかも確認しましょう。')));
+  }
+  // データ管理
+  box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-5 mb-4' },
+    h('div', { class: 'text-sm font-bold text-slate-700 mb-1' }, '履歴の管理'),
+    h('p', { class: 'text-xs text-slate-500 mb-3' }, `学習履歴はこのブラウザ（同じサイト）の中だけに保存され、外部には送信されません。ブラウザのデータ削除・プライベートモード・端末の変更で消えることがあり、端末間の同期はありません。最大${QL.SETTINGS.maxSessions}回分を保存し、超えた分は古いものから削除します。`),
+    h('div', { class: 'flex gap-2 flex-wrap' },
+      h('button', { class: 'border border-slate-300 hover:border-slate-400 text-slate-700 text-xs px-3 py-2 rounded-lg disabled:opacity-40', disabled: history.sessions.length === 0, onclick: () => exportLearning(history) }, '履歴をJSONで保存'),
+      h('button', { class: 'border border-red-300 hover:border-red-500 text-red-600 text-xs px-3 py-2 rounded-lg', onclick: deleteLearning }, 'この教材の履歴を削除'))));
+}
+
+function exportLearning(history) {
+  const blob = new Blob([QL.exportHistory(history)], { type: 'application/json' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `quiz-drill-history-${QUIZ_ID}.json` });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function deleteLearning() {
+  if (!confirm(`「${QUIZ_CONFIG.title}」の学習履歴をすべて削除します。元に戻せません。よろしいですか？`)) return;
+  const ok = QL.clearHistory(QUIZ_ID);
+  LS.memHistory = null;
+  notify(ok ? '学習履歴を削除しました。' : '学習履歴を削除できませんでした。');
+  renderKarte();
+}
+
+// ---- 復習出題 ----
+function startConceptReview(conceptIds) {
+  if (!QL) return;
+  const r = loadLearningHistory();
+  const set = QL.buildReviewSet(conceptIds, Math.min(QL.SETTINGS.reviewDefaultCount, QUIZ_CONFIG.maxQuestionCount), r.history, QUESTION_BANK, LDATA);
+  if (set.qids.length === 0) { notify('関連する問題が登録されていません。関連知識を確認しましょう。'); openLearn(conceptIds[0]); return; }
+  const byId = Object.fromEntries(QUESTION_BANK.map(q => [q.qid, q]));
+  S.qs = set.qids.map(id => byId[id]);
+  TOTAL = S.qs.length;
+  beginSession('review');
+  S.ans = {}; S.flagged = new Set(); S.cur = 0;
+  S.timeLeft = TOTAL * QUIZ_CONFIG.minutesPerQuestion * 60;
+  S.startTime = Date.now();
+  buildNavGrid(); renderQuestion(); startTimer(); updateTimerDisplay();
+  show('screen-exam');
+  notify(set.available < set.requested ? `関連する問題が${set.available}問のため、${set.available}問を出題します（復習モード）。` : `関連する問題から${TOTAL}問を出題します（復習モード）。`);
+}
+function startWeakReview() {
+  if (!QL) return;
+  const r = loadLearningHistory();
+  const a = QL.analyzeHistory(r.history, QUESTION_BANK, LDATA, { scope: 'recent', count: QL.SETTINGS.recentSessionCount });
+  const ids = a.priorities.slice(0, 3).map(x => x.id);
+  if (ids.length === 0) { notify(a.overall.n ? '復習の対象になる概念がありません。通常の出題で問題を解きましょう。' : '問題を解くと、苦手な概念を復習できるようになります。'); return; }
+  startConceptReview(ids);
+}
+
+function refreshLearningEntry() {
+  const note = document.getElementById('learning-entry-note');
+  if (!QL) { document.getElementById('learning-entry').hidden = true; note.textContent = ''; return; }
+  const r = QL.loadHistory(QUIZ_ID);
+  const n = r.history.sessions.filter(s => s.mode === 'normal').length;
+  note.textContent = !r.ok ? '学習履歴を読み取れません（学習カルテで詳細を確認できます）。' : n === 0 ? '問題を解くと学習傾向が表示されます。' : `学習履歴：通常出題 ${n}回分`;
 }
 
 // ===================== INIT =====================
@@ -560,9 +930,10 @@ document.getElementById('quiz-title-main').textContent = QUIZ_CONFIG.title;
 document.getElementById('quiz-description').textContent = QUIZ_CONFIG.description;
 document.getElementById('quiz-disclaimer').textContent = QUIZ_CONFIG.disclaimer;
 document.getElementById('exam-header-title').textContent = QUIZ_CONFIG.title;
-document.getElementById('pass-score-display').textContent = QUIZ_CONFIG.passScore;
+document.getElementById('pass-score-display').textContent = PERCENT_MODE ? `${QUIZ_CONFIG.targetPercent}%` : QUIZ_CONFIG.passScore;
+document.getElementById('pass-score-label').textContent = PERCENT_MODE ? '目標正答率' : '合格スコア';
 document.getElementById('domain-count-display').textContent = Object.keys(QUIZ_CONFIG.domains).length;
-document.getElementById('pass-line-display').textContent = `合格ライン: ${QUIZ_CONFIG.passScore} / ${QUIZ_CONFIG.scoreMax}`;
+document.getElementById('pass-line-display').textContent = passLineText();
 
 const initSlider = document.getElementById('q-count-slider');
 initSlider.max = QUIZ_CONFIG.maxQuestionCount;
@@ -572,6 +943,7 @@ document.getElementById('slider-max-label').textContent = `${QUIZ_CONFIG.maxQues
 buildDomainCheckboxes();
 updateTimerDisplay();
 updateStartInfo();
+refreshLearningEntry();
 </script>
 </body>
 </html>
