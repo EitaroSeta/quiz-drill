@@ -909,7 +909,7 @@ const QUIZ_LEARNING_META = {
     missedCorrectOptions: {},
   },
   Q073: {
-    revision: 1, difficulty: "applied",
+    revision: 2, difficulty: "applied",
     primaryConceptIds: ["lambda.destinations-vs-dlq","lambda.failure-handling"],
     primaryServiceIds: ["lambda"],
     relatedServiceIds: ["lambda","s3","sqs","sns","cloudwatch"],
