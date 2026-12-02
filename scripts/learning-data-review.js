@@ -46,7 +46,12 @@ ${steps.length}工程、AIエージェントの延べ数 ${sum('agents')}、修�
       const fixes = s.fixes === undefined ? '—' : `${s.fixes}件${s.fixBreakdown ? `（${Object.entries(s.fixBreakdown).map(([k, v]) => `${k} ${v}`).join('、')}）` : ''}`;
       md += `| ${cell(s.date)} | ${cell(s.name)} | ${cell(s.actor)} | ${s.agents ?? '—'} | ${s.targetQuestions ?? '—'} | ${cell(fixes)} | ${cell(s.summary)}${s.downgraded ? `（未確認に戻した件数 ${s.downgraded}）` : ''} |\n`;
     });
-    md += '\n限界: 下書き・レビュー・照合はいずれも同系統のAIモデルによるもので、人による確認や別のモデルによる確認はしていない。教材は試験対策の要約で、AWSの仕様・料金・名称は変わるため、確認日以降に古くなる可能性がある。\n';
+    const external = steps.filter(s => s.reviewerModel);
+    const others = external.length
+      ? `別のモデルによる確認は ${external.map(s => `${s.name}（${s.reviewerModel}、${s.date}）`).join('、')} だけで、それ以外の工程は同系統のAIモデルによる。別モデルの結果も作成者（AI）が引用の確認・採否の判断をしてから反映しており、人による確認はしていない`
+      : '下書き・レビュー・照合はいずれも同系統のAIモデルによるもので、人による確認や別のモデルによる確認はしていない';
+    md += `\n限界: ${others}。教材は試験対策の要約で、AWSの仕様・料金・名称は変わるため、確認日以降に古くなる可能性がある。\n`;
+    if (steps.some(s => s.rejected)) md += `\n不採用にした提案: ${steps.filter(s => s.rejected).map(s => `${s.name} ${s.rejected}件`).join('、')}。\n`;
   }
 
   md += `

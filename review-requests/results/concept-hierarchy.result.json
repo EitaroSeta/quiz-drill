@@ -1,0 +1,436 @@
+{
+  "reviewer": "GPT-6.2",
+  "reviewedOn": "2026-12-02",
+  "overall": "大分類10件は試験分野ではなく技術領域で切るという方針に適合しており、基本構成は維持できる。中分類39件の多くは学習単位として自然だが、暗号化と認証情報管理、配信性能とアクセス認可、イベント配送とワークフローなどでは異なる判断軸が混在する。意味のまとまりを優先して限定的な移動・分割・名称変更を提案する。主問題数が少なくなる分類は個別教材・復習候補として残し、誤答信号と正答率を区別して表示するのが適切である。",
+  "categoryAssessments": {
+    "security": {
+      "verdict": "ok",
+      "comment": "認証・認可、統制、暗号化、防御、検出を包含する技術領域として妥当。限定配信のアクセス制御を追加しても自然。"
+    },
+    "security-iam": {
+      "verdict": "ok",
+      "comment": "ワークロード認証、IAMの権限設計・分析を一体で学ぶ単位として妥当。"
+    },
+    "security-user-auth": {
+      "verdict": "ok",
+      "comment": "従業員とアプリ利用者の認証・認可を比較できる。API Gatewayの認証はAPI設計側に残してよい。"
+    },
+    "security-multi-account": {
+      "verdict": "issues",
+      "comment": "Configの評価・修復は単一アカウントでも使うため名称を統制全般に広げる。"
+    },
+    "security-encryption": {
+      "verdict": "issues",
+      "comment": "暗号化・TLSと、パスワード・設定値の管理は判断軸が異なる。シークレット関連3概念を独立させる。"
+    },
+    "security-threat-detection": {
+      "verdict": "issues",
+      "comment": "Macieの機密データ発見、Inspectorの脆弱性評価、CSPMの設定評価も含むので脅威検出だけでは狭い。Trusted Advisorのセキュリティチェックもここで比較できる。"
+    },
+    "security-edge-protection": {
+      "verdict": "ok",
+      "comment": "WAF・Shield・Network Firewall・DNS Firewallの保護対象と層の比較は自然。Firewall Managerの一元管理もこのテーマに属する。"
+    },
+    "networking": {
+      "verdict": "ok",
+      "comment": "接続、ルーティング、負荷分散、配信をまとめるのは妥当。ネットワーク観測も含む。"
+    },
+    "networking-vpc": {
+      "verdict": "issues",
+      "comment": "経路・通信制御とフローログ・ミラーリングは判断軸が異なる。観測2概念を独立させ、ログ比較概念も同所に置く。"
+    },
+    "networking-private-access": {
+      "verdict": "ok",
+      "comment": "接続経路とエンドポイント経由の認可を一緒に学べる。S3 SourceVpceもここに残す。"
+    },
+    "networking-interconnect": {
+      "verdict": "issues",
+      "comment": "VPC共有はVPC間接続ではなく共有VPCへの配置であり、名称を広げるべき。共有と接続の比較自体は重要。"
+    },
+    "networking-load-balancing": {
+      "verdict": "ok",
+      "comment": "LBの種類、通信処理、分散先、ヘルス関連の動作を一体で学べる。TLS終端もLB固有の設計なので残す。"
+    },
+    "networking-dns": {
+      "verdict": "ok",
+      "comment": "DNS名解決とトラフィック誘導に関する学習単位として自然。"
+    },
+    "networking-edge-delivery": {
+      "verdict": "issues",
+      "comment": "限定コンテンツへの認可とキャッシュ・転送最適化は別の判断軸。署名とOACをセキュリティ側へ移す。"
+    },
+    "compute": {
+      "verdict": "ok",
+      "comment": "実行環境、容量調整、実行モデルというまとまりがある。"
+    },
+    "compute-ec2": {
+      "verdict": "issues",
+      "comment": "ステータスチェックとキャパシティ予約は選定・配置だけでは表しにくい。名称を拡張する。予約は割引ではなく容量確保のためここに残す。"
+    },
+    "compute-auto-scaling": {
+      "verdict": "ok",
+      "comment": "スケールの方式、初期化、ヘルスチェックはASG運用としてまとまる。"
+    },
+    "compute-lambda": {
+      "verdict": "ok",
+      "comment": "同時実行数、初期化、イベントソース・失敗処理はLambda固有の実行設計としてまとまる。"
+    },
+    "compute-containers-batch": {
+      "verdict": "ok",
+      "comment": "コンテナ実行基盤とBatchのコンピューティング環境の選択は関連する。問題数のためだけに統合しているわけではない。"
+    },
+    "storage": {
+      "verdict": "ok",
+      "comment": "オブジェクト、ブロック、ファイルの選択と保護を扱う技術領域として自然。"
+    },
+    "storage-s3-classes": {
+      "verdict": "issues",
+      "comment": "Storage Lensはクラス選択・ライフサイクル設定そのものではなく、使用状況の可視化を含む。名称を拡張。"
+    },
+    "storage-s3-protection": {
+      "verdict": "ok",
+      "comment": "バージョン管理、保持、複製をデータ保護の目的で一緒に復習できる。"
+    },
+    "storage-s3-performance": {
+      "verdict": "issues",
+      "comment": "署名付きURLは転送性能ではなくアクセス認可。移動後は転送・性能に特化させる。"
+    },
+    "storage-block-file": {
+      "verdict": "issues",
+      "comment": "EBS/EFS/FSxの性能・選定は関連するが、EBSスナップショット運用とオンプレ接続用Storage Gatewayは別のテーマ。前者はバックアップ、後者はハイブリッドストレージとして切り分ける。"
+    },
+    "database": {
+      "verdict": "ok",
+      "comment": "目的別DB、RDS/Aurora/DynamoDB、キャッシュという構成は妥当。"
+    },
+    "database-rds-ha": {
+      "verdict": "issues",
+      "comment": "RDS Proxyの接続プーリングは読み取りレプリカと異なるスケーリング手法。名称を接続・負荷対策まで広げる。"
+    },
+    "database-rds-operations": {
+      "verdict": "ok",
+      "comment": "共有・復旧・監視・停止をRDS運用としてまとめるのは自然。2問であっても無理にHAへ統合しない。"
+    },
+    "database-aurora": {
+      "verdict": "ok",
+      "comment": "Auroraの可用性、クローン、エンドポイント、容量調整をサービス単位で復習できる。"
+    },
+    "database-dynamodb": {
+      "verdict": "ok",
+      "comment": "データアクセス、容量、耐久性、ストリームのDynamoDB固有設計をまとめるのは自然。"
+    },
+    "database-caching": {
+      "verdict": "issues",
+      "comment": "キャッシュ戦略とElastiCacheの選択・運用を扱う。ランキングはインメモリデータ構造の活用として名称に含める。"
+    },
+    "database-selection": {
+      "verdict": "ok",
+      "comment": "目的別DBとDocumentDB互換性はDB選定として自然。主問題数が少なくても維持する。"
+    },
+    "integration": {
+      "verdict": "ok",
+      "comment": "非同期メッセージング、イベント、APIの組み合わせは自然。"
+    },
+    "integration-queues": {
+      "verdict": "ok",
+      "comment": "キューとコンシューマーの処理保証を一体で学べる。"
+    },
+    "integration-events-workflow": {
+      "verdict": "issues",
+      "comment": "SNS/EventBridgeのイベント配送とStep Functionsの手順・状態管理は別の判断軸。疎結合対オーケストレーションの比較概念は後者に残す。"
+    },
+    "integration-api": {
+      "verdict": "ok",
+      "comment": "APIの認証、キャッシュ、使用量制御、WebSocketをAPI Gatewayの設計として一体で扱える。"
+    },
+    "analytics": {
+      "verdict": "ok",
+      "comment": "データ収集・処理・分析とMLの領域として妥当。"
+    },
+    "analytics-streaming": {
+      "verdict": "ok",
+      "comment": "ストリームの容量・保持・配信とキューとの使い分けを一体で学べる。"
+    },
+    "analytics-query": {
+      "verdict": "issues",
+      "comment": "OpenSearchの全文検索も含むためSQLクエリとDWHだけでは狭い。分析・検索の選定を明記。"
+    },
+    "analytics-processing": {
+      "verdict": "issues",
+      "comment": "Glue/EMRのETL・分散処理とSageMaker推論は別の学習テーマ。推論は独立させる。"
+    },
+    "operations": {
+      "verdict": "ok",
+      "comment": "監視、監査、運用支援をまとめる分類は妥当。"
+    },
+    "operations-audit-logging": {
+      "verdict": "issues",
+      "comment": "CloudTrailとCloudWatch Logsの管理は監査・ログ運用として自然。ただしVPC通信ログとの比較はネットワーク観測へ。名称にログ保管を含める。"
+    },
+    "operations-management": {
+      "verdict": "issues",
+      "comment": "安全な管理接続と全般的な運用支援を扱うが、Trusted Advisorのセキュリティチェックはセキュリティ評価へ移す。"
+    },
+    "cost": {
+      "verdict": "ok",
+      "comment": "料金モデルと費用管理を学ぶ領域として自然。"
+    },
+    "cost-purchasing": {
+      "verdict": "ok",
+      "comment": "購入方式、割引共有、コミットメントとSpotをまとめるのは妥当。Spotはコミットメント不要なので購入方式を明示している現名でよい。"
+    },
+    "cost-visibility": {
+      "verdict": "issues",
+      "comment": "可視化・予算・異常検知とリソース最適化ツールはコスト管理の一連の流れとして自然。名称に最適化を加える。"
+    },
+    "cost-architecture": {
+      "verdict": "ok",
+      "comment": "常時稼働とオンデマンド、停止制御による費用削減は独立した設計テーマ。2問でも維持。"
+    },
+    "resilience": {
+      "verdict": "ok",
+      "comment": "移行とバックアップは共にデータの移動・保護を扱うが災害対策との目的は異なる。中分類で区別されているため大分類は現状で許容。"
+    },
+    "resilience-backup-dr": {
+      "verdict": "ok",
+      "comment": "バックアップ保護とDR戦略は復旧設計として一体。EBSスナップショットの保管・自動化もここに加える。"
+    },
+    "resilience-migration": {
+      "verdict": "ok",
+      "comment": "DataSync・DMS・Snowballは移行対象と方式の違いを比較する学習単位として自然。1問であっても無理な統合はしない。"
+    }
+  },
+  "moves": [
+    {
+      "conceptId": "secretsmanager.rotation-strategies",
+      "to": "security-secrets",
+      "reason": "暗号化キーではなく認証情報・設定値の保管と更新方式を学ぶため。",
+      "from": "security-encryption"
+    },
+    {
+      "conceptId": "secretsmanager.vs-parameter-store",
+      "to": "security-secrets",
+      "reason": "暗号化キーではなく認証情報・設定値の保管と更新方式を学ぶため。",
+      "from": "security-encryption"
+    },
+    {
+      "conceptId": "systems-manager.parameter-store-tiers",
+      "to": "security-secrets",
+      "reason": "暗号化キーではなく認証情報・設定値の保管と更新方式を学ぶため。",
+      "from": "security-encryption"
+    },
+    {
+      "conceptId": "cloudfront.origin-access-control",
+      "to": "security-content-access",
+      "reason": "オリジンと閲覧者のアクセス認可を比較して学ぶため。",
+      "from": "networking-edge-delivery"
+    },
+    {
+      "conceptId": "cloudfront.signed-urls-vs-cookies",
+      "to": "security-content-access",
+      "reason": "オリジンと閲覧者のアクセス認可を比較して学ぶため。",
+      "from": "networking-edge-delivery"
+    },
+    {
+      "conceptId": "s3.presigned-urls",
+      "to": "security-content-access",
+      "reason": "期限付きのオブジェクトアクセス認可であり、転送性能の最適化ではない。",
+      "from": "storage-s3-performance"
+    },
+    {
+      "conceptId": "vpc.flow-logs",
+      "to": "networking-observability",
+      "reason": "通信の許可・経路設定ではなく観測と調査のため。",
+      "from": "networking-vpc"
+    },
+    {
+      "conceptId": "vpc.traffic-mirroring",
+      "to": "networking-observability",
+      "reason": "通信の許可・経路設定ではなく観測と調査のため。",
+      "from": "networking-vpc"
+    },
+    {
+      "conceptId": "logging.cloudtrail-vs-flow-logs",
+      "to": "networking-observability",
+      "reason": "API操作とネットワーク通信の記録対象の違いをフローログ・ミラーリングの比較とともに学ぶため。",
+      "from": "operations-audit-logging"
+    },
+    {
+      "conceptId": "trusted-advisor.security-checks",
+      "to": "security-threat-detection",
+      "reason": "セキュリティ評価ツールの役割比較として学ぶため。",
+      "from": "operations-management"
+    },
+    {
+      "conceptId": "ebs.snapshot-archive",
+      "to": "resilience-backup-dr",
+      "reason": "スナップショットによるバックアップの保管・自動化が主題。",
+      "from": "storage-block-file"
+    },
+    {
+      "conceptId": "ebs.dlm-snapshot-policies",
+      "to": "resilience-backup-dr",
+      "reason": "スナップショットによるバックアップの保管・自動化が主題。",
+      "from": "storage-block-file"
+    },
+    {
+      "conceptId": "storage-gateway.gateway-types",
+      "to": "storage-hybrid",
+      "reason": "オンプレミスとAWSストレージの連携方式の選択が主題。",
+      "from": "storage-block-file"
+    },
+    {
+      "conceptId": "sagemaker.inference-options",
+      "to": "analytics-ml",
+      "reason": "MLモデルの推論方式はETLや分散データ処理と判断軸が異なる。",
+      "from": "analytics-processing"
+    }
+  ],
+  "renames": [
+    {
+      "categoryId": "security-multi-account",
+      "newName": "アカウント統制と設定の評価・修復",
+      "reason": "Configの評価・修復は単一アカウントでも使うため名称を統制全般に広げる。"
+    },
+    {
+      "categoryId": "security-encryption",
+      "newName": "データ暗号化・鍵管理・TLS",
+      "reason": "暗号化・TLSと、パスワード・設定値の管理は判断軸が異なる。シークレット関連3概念を独立させる。"
+    },
+    {
+      "categoryId": "security-threat-detection",
+      "newName": "セキュリティ評価・脅威検出・調査",
+      "reason": "Macieの機密データ発見、Inspectorの脆弱性評価、CSPMの設定評価も含むので脅威検出だけでは狭い。Trusted Advisorのセキュリティチェックもここで比較できる。"
+    },
+    {
+      "categoryId": "networking-interconnect",
+      "newName": "VPC共有・VPC間接続・ハイブリッド接続",
+      "reason": "VPC共有はVPC間接続ではなく共有VPCへの配置であり、名称を広げるべき。共有と接続の比較自体は重要。"
+    },
+    {
+      "categoryId": "networking-edge-delivery",
+      "newName": "エッジ配信・キャッシュ・高速化",
+      "reason": "限定コンテンツへの認可とキャッシュ・転送最適化は別の判断軸。署名とOACをセキュリティ側へ移す。"
+    },
+    {
+      "categoryId": "compute-ec2",
+      "newName": "EC2の選定・配置・容量確保・状態監視",
+      "reason": "ステータスチェックとキャパシティ予約は選定・配置だけでは表しにくい。名称を拡張する。予約は割引ではなく容量確保のためここに残す。"
+    },
+    {
+      "categoryId": "storage-s3-classes",
+      "newName": "S3ストレージクラス・ライフサイクル・使用状況",
+      "reason": "Storage Lensはクラス選択・ライフサイクル設定そのものではなく、使用状況の可視化を含む。名称を拡張。"
+    },
+    {
+      "categoryId": "storage-s3-performance",
+      "newName": "S3の性能とデータ転送",
+      "reason": "署名付きURLは転送性能ではなくアクセス認可。移動後は転送・性能に特化させる。"
+    },
+    {
+      "categoryId": "storage-block-file",
+      "newName": "ブロック・ファイルストレージの選定と性能",
+      "reason": "EBS/EFS/FSxの性能・選定は関連するが、EBSスナップショット運用とオンプレ接続用Storage Gatewayは別のテーマ。前者はバックアップ、後者はハイブリッドストレージとして切り分ける。"
+    },
+    {
+      "categoryId": "database-rds-ha",
+      "newName": "RDSの可用性・負荷分散・接続管理",
+      "reason": "RDS Proxyの接続プーリングは読み取りレプリカと異なるスケーリング手法。名称を接続・負荷対策まで広げる。"
+    },
+    {
+      "categoryId": "database-caching",
+      "newName": "キャッシュとインメモリデータ活用（ElastiCache）",
+      "reason": "キャッシュ戦略とElastiCacheの選択・運用を扱う。ランキングはインメモリデータ構造の活用として名称に含める。"
+    },
+    {
+      "categoryId": "analytics-query",
+      "newName": "SQL分析・データウェアハウス・検索",
+      "reason": "OpenSearchの全文検索も含むためSQLクエリとDWHだけでは狭い。分析・検索の選定を明記。"
+    },
+    {
+      "categoryId": "analytics-processing",
+      "newName": "データ変換・分散処理（Glue・EMR）",
+      "reason": "Glue/EMRのETL・分散処理とSageMaker推論は別の学習テーマ。推論は独立させる。"
+    },
+    {
+      "categoryId": "operations-audit-logging",
+      "newName": "操作監査とログの管理・保管",
+      "reason": "CloudTrailとCloudWatch Logsの管理は監査・ログ運用として自然。ただしVPC通信ログとの比較はネットワーク観測へ。名称にログ保管を含める。"
+    },
+    {
+      "categoryId": "cost-visibility",
+      "newName": "コスト可視化・管理・最適化ツール",
+      "reason": "可視化・予算・異常検知とリソース最適化ツールはコスト管理の一連の流れとして自然。名称に最適化を加える。"
+    }
+  ],
+  "merges": [],
+  "splits": [
+    {
+      "categoryId": "integration-events-workflow",
+      "into": [
+        {
+          "newId": "integration-event-routing",
+          "newName": "イベント通知・配送（SNS・EventBridge）",
+          "members": [
+            "messaging.fanout-pattern",
+            "messaging.sns-vs-sqs",
+            "sns.message-filtering",
+            "eventbridge.archive-replay",
+            "eventbridge.event-patterns",
+            "eventbridge.retry-policy"
+          ]
+        },
+        {
+          "newId": "integration-workflow",
+          "newName": "ワークフロー・状態管理（Step Functions）",
+          "members": [
+            "stepfunctions.callback-task-token",
+            "stepfunctions.error-handling",
+            "stepfunctions.orchestration-vs-choreography",
+            "stepfunctions.standard-vs-express"
+          ]
+        }
+      ],
+      "reason": "SNS/EventBridgeのイベント配送とStep Functionsの手順・状態管理は別の判断軸。疎結合対オーケストレーションの比較概念は後者に残す。"
+    }
+  ],
+  "newCategories": [
+    {
+      "id": "security-secrets",
+      "name": "認証情報・設定値の保管と更新",
+      "parentId": "security",
+      "reason": "Secrets ManagerとParameter Storeの選択・ローテーションを独立した学習単位にする。"
+    },
+    {
+      "id": "security-content-access",
+      "name": "コンテンツのアクセス認可（S3・CloudFront）",
+      "parentId": "security",
+      "reason": "署名付きURL/Cookie、OACのアクセス制御をまとめる。"
+    },
+    {
+      "id": "networking-observability",
+      "name": "ネットワーク通信の記録と調査",
+      "parentId": "networking",
+      "reason": "フローログ、ミラーリング、CloudTrailとの違いを比較する。"
+    },
+    {
+      "id": "storage-hybrid",
+      "name": "ハイブリッドストレージ（Storage Gateway）",
+      "parentId": "storage",
+      "reason": "オンプレミス連携の独立した設計テーマ。"
+    },
+    {
+      "id": "analytics-ml",
+      "name": "機械学習モデルの推論方式",
+      "parentId": "analytics",
+      "reason": "ETLや分析クエリと異なる推論方式の選定。"
+    }
+  ],
+  "parentChanges": [],
+  "otherComments": [
+    "分割・移動後の主問題数は、詳細概念の件数を足し合わせず、QUESTION_BANKのqid集合の和集合を用いて再集計すること。依頼ファイルには問題ID集合がないため再分類後の判定可能率は計算できない。",
+    "中分類の判定条件を満たさない場合は上位分類の成績を参考表示し、詳細概念の誤答信号に基づく教材提示を続ける。主問題が0件の概念も誤答教材として有用。",
+    "新設・分割により中分類は45件になる。主問題の追加が可能なら少数分類に対して異なる判断を問う問題を作る。分類数や3問条件を満たすために意味の異なる分類を統合しない。",
+    "移動と名称変更は同時適用を想定。分割元のIDは廃止し、親は元のintegrationを引き継ぐ。学習履歴の詳細概念IDは変更しない。"
+  ]
+}

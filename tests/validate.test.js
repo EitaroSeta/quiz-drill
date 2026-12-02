@@ -87,7 +87,8 @@ test('異常: verifiedOn が実在しない日付', () => {
 test('異常: verifiedOn が未来の日付', () => { const d = fresh(); firstVerified(d).verifiedOn = '2026-12-03'; expectError(d, '未来の日付'); });
 test('異常: 未検証の教材に verificationNote がない', () => {
   const d = fresh(); delete firstUnverified(d).verificationNote; expectError(d, 'verificationNote');
-  const d2 = fresh(); Object.values(d2.services).find(s => !s.verifiedOn).verificationNote = '  '; expectError(d2, 'verificationNote');
+  // 現在のデータに未確認のサービスがなくても成り立つよう、確認済みのサービスを未確認にしてから試す
+  const d2 = fresh(); const s = Object.values(d2.services)[0]; s.verifiedOn = null; s.verificationNote = '  '; expectError(d2, 'verificationNote');
 });
 
 // ---- revision の整合性 ----
@@ -191,6 +192,12 @@ test('報告書: 作業実績はレビュー記録から作られ、固定の数
   assert.match(md, /1工程、AIエージェントの延べ数 5、修正 3件、最終作業日 2026-01-02/);
   assert.match(md, /\| 2026-01-02 \| テスト工程 \| テスト \| 5 \|/);
   assert.ok(!md.includes('独立レビュー'), '実際の記録の工程名が混ざっていない');
+  assert.match(md, /別のモデルによる確認はしていない/, '別モデルの工程がなければ、していないと書く');
+  d.reviewLog.steps.push({ id: 'y', name: '別モデル工程', date: '2026-01-03', actor: 'テスト', reviewerModel: 'Model-X', agents: 0, fixes: 1, rejected: 4, summary: '要約' });
+  const md2 = buildReport(d);
+  assert.match(md2, /別のモデルによる確認は 別モデル工程（Model-X、2026-01-03） だけ/);
+  assert.ok(!md2.includes('別のモデルによる確認はしていない'), '別モデルの工程があるのに「していない」と書かない');
+  assert.match(md2, /不採用にした提案: 別モデル工程 4件/);
   d.reviewLog = null;
   assert.match(buildReport(d), /レビュー記録（`learning-data-review-log.json`）がないため/);
 });

@@ -64,6 +64,36 @@
       "actor": "作成者（AI）",
       "agents": 0,
       "summary": "詳細概念を中分類にまとめた（quiz-learning-hierarchy.js）。独立レビューは未実施"
+    },
+    {
+      "id": "verify-external",
+      "name": "未確認の教材の別モデルによる照合",
+      "date": "2026-12-02",
+      "actor": "別モデル（GPT-6.2）が照合し、作成者（AI）が引用を確認",
+      "reviewerModel": "GPT-6.2",
+      "agents": 0,
+      "fixes": 24,
+      "fixBreakdown": {
+        "照合で記述を修正して確認済みにしたもの": 24
+      },
+      "summary": "未確認の教材44件（概念37・サービス7）を依頼ファイル（review-requests/unverified-materials.md）で別モデルに照合させた。結果は修正24件・確認1件・未確認19件。確認済み・修正とされた25件の根拠の引用（46ページ）は、作成者がページを取得して全件が本文に存在することを確かめた（1件は本文中のタグで文字列一致しなかったため原文を目視で確認）。未確認の19件は従来の理由に照合者の所見を追記した。反映記録は review-requests/results/unverified-materials.applied.json"
+    },
+    {
+      "id": "hierarchy-review-external",
+      "name": "概念の階層の別モデルによるレビュー",
+      "date": "2026-12-02",
+      "actor": "別モデル（GPT-6.2）が提案し、作成者（AI）が採否を判断",
+      "reviewerModel": "GPT-6.2",
+      "agents": 0,
+      "fixes": 33,
+      "fixBreakdown": {
+        "概念の移動": 13,
+        "分類の新設": 4,
+        "分類の分割": 1,
+        "分類の名称変更": 15
+      },
+      "rejected": 2,
+      "summary": "49分類の評価（妥当31・問題あり18）と、移動14・名称変更15・分割1・新設5の提案を受けた。採用30・変更して採用3・不採用2。フローログとミラーリングは提案の新分類ではなく、CloudTrailとの比較概念がある記録の分類へ移した。分割は、作成者が主問題数のために統合していたイベント配送とワークフローを元に戻すもの。中分類は39→44件、判定に必要な主問題数がある中分類は32/39→30/44。採否と理由は review-requests/results/concept-hierarchy.decisions.json"
     }
   ]
 }

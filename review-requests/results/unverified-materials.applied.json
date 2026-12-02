@@ -1,0 +1,1122 @@
+{
+ "concepts": {
+  "analytics.service-selection": {
+   "status": "unverified",
+   "note": "AthenaのS3 SQL、Redshiftの列指向・MPP、OpenSearchのログ分析を確認した。EMRの記述、Athena/Redshiftの否定的な性能比較、OpenSearchのアラートを含む全主張の裏付けは揃っていない。",
+   "sources": [
+    "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+    "https://docs.aws.amazon.com/redshift/latest/dg/c_redshift_system_overview.html",
+    "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+     "quote": "analyze data directly in Amazon Simple Storage Service (Amazon S3) using standard"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_redshift_system_overview.html",
+     "quote": "massively parallel processing, columnar data storage"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html",
+     "quote": "log analytics, real-time application monitoring, and clickstream analysis"
+    }
+   ]
+  },
+  "autoscaling.lifecycle-hooks": {
+   "status": "corrected",
+   "note": "登録とInServiceの順序を訂正した。ウォームプール固有の状態や外部登録の不整合、ヘルスチェックの制約に関する未確認の主張は除いた。",
+   "sources": [
+    "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html"
+   ],
+   "before": {
+    "summary": "起動時のライフサイクルフックでは新しいインスタンスがPending:Waitで待機し、ターゲットグループにはまだ登録されない。初期化完了後にCONTINUEを送るとInServiceに移行して登録される。"
+   },
+   "after": {
+    "summary": "起動時のライフサイクルフックはインスタンスをPending:Waitに置き、カスタム処理を実行する。処理完了またはタイムアウトで起動処理が進み、ELB連携時はInServiceに達する前に登録される。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html",
+     "quote": "into a wait state"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html",
+     "quote": "complete the lifecycle action, or the timeout period ends"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html",
+     "quote": "before the instance reaches"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html",
+     "quote": "the instance is registered with the load balancer"
+    }
+   ]
+  },
+  "backup.cross-account-copy": {
+   "status": "corrected",
+   "note": "侵害後の復元を無条件に保証する記述と、IAM管理者についての推論を除いた。",
+   "sources": [
+    "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+   ],
+   "before": {
+    "summary": "AWS Backupでは、Organizations配下の別アカウントのボールトへ復旧ポイントをコピーできる。本番アカウントが侵害されても、別アカウントのバックアップから復元できる。"
+   },
+   "after": {
+    "summary": "AWS Backupは同一Organizations内の別アカウントのバックアップボールトにコピーできる。元のバックアップを誤って削除した場合、コピー先からコピーし直して復元を開始できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html",
+     "quote": "belong to the same organization"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html",
+     "quote": "copy the backup from its destination account to its source account, and then start the restore."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html",
+     "quote": "resource-based access policy"
+    }
+   ]
+  },
+  "cloudfront.signed-urls-vs-cookies": {
+   "status": "corrected",
+   "note": "Refererの偽装とキャッシュ非対応という否定的記述を削り、S3署名付きURLとの肯定的な機能比較にした。",
+   "sources": [
+    "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+   ],
+   "before": {
+    "summary": "署名付きURLは個別のファイルへのアクセス制限に向く。署名付きCookieは1つのCookieで複数のファイルへのアクセスを許可でき、URLを変更せずに済む。"
+   },
+   "after": {
+    "summary": "署名付きURLは個別ファイルへのアクセス制限に使い、署名付きCookieは複数の制限付きファイルへのアクセスを許可する際や既存URLを変えたくない際に使う。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html",
+     "quote": "You want to restrict access to individual files"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html",
+     "quote": "You want to provide access to multiple restricted files"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html",
+     "quote": "You don't want to change your current URLs."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+     "quote": "grant time-limited access to objects in Amazon S3 without updating your bucket policy"
+    }
+   ]
+  },
+  "cloudwatch-logs.retention": {
+   "status": "corrected",
+   "note": "料金の断定を除き、長期保管と継続配信を区別した。アカウントレベル保持ポリシーによる上書きにも留意。",
+   "sources": [
+    "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
+    "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html"
+   ],
+   "before": {
+    "summary": "ロググループの保持期間は既定で「失効しない」のため、ログが無期限に蓄積して保管料金が増え続ける。すぐに検索する期間だけ保持し、長期保管分はS3へエクスポートやData Firehoseで配信して安価なストレージクラスに移す。"
+   },
+   "after": {
+    "summary": "CloudWatch Logsのログは既定で無期限に保持され、ロググループの保持期間を設定できる。S3へのエクスポートに対応し、継続的なアーカイブにはサブスクリプションが推奨される。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
+     "quote": "By default, log data is stored in CloudWatch Logs indefinitely."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
+     "quote": "configure how long to store log data in a log group"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html",
+     "quote": "export log data from your log groups to an Amazon S3 bucket"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html",
+     "quote": "we instead recommend that you use subscriptions."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html",
+     "quote": "archive or delete exported files automatically"
+    }
+   ]
+  },
+  "cognito.identity-pool-policy-variables": {
+   "status": "corrected",
+   "note": "署名付きURLの発行に専用バックエンドが必須との断定を除き、発行者の認証情報との関係に変更した。",
+   "sources": [
+    "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+    "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+   ],
+   "before": {
+    "summary": "IDプールの認証済みロールのポリシーで${cognito-identity.amazonaws.com:sub}などのポリシー変数を使い、1つのロールで各利用者を自分専用のプレフィックスなどに制限する。"
+   },
+   "after": {
+    "summary": "Cognito IDプールは利用者にIAMロールに関連付けた一時的なAWS認証情報を発行する。ロールのアクセスポリシーで${cognito-identity.amazonaws.com:sub}を用いて、S3の利用者別プレフィックスへのアクセスを許可できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+     "quote": "Amazon Cognito generates temporary AWS credentials for the user."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+     "quote": "${cognito-identity.amazonaws.com:sub}"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+     "quote": "read and write permissions to access a specific prefix"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+     "quote": "principal who generated the URL"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html",
+     "quote": "You do not have to distribute or embed long-term AWS security credentials with an application."
+    }
+   ]
+  },
+  "config.rules-remediation": {
+   "status": "unverified",
+   "note": "ConfigのSSM Automationによる修復を確認した。EventBridgeによる通知および設定変更トリガーの具体的根拠、Trusted Advisorの自動修復不存在、Athenaの即時性の否定を全ては確認できていない。",
+   "sources": [
+    "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html",
+    "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html",
+     "quote": "AWS Config applies remediation using"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+     "quote": "run ad-hoc queries and get results in seconds"
+    }
+   ]
+  },
+  "cost-explorer.granularity-and-grouping": {
+   "status": "corrected",
+   "note": "グループ化のディメンション数について断定せず、公式のグループ化時の予測制約に置換した。管理アカウントの分析範囲に関する主張は今回の引用範囲に含めず削除した。",
+   "sources": [
+    "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html",
+    "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html"
+   ],
+   "before": {
+    "summary": "Cost Explorerでは月単位・日単位などの粒度を選び、アカウントやサービスなどのディメンションでグループ化・フィルターして費用を分析し、今後の費用を予測できる。"
+   },
+   "after": {
+    "summary": "Cost Explorerは費用と使用量の分析、月次・日次の粒度、フィルターとグループ化、将来の費用予測に対応する。グループ化したチャートでは予測を利用できない。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html",
+     "quote": "forecast how much you're likely to spend"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html",
+     "quote": "view and analyze your costs and usage"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html",
+     "quote": "monthly or daily levels of granularity"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html",
+     "quote": "Use the Filters controls"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html",
+     "quote": "Forecasting isn't available for charts that have grouping."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html",
+     "quote": "Choose a Group by option"
+    }
+   ]
+  },
+  "cost.anomaly-detection": {
+   "status": "corrected",
+   "note": "固定閾値不要の断定と、CloudWatchがサービス別請求情報を示さないとの比較を除いた。Budgetsには可変予算もあるため固定額は設定例とした。",
+   "sources": [
+    "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
+    "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+    "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html"
+   ],
+   "before": {
+    "summary": "機械学習で過去の利用傾向を学習し、通常のパターンから外れたコスト増加を自動で検知する機能。固定の閾値が不要で、根本原因の候補（サービス・アカウント・リージョンなど）とともにメールやSNSで通知できる。"
+   },
+   "after": {
+    "summary": "AWS Cost Anomaly Detectionは機械学習モデルで異常な支出パターンを検出して通知する。サービス、アカウント、リージョン、使用タイプ別に根本原因の候補を調査できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
+     "quote": "uses machine learning models to detect and alert on anomalous spend patterns"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
+     "quote": "AWS service, AWS account, Region, or usage type"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+     "quote": "a fixed target amount"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+     "quote": "alerted for both actual (after accruing) and forecasted (before accruing) spends"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html",
+     "quote": "The alarm triggers when your account billing exceeds the threshold you specify."
+    }
+   ]
+  },
+  "cost.rightsizing-recommendation-tools": {
+   "status": "unverified",
+   "note": "Compute OptimizerとCost Explorerの役割は確認したが、削減見込み額、全メンバーの範囲、Trusted Advisorが具体的なサイズを示さないという主張の直接根拠を揃えられない。Trusted AdvisorにもEC2コスト最適化推奨チェックがあるため、否定の断定は見直すべき。",
+   "sources": [
+    "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html",
+    "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html",
+     "quote": "downsizing or terminating instances in Amazon Elastic Compute Cloud (Amazon EC2)"
+    }
+   ]
+  },
+  "direct-connect.vs-vpn": {
+   "status": "unverified",
+   "note": "Direct Connectの接続経路とVPNのIPsec接続は確認した。具体的な導入期間、VPNの性能変動、ECMPによる帯域集約については今回の取得箇所では裏付けが揃っていない。",
+   "sources": [
+    "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+    "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+     "quote": "Site-to-Site VPN supports Internet Protocol security (IPsec) VPN connections."
+    }
+   ]
+  },
+  "dms.ongoing-replication": {
+   "status": "corrected",
+   "note": "CDCの遅延SLAがないことを明示的に確認した。論理レプリケーションの運用と切り替えの自前設計を一律に要求する記述は削除した。",
+   "sources": [
+    "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+    "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+   ],
+   "before": {
+    "summary": "AWS DMSは移行元の変更を継続的に移行先へ複製（CDC）できるが、論理レプリケーションの運用が必要で遅延は保証されず、障害時の切り替えも自前で設計する必要がある。"
+   },
+   "after": {
+    "summary": "AWS DMSは移行中または初期ロード後の移行元の変更をCDCで継続的に複製する。CDCのレプリケーション遅延にはSLAがなく、ソースの負荷やネットワークなどの条件で変動する。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+     "quote": "captures ongoing changes from the source data store"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+     "quote": "There are no SLAs for CDC latency."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html",
+     "quote": "Replication latency varies based on source workload, network conditions"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html",
+     "quote": "Aurora automatically synchronizes all changes made in the primary DB cluster to one or more secondary clusters."
+    }
+   ]
+  },
+  "dynamodb.ttl": {
+   "status": "unverified",
+   "note": "TTLの通常数日以内の削除と期限切れデータのフィルターを確認。グローバルテーブルではレプリカ側でTTL削除に料金が発生する。ElastiCacheとの即時性・永続性の比較は直接根拠が未取得。",
+   "sources": [
+    "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+     "quote": "within a few days of their expiration time, without consuming write throughput"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+     "quote": "Use filter expressions to remove expired items"
+    }
+   ]
+  },
+  "ebs.default-encryption": {
+   "status": "unverified",
+   "note": "既存EBSへの非適用、リージョン単位、カスタマーマネージドキー選択を確認した。RDSへの非適用およびConfig/IAMの比較を直接裏付ける根拠が不足。",
+   "sources": [
+    "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html",
+     "quote": "Encryption by default has no effect on existing EBS volumes or snapshots."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html",
+     "quote": "Encryption by default is a Region-specific setting."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html",
+     "quote": "customer managed encryption key"
+    }
+   ]
+  },
+  "ecs.launch-types": {
+   "status": "unverified",
+   "note": "ECS/Fargateの公式ページが取得できなかった。EKSのアドオン管理機能は確認したが、起動タイプの全主張とGPUの条件は未確認。",
+   "sources": [
+    "https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html",
+     "quote": "installation and management of a curated set of add-ons"
+    }
+   ]
+  },
+  "ecs.service-auto-scaling": {
+   "status": "corrected",
+   "note": "ECS公式ページをAmazonECSパスで取得し、Lambdaのイベント関数のスケーリングを公式Decision Guideで確認した。急増直後の処理不足の一般化、アイドル料金の断定は削除した。",
+   "sources": [
+    "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+    "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-serverless-service.html"
+   ],
+   "before": {
+    "summary": "ECSサービスはCPU使用率などのメトリクスでタスク数を増減できるが、メトリクスの反応とタスクの起動に時間がかかるため、数分間の急増の直後には処理能力が不足しやすい。"
+   },
+   "after": {
+    "summary": "ECSサービスのAuto Scalingでは、目標メトリクス、CloudWatchアラーム、スケジュールなどに基づいて実行するタスク数を増減できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+     "quote": "Increase or decrease the number of tasks that your service runs"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+     "quote": "based on the date and time"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+     "quote": "CloudWatch alarms to scale Amazon ECS services"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-serverless-service.html",
+     "quote": "Event functions scale automatically from zero to thousands of concurrent executions"
+    }
+   ]
+  },
+  "elasticache.sorted-set-leaderboard": {
+   "status": "unverified",
+   "note": "ElastiCacheの関連公式ページが取得できなかった。Sorted Setの計算量、応答時間、DynamoDBとの否定的な比較は未確認。 取得を試みたURL: https://docs.aws.amazon.com/elasticache/latest/dg/WhatIs.html 、 https://docs.aws.amazon.com/elasticache/latest/dg/RedisUseCases.html 。",
+   "sources": [],
+   "evidence": []
+  },
+  "elb.alb-vs-nlb": {
+   "status": "unverified",
+   "note": "ALBのL7とNLBの固定IPを確認した。ALBに固定IPがないという否定、WAF連携、NLBの対応プロトコルなど全記述の直接根拠は揃っていない。",
+   "sources": [
+    "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+    "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+     "quote": "functions at the application layer"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+     "quote": "Support for static IP addresses for the load balancer."
+    }
+   ]
+  },
+  "elb.load-balancer-types": {
+   "status": "unverified",
+   "note": "ALBの内容ベースルーティング、NLBの固定IP、GWLBの仮想アプライアンスを確認した。Global AcceleratorのUDPとの比較および全プロトコルの直接根拠は未確認。",
+   "sources": [
+    "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+    "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+    "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+     "quote": "route requests to different target groups based on the content of the application traffic"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+     "quote": "assign one Elastic IP address per subnet"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html",
+     "quote": "deploy, scale, and manage virtual appliances"
+    }
+   ]
+  },
+  "elb.weighted-target-groups": {
+   "status": "corrected",
+   "note": "即時反映やDNSキャッシュの時間についての断定を除いた。ALBではリスナーで振り分け、Route 53ではDNS名への配分を設定するという比較に限定。",
+   "sources": [
+    "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html",
+    "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
+   ],
+   "before": {
+    "summary": "ALBのリスナールールの転送アクションで複数のターゲットグループに重みを付けて振り分ける。重みの変更はALBで即座に反映され、DNSのキャッシュの影響を受けない。"
+   },
+   "after": {
+    "summary": "ALBのリスナールールのforwardアクションでは、複数のターゲットグループに重みを指定して、一致するリクエストを重みに応じて振り分ける。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html",
+     "quote": "Requests that match a listener rule with weighted target groups are distributed to these target groups based on their weights."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+     "quote": "link multiple resources to a single domain name"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+     "quote": "You can slowly change the balance by changing the weights."
+    }
+   ]
+  },
+  "iam.temporary-credentials": {
+   "status": "unverified",
+   "note": "STSの一時的な認証情報は期限付きであることを確認した。IAMユーザーの長期キーのローテーションとSecrets Managerとの比較の直接根拠が不足している。",
+   "sources": [
+    "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html",
+     "quote": "Temporary security credentials are short-term"
+    }
+   ]
+  },
+  "lambda.failure-handling": {
+   "status": "unverified",
+   "note": "非同期呼び出しの送信先とイベントソースマッピングの区別を確認。Kinesis、DynamoDB Streams、SQSごとの失敗設定について各ページの直接根拠が揃っていない。",
+   "sources": [
+    "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+    "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+     "quote": "events that fail all processing attempts"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html",
+     "quote": "reads items from stream and queue-based services"
+    }
+   ]
+  },
+  "macie.discovery-methods": {
+   "status": "corrected",
+   "note": "費用が必ず抑えられるという主張とComprehendで自作が必須との断定を、検出方式・API機能の比較に置換。",
+   "sources": [
+    "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+    "https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html",
+    "https://docs.aws.amazon.com/comprehend/latest/APIReference/API_DetectPiiEntities.html"
+   ],
+   "before": {
+    "summary": "自動化された機密データ検出はバケットから代表的なオブジェクトを抽出して継続的に検査し、費用を抑えてバケットごとの機密性を把握する。機密データ検出ジョブは指定範囲のオブジェクトを網羅的に検査する。"
+   },
+   "after": {
+    "summary": "Macieの自動化された機密データ検出はS3バケットを継続的に評価し、代表的なオブジェクトをサンプリングして検査する。検出ジョブでは検査範囲と実行頻度を指定できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+     "quote": "uses sampling techniques to identify and select representative S3 objects"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+     "quote": "continually evaluates your S3 bucket inventory"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html",
+     "quote": "options for scheduling and defining the scope of a job"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/comprehend/latest/APIReference/API_DetectPiiEntities.html",
+     "quote": "A collection of PII entities identified in the input text."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/comprehend/latest/APIReference/API_DetectPiiEntities.html",
+     "quote": "the entity type, where the entity text begins and ends"
+    }
+   ]
+  },
+  "privatelink.endpoint-services": {
+   "status": "corrected",
+   "note": "公式Prescriptive Guidanceで重複CIDR対応を直接確認した。承認と許可の区別を維持し、重複対応はNLBを用いた構成の説明に限定した。",
+   "sources": [
+    "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
+    "https://docs.aws.amazon.com/prescriptive-guidance/latest/integrate-third-party-services/architecture-1.html",
+    "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
+   ],
+   "before": {
+    "summary": "NLBなどの背後のサービスをエンドポイントサービスとして公開し、利用者は自分のVPCにインターフェースエンドポイントを作成して接続する。CIDRの重複は問題にならず、許可するプリンシパルと承認の要求で接続を制御する。"
+   },
+   "after": {
+    "summary": "PrivateLinkではNLBやGWLBを使ったエンドポイントサービスを公開し、利用者はインターフェースVPCエンドポイントで接続する。NLBを用いる第三者サービスとの接続ではCIDR重複に対応し、利用者への許可と接続承認を設定できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
+     "quote": "either a Network Load Balancer or a Gateway Load Balancer"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
+     "quote": "creating an interface VPC endpoint"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
+     "quote": "Add permissions"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
+     "quote": "these requests are accepted automatically"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
+     "quote": "accepted manually"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/integrate-third-party-services/architecture-1.html",
+     "quote": "It allows for overlapping CIDR blocks"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+     "quote": "with identical CIDRs"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+     "quote": "overlaps a CIDR in an attached VPC"
+    }
+   ]
+  },
+  "redshift.olap-vs-oltp": {
+   "status": "unverified",
+   "note": "Redshiftのデータウェアハウス用途を確認した。RDS/Aurora/DynamoDBとの性能差の一般化は直接裏付けられない。",
+   "sources": [
+    "https://docs.aws.amazon.com/redshift/latest/dg/c_redshift_system_overview.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_redshift_system_overview.html",
+     "quote": "enterprise-class relational database query and management system"
+    }
+   ]
+  },
+  "s3.incomplete-multipart-upload": {
+   "status": "corrected",
+   "note": "オブジェクト一覧に表示されないことやStorage Lensが削除しないとの否定を、課金・ライフサイクル・可視化の直接根拠に置き換えた。中止処理が指定日の直後に完了することまでは保証しない。",
+   "sources": [
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/abort-mpu.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_metrics_glossary.html"
+   ],
+   "before": {
+    "summary": "失敗したマルチパートアップロードのパートはオブジェクト一覧に表示されないまま残り、料金が発生し続ける。ライフサイクルルールのAbortIncompleteMultipartUploadで、開始から指定日数後に自動で中止・削除できる。"
+   },
+   "after": {
+    "summary": "未完了のマルチパートアップロードではアップロード済みパートのストレージ料金が発生する。AbortIncompleteMultipartUploadのライフサイクルルールで、開始から指定日数後に中止・削除の対象にできる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/abort-mpu.html",
+     "quote": "You are billed for all storage associated with uploaded parts."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html",
+     "quote": "aren't completed within a specified number of days after being initiated"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html",
+     "quote": "deletes the parts associated with the multipart upload"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_metrics_glossary.html",
+     "quote": "Total bytes in scope for incomplete multipart uploads"
+    }
+   ]
+  },
+  "s3.replication-rtc": {
+   "status": "unverified",
+   "note": "新規・既存オブジェクトの複製方式とRTCメトリクスを確認。バージョニング必須、SLAの数値と補償、DataSyncとの比較の全主張を裏付ける引用が揃わない。",
+   "sources": [
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+     "quote": "Live replication doesn't replicate any objects that existed in the bucket before you set up replication."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html",
+     "quote": "monitor the total number of S3 API operations that are pending replication"
+    }
+   ]
+  },
+  "s3.storage-lens": {
+   "status": "unverified",
+   "note": "組織全体の使用状況の可視化と推奨事項を確認した。高度なメトリクス料金、Cost ExplorerやTrusted Advisorとの否定比較の根拠不足。",
+   "sources": [
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html",
+     "quote": "organization-wide visibility into object storage and activity"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html",
+     "quote": "optimize storage costs and apply best practices for protecting your data"
+    }
+   ]
+  },
+  "secretsmanager.rotation-strategies": {
+   "status": "corrected",
+   "note": "接続失敗を絶対に防げると解釈できる表現、キャッシュ方法の断定、Parameter Storeへの否定的記述を除いた。",
+   "sources": [
+    "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html",
+    "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+   ],
+   "before": {
+    "summary": "単一ユーザー戦略は1つのユーザーのパスワードを更新するため、更新中に接続が失敗しうる。交代ユーザー戦略は2つのユーザーを交互に更新し、ローテーション中も有効な認証情報が残る。"
+   },
+   "after": {
+    "summary": "単一ユーザー戦略では更新中に認証が拒否されるリスクがある。交代ユーザー戦略ではローテーション中に取得したシークレットに有効な認証情報が含まれる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html",
+     "quote": "a low risk of the database denying calls"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html",
+     "quote": "the application still gets a valid set of credentials"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+     "quote": "recommend AWS Secrets Manager, which provides purpose built security controls including automatic rotation"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+     "quote": "centralized configuration data store"
+    }
+   ]
+  },
+  "sqs.fifo-ordering": {
+   "status": "corrected",
+   "note": "SNS標準トピックの順序は公式資料に直接記載がある。並行処理は公式記述のLambda連携の例に限定した。",
+   "sources": [
+    "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html",
+    "https://docs.aws.amazon.com/en_en/AWSSimpleQueueService/latest/SQSDeveloperGuide/fifo-queue-lambda-behavior.html",
+    "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/publish-subscribe.html"
+   ],
+   "before": {
+    "summary": "同じメッセージグループIDのメッセージは送信順に配信され、異なるグループは並行して処理できる。"
+   },
+   "after": {
+    "summary": "SQS FIFOキューでは同じメッセージグループIDのメッセージを順序どおりに処理する。Lambdaとの連携では異なるグループを複数インスタンスで並行処理できる。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html",
+     "quote": "Messages within the same message group are always processed one at a time, in strict order"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/en_en/AWSSimpleQueueService/latest/SQSDeveloperGuide/fifo-queue-lambda-behavior.html",
+     "quote": "Lambda can concurrently process messages from different message group IDs using multiple instances."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/publish-subscribe.html",
+     "quote": "provide best-effort ordering and deduplication."
+    }
+   ]
+  },
+  "stepfunctions.orchestration-vs-choreography": {
+   "status": "unverified",
+   "note": "オーケストレーションとイベント駆動の役割は確認。Retry/Catch、分岐と実行履歴、SQS構成では独自実装が必須という比較は未確認。",
+   "sources": [
+    "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+    "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+     "quote": "orchestrate microservices"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
+     "quote": "loosely-coupled software systems that work together by emitting and responding to events"
+    }
+   ]
+  },
+  "systems-manager.session-manager": {
+   "status": "unverified",
+   "note": "インバウンド不要とログの出力先を確認した。IAM制御、CloudTrail、EC2 Instance Connectとの比較（特にコマンド記録の否定）は根拠が揃わない。SSH/ポート転送のセッションログには制約がある点にも注意。",
+   "sources": [
+    "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html",
+     "quote": "without the need to open inbound ports, maintain bastion hosts, or manage SSH keys"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html",
+     "quote": "stream to a CloudWatch Logs log group"
+    }
+   ]
+  },
+  "transit-gateway.use-cases": {
+   "status": "corrected",
+   "note": "Transit Gatewayの課金とPrivateLinkの重複CIDR対応を直接確認した。比較は確認した接続構成に限定した。",
+   "sources": [
+    "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+    "https://docs.aws.amazon.com/prescriptive-guidance/latest/integrate-third-party-services/architecture-1.html"
+   ],
+   "before": {
+    "summary": "多数のVPCやオンプレミスをハブ型で接続するルーティングサービス。ルーティングで接続するためCIDRの重複には対応できず、データ処理料金がかかる。"
+   },
+   "after": {
+    "summary": "Transit GatewayはVPCとオンプレミスネットワークを接続するネットワークハブ。CIDRが同一または重複するVPC間のルーティングには対応せず、アタッチメントと処理トラフィックに課金する。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+     "quote": "interconnect virtual private clouds (VPCs) and on-premises networks"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+     "quote": "charged hourly for each attachment"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+     "quote": "charged for the amount of traffic processed"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+     "quote": "with identical CIDRs"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+     "quote": "overlaps a CIDR in an attached VPC"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/integrate-third-party-services/architecture-1.html",
+     "quote": "It allows for overlapping CIDR blocks"
+    }
+   ]
+  },
+  "trusted-advisor.cost-optimization-checks": {
+   "status": "unverified",
+   "note": "チェック名と現行サポートプランを確認。削減見込み額、週次メール、Configの使用率評価の否定は未確認。GovCloudでは旧プランが残る旨の例外もある。",
+   "sources": [
+    "https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html",
+    "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html",
+     "quote": "Amazon EC2 Reserved Instance optimization"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html",
+     "quote": "Unassociated Elastic IP Addresses"
+    }
+   ]
+  },
+  "trusted-advisor.security-checks": {
+   "status": "unverified",
+   "note": "Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。",
+   "sources": [
+    "https://docs.aws.amazon.com/awssupport/latest/user/security-checks.html",
+    "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/awssupport/latest/user/security-checks.html",
+     "quote": "IAM Access Analyzer External Access"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html",
+     "quote": "using logic-based reasoning to analyze the resource-based policies"
+    }
+   ]
+  },
+  "vpc.route-table-longest-prefix": {
+   "status": "corrected",
+   "note": "アタッチメント削除時の通信停止についての未確認の断定を、ルーティング要件の肯定的比較に置換した。",
+   "sources": [
+    "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+    "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html",
+    "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
+   ],
+   "before": {
+    "summary": "VPCのルートテーブルでは、宛先に一致するルートのうち最も長いプレフィックスのルートが優先される。"
+   },
+   "after": {
+    "summary": "VPCのルート選択では、原則として宛先に一致する最も具体的なルート（最長プレフィックス一致）が優先される。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
+     "quote": "we direct traffic using the most specific route that matches the traffic"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html",
+     "quote": "add a route to the route tables associated with the subnets for both instances"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
+     "quote": "require specific route table configurations"
+    }
+   ]
+  },
+  "vpc.traffic-mirroring": {
+   "status": "corrected",
+   "note": "設定前の通信の取得可否と過去ログを必ず利用できるという断定を除き、観測対象の比較に変更した。",
+   "sources": [
+    "https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html",
+    "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+   ],
+   "before": {
+    "summary": "ENIのパケットを複製して解析用の宛先に送る機能。パケットの内容まで検査できるが、取得できるのは設定した時点以降の通信のみ。"
+   },
+   "after": {
+    "summary": "Traffic MirroringはENI（interfaceタイプ）のネットワークトラフィックを複製し、セキュリティ・監視用アプライアンスへ送る。内容検査やトラブルシューティングに使う。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html",
+     "quote": "copy network traffic from an elastic network interface"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html",
+     "quote": "Content inspection"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html",
+     "quote": "Troubleshooting"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html",
+     "quote": "capture information about the IP traffic going to and from network interfaces in your VPC"
+    }
+   ]
+  }
+ },
+ "services": {
+  "compute-optimizer": {
+   "status": "corrected",
+   "note": "削減見込み額と対象リソースの列挙の引用が不足するため、主要機能と組織管理に限定した。",
+   "sources": [
+    "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+   ],
+   "before": {
+    "summary": "利用状況のメトリクスを分析し、EC2、Auto Scalingグループ、EBS、Lambdaなどの最適な設定の推奨事項と削減見込み額を示すサービス。"
+   },
+   "after": {
+    "summary": "AWSリソースの構成と使用状況のメトリクスを分析し、ライトサイジング推奨事項とアイドルリソースを特定する。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+     "quote": "configuration and utilization metrics"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+     "quote": "get rightsizing recommendations and find idle resources"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+     "quote": "opt in as the management account of an organization"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+     "quote": "across many accounts"
+    }
+   ]
+  },
+  "direct-connect": {
+   "status": "corrected",
+   "note": "根拠が取得できなかった数週間という導入期間と性能の断定を除いた。",
+   "sources": [
+    "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
+   ],
+   "before": {
+    "summary": "オンプレミスとAWSを専用のネットワーク接続で結ぶサービス。"
+   },
+   "after": {
+    "summary": "社内ネットワークをAWS Direct Connectロケーションに接続し、AWSサービスへの仮想インターフェイスを構成する。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+     "quote": "links your internal network to a Direct Connect location"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+     "quote": "create virtual interfaces directly to public AWS services"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+     "quote": "bypassing internet service providers in your network path"
+    }
+   ]
+  },
+  "firehose": {
+   "status": "corrected",
+   "note": "旧称、Lambda変換、バッファリングの細部はこの取得箇所に引用根拠がないため省略した。",
+   "sources": [
+    "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+   ],
+   "before": {
+    "summary": "ストリーミングデータをバッファリングしてS3、Redshift、OpenSearch Serviceなどへ自動で配信するフルマネージドなサービス（旧Kinesis Data Firehose）。"
+   },
+   "after": {
+    "summary": "Amazon Data FirehoseはストリーミングデータをS3、Redshift、OpenSearch Serviceなどへ配信するフルマネージドサービス。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html",
+     "quote": "fully managed service for delivering real-time"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html",
+     "quote": "Amazon Redshift, Amazon OpenSearch Service"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html",
+     "quote": "transform your data before delivering it"
+    }
+   ]
+  },
+  "ram": {
+   "status": "verified",
+   "note": "RAMによるOU・アカウント共有、サブネットとTransit Gatewayの共有を公式の共有可能リソース一覧で直接確認した。サブネット共有は同一組織内で、デフォルトサブネットは共有不可という制約がある。",
+   "sources": [
+    "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html",
+    "https://docs.aws.amazon.com/ram/latest/userguide/shareable.html"
+   ],
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html",
+     "quote": "only those accounts contained by one or more specified organizational units (OUs)"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/ram/latest/userguide/shareable.html",
+     "quote": "Create and manage subnets centrally, and share them with AWS accounts within your organization."
+    },
+    {
+     "url": "https://docs.aws.amazon.com/ram/latest/userguide/shareable.html",
+     "quote": "share them with other AWS accounts or your organization."
+    }
+   ]
+  },
+  "security-hub": {
+   "status": "corrected",
+   "note": "旧称との関係の断定を避け、公式資料の現在の機能名で記述した。サービス名がマスターに別項目として定義されている場合はSecurity Hub CSPMを明記すること。",
+   "sources": [
+    "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+   ],
+   "before": {
+    "summary": "セキュリティの検出結果を集約し、ベストプラクティスへの準拠状況を評価するサービス（従来のSecurity Hub）。"
+   },
+   "after": {
+    "summary": "AWS Security Hub CSPMはセキュリティの状態を把握し、業界標準・ベストプラクティスに対するAWS環境の評価を支援する。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+     "quote": "assess your AWS environment against security industry standards and best practices"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html",
+     "quote": "Understanding cross-Region aggregation in Security Hub CSPM"
+    }
+   ]
+  },
+  "service-quotas": {
+   "status": "corrected",
+   "note": "特定のワークロードへの割り当て保証の否定を、引き上げ申請の結果に関する直接確認できる説明へ変更した。",
+   "sources": [
+    "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+   ],
+   "before": {
+    "summary": "AWSのサービスのクォータ（上限）を一元的に確認し、引き上げを申請できるサービス。"
+   },
+   "after": {
+    "summary": "AWSサービスのクォータを一元的に確認し、引き上げを申請できるサービス。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html",
+     "quote": "view and manage your quotas for AWS services from a central location"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html",
+     "quote": "request increases"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html",
+     "quote": "Support might approve, deny, or partially approve your requests."
+    }
+   ]
+  },
+  "trusted-advisor": {
+   "status": "corrected",
+   "note": "自動修復を一切行わないとの否定的な記述を削除した。",
+   "sources": [
+    "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
+   ],
+   "before": {
+    "summary": "コスト・セキュリティ・耐障害性などのベストプラクティスに沿ってアカウントをチェックし推奨事項を示すサービス。"
+   },
+   "after": {
+    "summary": "AWS環境を検査し、コスト削減、可用性・性能向上、セキュリティ改善の機会に対する推奨事項を提示するサービス。"
+   },
+   "evidence": [
+    {
+     "url": "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+     "quote": "Trusted Advisor inspects your AWS environment"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+     "quote": "makes recommendations when opportunities exist to save money"
+    },
+    {
+     "url": "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+     "quote": "improve system availability and performance, or help close security gaps."
+    }
+   ]
+  }
+ },
+ "problems": []
+}

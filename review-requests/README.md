@@ -4,8 +4,8 @@
 
 | 依頼ファイル | 内容 | 結果のファイル名 |
 |---|---|---|
-| [unverified-materials.md](unverified-materials.md) | 未検証の教材（概念 37件、サービス 7件）の公式ドキュメントでの照合 | `unverified-materials.result.json` |
-| [concept-hierarchy.md](concept-hierarchy.md) | 概念の階層（大分類 10、中分類 39）のレビュー | `concept-hierarchy.result.json` |
+| [unverified-materials.md](unverified-materials.md) | 未検証の教材（概念 19件、サービス 0件）の公式ドキュメントでの照合 | `unverified-materials.result.json` |
+| [concept-hierarchy.md](concept-hierarchy.md) | 概念の階層（大分類 10、中分類 44）のレビュー | `concept-hierarchy.result.json` |
 
 - 結果は `review-requests/results/` に置く。複数のAIに頼んだ場合は `unverified-materials.result.<モデル名>.json` のように分ける。
 - 結果は受け取った側で、引用の原文照合（照合）と提案の取捨（階層）をしてから反映する。そのまま確認済みにはしない。

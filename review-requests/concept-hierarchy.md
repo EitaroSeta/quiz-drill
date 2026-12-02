@@ -6,7 +6,7 @@
 
 この学習ドリルは、144問の各問題に「主に問う概念」（詳細概念、全247件）を登録し、利用者の解答から苦手な概念を判定します。判定には**異なる3問以上**の解答が必要ですが、詳細概念の多くは1〜2問にしか登録されていないため、単独では判定できません（判定できるのは 4/247件）。
 
-そこで詳細概念を**中分類**にまとめ、さらに**大分類**にまとめました（大分類 10、中分類 39）。中分類の単位なら 32/39 の分類で判定できます。この階層はAIが1人で作ったもので、まだ誰もレビューしていません。
+そこで詳細概念を**中分類**にまとめ、さらに**大分類**にまとめました（大分類 10、中分類 44）。中分類の単位なら 30/44 の分類で判定できます。この階層はAIが1人で作ったもので、まだ誰もレビューしていません。
 
 画面では「あなたは『○○（中分類名）』の問題で誤答が多い。復習を勧める」のように表示する想定です。**中分類は、学習者がその名前を見て何を復習すればよいか分かる、まとまった学習単位**である必要があります。
 
@@ -60,7 +60,7 @@
 }
 ```
 
-- `categoryAssessments` は**すべての分類**について書いてください（49件）。
+- `categoryAssessments` は**すべての分類**について書いてください（54件）。
 - 提案がない項目は空の配列にしてください。
 - `splits` の `members` は、元の中分類の詳細概念をすべて、どれか1つに割り当ててください。
 - JSONとして正しいこと（コメント・末尾のカンマなし）。
@@ -74,7 +74,7 @@
   {
     "id": "security",
     "name": "セキュリティとID",
-    "primaryQuestions": 31,
+    "primaryQuestions": 33,
     "middle": [
       {
         "id": "security-iam",
@@ -165,7 +165,7 @@
           {
             "id": "cognito.identity-pool-policy-variables",
             "name": "IDプールのロールとポリシー変数による利用者ごとの制限",
-            "summary": "IDプールの認証済みロールのポリシーで${cognito-identity.amazonaws.com:sub}などのポリシー変数を使い、1つのロールで各利用者を自分専用のプレフィックスなどに制限する。",
+            "summary": "Cognito IDプールは利用者にIAMロールに関連付けた一時的なAWS認証情報を発行する。ロールのアクセスポリシーで${cognito-identity.amazonaws.com:sub}を用いて、S3の利用者別プレフィックスへのアクセスを許可できる。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 0,
             "examDomainsOfPrimaryQuestions": {
@@ -212,7 +212,7 @@
       },
       {
         "id": "security-multi-account",
-        "name": "マルチアカウントの統制（Organizations・Config）",
+        "name": "アカウント統制と設定の評価・修復",
         "primaryQuestions": 3,
         "concepts": [
           {
@@ -267,8 +267,8 @@
       },
       {
         "id": "security-encryption",
-        "name": "暗号化と鍵・シークレットの管理",
-        "primaryQuestions": 10,
+        "name": "データ暗号化・鍵管理・TLS",
+        "primaryQuestions": 8,
         "concepts": [
           {
             "id": "kms.aws-managed-vs-customer-managed",
@@ -365,42 +365,12 @@
             "examDomainsOfPrimaryQuestions": {
               "1": 1
             }
-          },
-          {
-            "id": "secretsmanager.rotation-strategies",
-            "name": "Secrets Managerのローテーション戦略（単一ユーザーと交代ユーザー）",
-            "summary": "単一ユーザー戦略は1つのユーザーのパスワードを更新するため、更新中に接続が失敗しうる。交代ユーザー戦略は2つのユーザーを交互に更新し、ローテーション中も有効な認証情報が残る。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {
-              "1": 1
-            }
-          },
-          {
-            "id": "secretsmanager.vs-parameter-store",
-            "name": "Secrets ManagerとParameter Storeの使い分け",
-            "summary": "Secrets ManagerはRDSなどの認証情報の自動ローテーションを備える。Parameter StoreのSecureStringは暗号化保存できるがローテーション機能はない。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 2,
-            "examDomainsOfPrimaryQuestions": {
-              "1": 1
-            }
-          },
-          {
-            "id": "systems-manager.parameter-store-tiers",
-            "name": "Parameter Storeの標準パラメータとアドバンスドパラメータ",
-            "summary": "標準パラメータは追加料金なし、アドバンスドパラメータはパラメータごとに月額料金がかかり、大きな値やパラメータポリシー（有効期限の通知など）が使える。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {
-              "1": 1
-            }
           }
         ]
       },
       {
         "id": "security-threat-detection",
-        "name": "脅威の検出と検出結果の管理",
+        "name": "セキュリティ評価・脅威検出・調査",
         "primaryQuestions": 6,
         "concepts": [
           {
@@ -456,7 +426,7 @@
           {
             "id": "macie.discovery-methods",
             "name": "Macieの自動化された機密データ検出と検出ジョブ",
-            "summary": "自動化された機密データ検出はバケットから代表的なオブジェクトを抽出して継続的に検査し、費用を抑えてバケットごとの機密性を把握する。機密データ検出ジョブは指定範囲のオブジェクトを網羅的に検査する。",
+            "summary": "Macieの自動化された機密データ検出はS3バケットを継続的に評価し、代表的なオブジェクトをサンプリングして検査する。検出ジョブでは検査範囲と実行頻度を指定できる。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -500,6 +470,14 @@
             "examDomainsOfPrimaryQuestions": {
               "1": 1
             }
+          },
+          {
+            "id": "trusted-advisor.security-checks",
+            "name": "Trusted Advisorのセキュリティチェック",
+            "summary": "ベストプラクティスに基づき、一部のリソースの公開状態やセキュリティ設定を確認するチェック。組織外アカウントへの共有を網羅的・継続的に分析するものではない。",
+            "primaryQuestions": 0,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {}
           }
         ]
       },
@@ -573,23 +551,96 @@
             "examDomainsOfPrimaryQuestions": {}
           }
         ]
+      },
+      {
+        "id": "security-secrets",
+        "name": "認証情報・設定値の保管と更新",
+        "primaryQuestions": 2,
+        "concepts": [
+          {
+            "id": "secretsmanager.rotation-strategies",
+            "name": "Secrets Managerのローテーション戦略（単一ユーザーと交代ユーザー）",
+            "summary": "単一ユーザー戦略では更新中に認証が拒否されるリスクがある。交代ユーザー戦略ではローテーション中に取得したシークレットに有効な認証情報が含まれる。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {
+              "1": 1
+            }
+          },
+          {
+            "id": "secretsmanager.vs-parameter-store",
+            "name": "Secrets ManagerとParameter Storeの使い分け",
+            "summary": "Secrets ManagerはRDSなどの認証情報の自動ローテーションを備える。Parameter StoreのSecureStringは暗号化保存できるがローテーション機能はない。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 2,
+            "examDomainsOfPrimaryQuestions": {
+              "1": 1
+            }
+          },
+          {
+            "id": "systems-manager.parameter-store-tiers",
+            "name": "Parameter Storeの標準パラメータとアドバンスドパラメータ",
+            "summary": "標準パラメータは追加料金なし、アドバンスドパラメータはパラメータごとに月額料金がかかり、大きな値やパラメータポリシー（有効期限の通知など）が使える。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {
+              "1": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "security-content-access",
+        "name": "コンテンツのアクセス認可（S3・CloudFront）",
+        "primaryQuestions": 2,
+        "concepts": [
+          {
+            "id": "cloudfront.origin-access-control",
+            "name": "CloudFrontのオリジンアクセスコントロール（OAC）",
+            "summary": "S3オリジンへのアクセスをCloudFrontディストリビューション経由のみに制限する仕組み。S3バケットへの直接アクセスを防げる。",
+            "primaryQuestions": 2,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {
+              "1": 1,
+              "3": 1
+            }
+          },
+          {
+            "id": "cloudfront.signed-urls-vs-cookies",
+            "name": "CloudFrontの署名付きURLと署名付きCookie",
+            "summary": "署名付きURLは個別ファイルへのアクセス制限に使い、署名付きCookieは複数の制限付きファイルへのアクセスを許可する際や既存URLを変えたくない際に使う。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {
+              "1": 1
+            }
+          },
+          {
+            "id": "s3.presigned-urls",
+            "name": "S3の署名付きURL",
+            "summary": "署名者の権限で特定のオブジェクトへの一時的なアクセスを許可するURL。発行するにはバックエンドなどで認証情報を持つ処理が必要。",
+            "primaryQuestions": 0,
+            "wrongOptionRefs": 2,
+            "examDomainsOfPrimaryQuestions": {}
+          }
+        ]
       }
     ]
   },
   {
     "id": "networking",
     "name": "ネットワークとコンテンツ配信",
-    "primaryQuestions": 20,
+    "primaryQuestions": 17,
     "middle": [
       {
         "id": "networking-vpc",
         "name": "VPCの経路とトラフィックの制御",
-        "primaryQuestions": 3,
+        "primaryQuestions": 2,
         "concepts": [
           {
             "id": "vpc.route-table-longest-prefix",
             "name": "VPCルートテーブルの最長プレフィックス一致",
-            "summary": "VPCのルートテーブルでは、宛先に一致するルートのうち最も長いプレフィックスのルートが優先される。",
+            "summary": "VPCのルート選択では、原則として宛先に一致する最も具体的なルート（最長プレフィックス一致）が優先される。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -620,24 +671,6 @@
             "id": "vpc.nat-gateway-vs-nat-instance",
             "name": "NAT GatewayとNATインスタンス",
             "summary": "NAT Gatewayはマネージドで可用性が高い。NATインスタンスは自前のEC2で運用負荷がかかる。どちらもインターネット向けの経路である。",
-            "primaryQuestions": 0,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {}
-          },
-          {
-            "id": "vpc.flow-logs",
-            "name": "VPCフローログの記録内容",
-            "summary": "ENI単位で送信元・宛先のIPアドレス、ポート、バイト数などのIPトラフィック情報を記録する。S3やCloudWatch Logsに配信でき、過去の通信を後から分析できる。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 0,
-            "examDomainsOfPrimaryQuestions": {
-              "1": 1
-            }
-          },
-          {
-            "id": "vpc.traffic-mirroring",
-            "name": "VPCトラフィックミラーリング",
-            "summary": "ENIのパケットを複製して解析用の宛先に送る機能。パケットの内容まで検査できるが、取得できるのは設定した時点以降の通信のみ。",
             "primaryQuestions": 0,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}
@@ -680,7 +713,7 @@
           {
             "id": "privatelink.endpoint-services",
             "name": "VPCエンドポイントサービス（PrivateLink）による提供",
-            "summary": "NLBなどの背後のサービスをエンドポイントサービスとして公開し、利用者は自分のVPCにインターフェースエンドポイントを作成して接続する。CIDRの重複は問題にならず、許可するプリンシパルと承認の要求で接続を制御する。",
+            "summary": "PrivateLinkではNLBやGWLBを使ったエンドポイントサービスを公開し、利用者はインターフェースVPCエンドポイントで接続する。NLBを用いる第三者サービスとの接続ではCIDR重複に対応し、利用者への許可と接続承認を設定できる。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 2,
             "examDomainsOfPrimaryQuestions": {
@@ -701,7 +734,7 @@
       },
       {
         "id": "networking-interconnect",
-        "name": "VPC間・オンプレミスとの接続",
+        "name": "VPC共有・VPC間接続・ハイブリッド接続",
         "primaryQuestions": 3,
         "concepts": [
           {
@@ -717,7 +750,7 @@
           {
             "id": "transit-gateway.use-cases",
             "name": "Transit Gatewayの用途と制約",
-            "summary": "多数のVPCやオンプレミスをハブ型で接続するルーティングサービス。ルーティングで接続するためCIDRの重複には対応できず、データ処理料金がかかる。",
+            "summary": "Transit GatewayはVPCとオンプレミスネットワークを接続するネットワークハブ。CIDRが同一または重複するVPC間のルーティングには対応せず、アタッチメントと処理トラフィックに課金する。",
             "primaryQuestions": 0,
             "wrongOptionRefs": 2,
             "examDomainsOfPrimaryQuestions": {}
@@ -826,7 +859,7 @@
           {
             "id": "elb.weighted-target-groups",
             "name": "ALBの加重ターゲットグループ",
-            "summary": "ALBのリスナールールの転送アクションで複数のターゲットグループに重みを付けて振り分ける。重みの変更はALBで即座に反映され、DNSのキャッシュの影響を受けない。",
+            "summary": "ALBのリスナールールのforwardアクションでは、複数のターゲットグループに重みを指定して、一致するリクエストを重みに応じて振り分ける。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -874,8 +907,8 @@
       },
       {
         "id": "networking-edge-delivery",
-        "name": "エッジでの配信（CloudFront・Global Accelerator）",
-        "primaryQuestions": 5,
+        "name": "エッジ配信・キャッシュ・高速化",
+        "primaryQuestions": 3,
         "concepts": [
           {
             "id": "cloudfront.data-transfer-cost",
@@ -896,17 +929,6 @@
             "examDomainsOfPrimaryQuestions": {}
           },
           {
-            "id": "cloudfront.origin-access-control",
-            "name": "CloudFrontのオリジンアクセスコントロール（OAC）",
-            "summary": "S3オリジンへのアクセスをCloudFrontディストリビューション経由のみに制限する仕組み。S3バケットへの直接アクセスを防げる。",
-            "primaryQuestions": 2,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {
-              "1": 1,
-              "3": 1
-            }
-          },
-          {
             "id": "cloudfront.origin-failover",
             "name": "CloudFrontのオリジンフェイルオーバー",
             "summary": "プライマリとセカンダリのオリジンを持つオリジングループを作成し、プライマリが指定したステータスコードを返す（503・504を指定すれば接続失敗やタイムアウトも含む）と、CloudFrontが同じリクエストをセカンダリに送り直す。対象はGET・HEAD・OPTIONSのリクエストに限られる。",
@@ -923,16 +945,6 @@
             "primaryQuestions": 0,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}
-          },
-          {
-            "id": "cloudfront.signed-urls-vs-cookies",
-            "name": "CloudFrontの署名付きURLと署名付きCookie",
-            "summary": "署名付きURLは個別のファイルへのアクセス制限に向く。署名付きCookieは1つのCookieで複数のファイルへのアクセスを許可でき、URLを変更せずに済む。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {
-              "1": 1
-            }
           },
           {
             "id": "global-accelerator.vs-cloudfront",
@@ -955,7 +967,7 @@
     "middle": [
       {
         "id": "compute-ec2",
-        "name": "EC2インスタンスの選定と配置",
+        "name": "EC2の選定・配置・容量確保・状態監視",
         "primaryQuestions": 3,
         "concepts": [
           {
@@ -1040,7 +1052,7 @@
           {
             "id": "autoscaling.lifecycle-hooks",
             "name": "Auto Scalingのライフサイクルフック",
-            "summary": "起動時のライフサイクルフックでは新しいインスタンスがPending:Waitで待機し、ターゲットグループにはまだ登録されない。初期化完了後にCONTINUEを送るとInServiceに移行して登録される。",
+            "summary": "起動時のライフサイクルフックはインスタンスをPending:Waitに置き、カスタム処理を実行する。処理完了またはタイムアウトで起動処理が進み、ELB連携時はInServiceに達する前に登録される。",
             "primaryQuestions": 2,
             "wrongOptionRefs": 2,
             "examDomainsOfPrimaryQuestions": {
@@ -1224,7 +1236,7 @@
           {
             "id": "ecs.service-auto-scaling",
             "name": "ECSサービスのAuto Scaling",
-            "summary": "ECSサービスはCPU使用率などのメトリクスでタスク数を増減できるが、メトリクスの反応とタスクの起動に時間がかかるため、数分間の急増の直後には処理能力が不足しやすい。",
+            "summary": "ECSサービスのAuto Scalingでは、目標メトリクス、CloudWatchアラーム、スケジュールなどに基づいて実行するタスク数を増減できる。",
             "primaryQuestions": 0,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}
@@ -1256,11 +1268,11 @@
   {
     "id": "storage",
     "name": "ストレージ",
-    "primaryQuestions": 23,
+    "primaryQuestions": 22,
     "middle": [
       {
         "id": "storage-s3-classes",
-        "name": "S3のストレージクラスとライフサイクル",
+        "name": "S3ストレージクラス・ライフサイクル・使用状況",
         "primaryQuestions": 9,
         "concepts": [
           {
@@ -1307,7 +1319,7 @@
           {
             "id": "s3.incomplete-multipart-upload",
             "name": "未完了のマルチパートアップロードの削除",
-            "summary": "失敗したマルチパートアップロードのパートはオブジェクト一覧に表示されないまま残り、料金が発生し続ける。ライフサイクルルールのAbortIncompleteMultipartUploadで、開始から指定日数後に自動で中止・削除できる。",
+            "summary": "未完了のマルチパートアップロードではアップロード済みパートのストレージ料金が発生する。AbortIncompleteMultipartUploadのライフサイクルルールで、開始から指定日数後に中止・削除の対象にできる。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -1385,7 +1397,7 @@
       },
       {
         "id": "storage-s3-performance",
-        "name": "S3の性能・転送とアクセスの共有",
+        "name": "S3の性能とデータ転送",
         "primaryQuestions": 2,
         "concepts": [
           {
@@ -1427,21 +1439,13 @@
             "examDomainsOfPrimaryQuestions": {
               "3": 1
             }
-          },
-          {
-            "id": "s3.presigned-urls",
-            "name": "S3の署名付きURL",
-            "summary": "署名者の権限で特定のオブジェクトへの一時的なアクセスを許可するURL。発行するにはバックエンドなどで認証情報を持つ処理が必要。",
-            "primaryQuestions": 0,
-            "wrongOptionRefs": 2,
-            "examDomainsOfPrimaryQuestions": {}
           }
         ]
       },
       {
         "id": "storage-block-file",
-        "name": "ブロック・ファイルストレージとハイブリッド",
-        "primaryQuestions": 7,
+        "name": "ブロック・ファイルストレージの選定と性能",
+        "primaryQuestions": 5,
         "concepts": [
           {
             "id": "ebs.volume-types",
@@ -1460,26 +1464,6 @@
             "primaryQuestions": 0,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}
-          },
-          {
-            "id": "ebs.snapshot-archive",
-            "name": "EBSスナップショットのアーカイブ階層",
-            "summary": "ほとんど参照しないEBSスナップショットを標準の階層より安い料金で長期保管できる階層。復元には最大72時間程度かかり、最低90日間の保管が必要。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {
-              "4": 1
-            }
-          },
-          {
-            "id": "ebs.dlm-snapshot-policies",
-            "name": "Data Lifecycle Managerのスナップショットポリシー",
-            "summary": "タグで指定したEBSボリュームのスナップショットを、複数のスケジュールで自動作成し、スケジュールごとの保持数や保持期間に従って自動削除する機能。追加料金はかからない。",
-            "primaryQuestions": 1,
-            "wrongOptionRefs": 1,
-            "examDomainsOfPrimaryQuestions": {
-              "4": 1
-            }
           },
           {
             "id": "efs.performance-modes",
@@ -1518,7 +1502,14 @@
             "examDomainsOfPrimaryQuestions": {
               "3": 3
             }
-          },
+          }
+        ]
+      },
+      {
+        "id": "storage-hybrid",
+        "name": "ハイブリッドストレージ（Storage Gateway）",
+        "primaryQuestions": 1,
+        "concepts": [
           {
             "id": "storage-gateway.gateway-types",
             "name": "Storage Gatewayの種類の使い分け",
@@ -1540,7 +1531,7 @@
     "middle": [
       {
         "id": "database-rds-ha",
-        "name": "RDSの可用性と読み取りの拡張",
+        "name": "RDSの可用性・負荷分散・接続管理",
         "primaryQuestions": 3,
         "concepts": [
           {
@@ -1805,7 +1796,7 @@
       },
       {
         "id": "database-caching",
-        "name": "キャッシュ（ElastiCache）",
+        "name": "キャッシュとインメモリデータ活用（ElastiCache）",
         "primaryQuestions": 4,
         "concepts": [
           {
@@ -1938,7 +1929,7 @@
           {
             "id": "sqs.fifo-ordering",
             "name": "SQS FIFOキューのメッセージグループ",
-            "summary": "同じメッセージグループIDのメッセージは送信順に配信され、異なるグループは並行して処理できる。",
+            "summary": "SQS FIFOキューでは同じメッセージグループIDのメッセージを順序どおりに処理する。Lambdaとの連携では異なるグループを複数インスタンスで並行処理できる。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -1986,9 +1977,9 @@
         ]
       },
       {
-        "id": "integration-events-workflow",
-        "name": "イベント駆動とワークフロー（SNS・EventBridge・Step Functions）",
-        "primaryQuestions": 3,
+        "id": "integration-event-routing",
+        "name": "イベント通知・配送（SNS・EventBridge）",
+        "primaryQuestions": 2,
         "concepts": [
           {
             "id": "messaging.fanout-pattern",
@@ -2043,7 +2034,14 @@
             "primaryQuestions": 0,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}
-          },
+          }
+        ]
+      },
+      {
+        "id": "integration-workflow",
+        "name": "ワークフロー・状態管理（Step Functions）",
+        "primaryQuestions": 1,
+        "concepts": [
           {
             "id": "stepfunctions.callback-task-token",
             "name": "Step Functionsのタスクトークンによるコールバック",
@@ -2217,7 +2215,7 @@
       },
       {
         "id": "analytics-query",
-        "name": "クエリとデータウェアハウス",
+        "name": "SQL分析・データウェアハウス・検索",
         "primaryQuestions": 4,
         "concepts": [
           {
@@ -2281,8 +2279,8 @@
       },
       {
         "id": "analytics-processing",
-        "name": "データ処理と機械学習（Glue・EMR・SageMaker）",
-        "primaryQuestions": 3,
+        "name": "データ変換・分散処理（Glue・EMR）",
+        "primaryQuestions": 2,
         "concepts": [
           {
             "id": "glue.crawler-data-catalog",
@@ -2323,7 +2321,14 @@
             "examDomainsOfPrimaryQuestions": {
               "3": 1
             }
-          },
+          }
+        ]
+      },
+      {
+        "id": "analytics-ml",
+        "name": "機械学習モデルの推論方式",
+        "primaryQuestions": 1,
+        "concepts": [
           {
             "id": "sagemaker.inference-options",
             "name": "SageMakerの推論方式の選択",
@@ -2341,12 +2346,12 @@
   {
     "id": "operations",
     "name": "監視・記録・運用",
-    "primaryQuestions": 3,
+    "primaryQuestions": 4,
     "middle": [
       {
         "id": "operations-audit-logging",
-        "name": "操作と設定の記録（CloudTrail・ログ）",
-        "primaryQuestions": 2,
+        "name": "操作・通信の記録とログの管理・保管",
+        "primaryQuestions": 3,
         "concepts": [
           {
             "id": "cloudtrail.cross-account-delivery",
@@ -2403,12 +2408,30 @@
           {
             "id": "cloudwatch-logs.retention",
             "name": "CloudWatch Logsの保持期間と長期保管",
-            "summary": "ロググループの保持期間は既定で「失効しない」のため、ログが無期限に蓄積して保管料金が増え続ける。すぐに検索する期間だけ保持し、長期保管分はS3へエクスポートやData Firehoseで配信して安価なストレージクラスに移す。",
+            "summary": "CloudWatch Logsのログは既定で無期限に保持され、ロググループの保持期間を設定できる。S3へのエクスポートに対応し、継続的なアーカイブにはサブスクリプションが推奨される。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
               "4": 1
             }
+          },
+          {
+            "id": "vpc.flow-logs",
+            "name": "VPCフローログの記録内容",
+            "summary": "ENI単位で送信元・宛先のIPアドレス、ポート、バイト数などのIPトラフィック情報を記録する。S3やCloudWatch Logsに配信でき、過去の通信を後から分析できる。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 0,
+            "examDomainsOfPrimaryQuestions": {
+              "1": 1
+            }
+          },
+          {
+            "id": "vpc.traffic-mirroring",
+            "name": "VPCトラフィックミラーリング",
+            "summary": "Traffic MirroringはENI（interfaceタイプ）のネットワークトラフィックを複製し、セキュリティ・監視用アプライアンスへ送る。内容検査やトラブルシューティングに使う。",
+            "primaryQuestions": 0,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {}
           }
         ]
       },
@@ -2441,14 +2464,6 @@
             "summary": "Trusted Advisorはコスト最適化・パフォーマンス・セキュリティ・耐障害性・サービスの制限・運用上の優秀性のカテゴリでアカウントを点検し、推奨事項を示す。ソフトウェアの脆弱性（CVE）の評価はInspectorが担う。",
             "primaryQuestions": 0,
             "wrongOptionRefs": 2,
-            "examDomainsOfPrimaryQuestions": {}
-          },
-          {
-            "id": "trusted-advisor.security-checks",
-            "name": "Trusted Advisorのセキュリティチェック",
-            "summary": "ベストプラクティスに基づき、一部のリソースの公開状態やセキュリティ設定を確認するチェック。組織外アカウントへの共有を網羅的・継続的に分析するものではない。",
-            "primaryQuestions": 0,
-            "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}
           },
           {
@@ -2553,13 +2568,13 @@
       },
       {
         "id": "cost-visibility",
-        "name": "コストの可視化と管理ツール",
+        "name": "コスト可視化・管理・最適化ツール",
         "primaryQuestions": 5,
         "concepts": [
           {
             "id": "cost-explorer.granularity-and-grouping",
             "name": "Cost Explorerの粒度・グループ化・予測",
-            "summary": "Cost Explorerでは月単位・日単位などの粒度を選び、アカウントやサービスなどのディメンションでグループ化・フィルターして費用を分析し、今後の費用を予測できる。",
+            "summary": "Cost Explorerは費用と使用量の分析、月次・日次の粒度、フィルターとグループ化、将来の費用予測に対応する。グループ化したチャートでは予測を利用できない。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -2579,7 +2594,7 @@
           {
             "id": "cost.anomaly-detection",
             "name": "AWS Cost Anomaly Detectionによるコスト異常検知",
-            "summary": "機械学習で過去の利用傾向を学習し、通常のパターンから外れたコスト増加を自動で検知する機能。固定の閾値が不要で、根本原因の候補（サービス・アカウント・リージョンなど）とともにメールやSNSで通知できる。",
+            "summary": "AWS Cost Anomaly Detectionは機械学習モデルで異常な支出パターンを検出して通知する。サービス、アカウント、リージョン、使用タイプ別に根本原因の候補を調査できる。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -2658,12 +2673,12 @@
   {
     "id": "resilience",
     "name": "移行・バックアップ・災害対策",
-    "primaryQuestions": 4,
+    "primaryQuestions": 5,
     "middle": [
       {
         "id": "resilience-backup-dr",
         "name": "バックアップと災害対策",
-        "primaryQuestions": 3,
+        "primaryQuestions": 4,
         "concepts": [
           {
             "id": "backup.backup-plans",
@@ -2676,7 +2691,7 @@
           {
             "id": "backup.cross-account-copy",
             "name": "AWS Backupのクロスアカウントコピー",
-            "summary": "AWS Backupでは、Organizations配下の別アカウントのボールトへ復旧ポイントをコピーできる。本番アカウントが侵害されても、別アカウントのバックアップから復元できる。",
+            "summary": "AWS Backupは同一Organizations内の別アカウントのバックアップボールトにコピーできる。元のバックアップを誤って削除した場合、コピー先からコピーし直して復元を開始できる。",
             "primaryQuestions": 2,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
@@ -2701,6 +2716,26 @@
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {
               "2": 1
+            }
+          },
+          {
+            "id": "ebs.snapshot-archive",
+            "name": "EBSスナップショットのアーカイブ階層",
+            "summary": "ほとんど参照しないEBSスナップショットを標準の階層より安い料金で長期保管できる階層。復元には最大72時間程度かかり、最低90日間の保管が必要。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {
+              "4": 1
+            }
+          },
+          {
+            "id": "ebs.dlm-snapshot-policies",
+            "name": "Data Lifecycle Managerのスナップショットポリシー",
+            "summary": "タグで指定したEBSボリュームのスナップショットを、複数のスケジュールで自動作成し、スケジュールごとの保持数や保持期間に従って自動削除する機能。追加料金はかからない。",
+            "primaryQuestions": 1,
+            "wrongOptionRefs": 1,
+            "examDomainsOfPrimaryQuestions": {
+              "4": 1
             }
           }
         ]
@@ -2733,7 +2768,7 @@
           {
             "id": "dms.ongoing-replication",
             "name": "DMSによる継続的なレプリケーション",
-            "summary": "AWS DMSは移行元の変更を継続的に移行先へ複製（CDC）できるが、論理レプリケーションの運用が必要で遅延は保証されず、障害時の切り替えも自前で設計する必要がある。",
+            "summary": "AWS DMSは移行中または初期ロード後の移行元の変更をCDCで継続的に複製する。CDCのレプリケーション遅延にはSLAがなく、ソースの負荷やネットワークなどの条件で変動する。",
             "primaryQuestions": 0,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {}

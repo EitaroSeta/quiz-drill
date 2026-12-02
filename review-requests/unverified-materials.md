@@ -1,10 +1,10 @@
-# 依頼: AWS学習教材の公式ドキュメントでの照合（未検証 44件）
+# 依頼: AWS学習教材の公式ドキュメントでの照合（未検証 19件）
 
 作成日: 2026-12-02　／　対象: AWS Certified Solutions Architect - Associate（SAA-C03）向けの非公式の学習ドリル「AWS SAA-C03 学習ドリル」
 
 ## 背景
 
-この学習ドリルは、問題ごとに「関連する概念」と「サービス」の短い教材を表示します。教材はAIが作成し、別のAIエージェントがAWS公式ドキュメントと照合しました。その照合で**記述の一部を公式ページで直接確認できなかった**教材が、下の44件（概念 37件、サービス 7件）です。各教材の `previousNote` に、前回確認できなかった理由があります。
+この学習ドリルは、問題ごとに「関連する概念」と「サービス」の短い教材を表示します。教材はAIが作成し、別のAIエージェントがAWS公式ドキュメントと照合しました。その照合で**記述の一部を公式ページで直接確認できなかった**教材が、下の19件（概念 19件、サービス 0件）です。各教材の `previousNote` に、前回確認できなかった理由があります。
 
 あなたには、前回とは独立した立場で、これらを公式ドキュメントと照合してもらいます。目的は「確認済みを増やすこと」ではなく、**正しく判定すること**です。
 
@@ -27,7 +27,7 @@
 
 ## 結果の書式
 
-結果は **JSONファイル1つ**（ファイル名: `unverified-materials.result.json`）で返してください。**44件すべて**について1件ずつ書きます（省略しない）。
+結果は **JSONファイル1つ**（ファイル名: `unverified-materials.result.json`）で返してください。**19件すべて**について1件ずつ書きます（省略しない）。
 
 ```json
 {
@@ -94,10 +94,10 @@
       ],
       "sources": [
         "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
-        "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html",
-        "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html"
+        "https://docs.aws.amazon.com/redshift/latest/dg/c_redshift_system_overview.html",
+        "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html"
       ],
-      "previousNote": "Athena（S3へのアドホックSQL、サーバーレスで実行したクエリ分のみ課金）、Redshift（大規模データの分析向けデータウェアハウス）、EMR（Hadoop/Spark）、OpenSearch（ログ分析・検索、Dashboards、SNSアラート）は確認できた。比較の「Athenaは1秒未満の全文検索に向かない」「Redshiftはミリ秒応答のアプリ用途に向かない」は公式ページで明示を確認できなかった。",
+      "previousNote": "Athena（S3へのアドホックSQL、サーバーレスで実行したクエリ分のみ課金）、Redshift（大規模データの分析向けデータウェアハウス）、EMR（Hadoop/Spark）、OpenSearch（ログ分析・検索、Dashboards、SNSアラート）は確認できた。比較の「Athenaは1秒未満の全文検索に向かない」「Redshiftはミリ秒応答のアプリ用途に向かない」は公式ページで明示を確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: AthenaのS3 SQL、Redshiftの列指向・MPP、OpenSearchのログ分析を確認した。EMRの記述、Athena/Redshiftの否定的な性能比較、OpenSearchのアラートを含む全主張の裏付けは揃っていない。",
       "usedIn": {
         "primaryIn": [],
         "wrongOptionIn": [
@@ -105,141 +105,6 @@
           "Q102",
           "Q105"
         ]
-      }
-    },
-    "autoscaling.lifecycle-hooks": {
-      "name": "Auto Scalingのライフサイクルフック",
-      "summary": "起動時のライフサイクルフックでは新しいインスタンスがPending:Waitで待機し、ターゲットグループにはまだ登録されない。初期化完了後にCONTINUEを送るとInServiceに移行して登録される。",
-      "decisionPoints": [
-        "初期化完了まで確実にトラフィックを送りたくないなら起動時のライフサイクルフック",
-        "ウォームプールを使う場合は、インスタンスがプールに入る前（Warmed:Pending:Wait）にもフックで待機させ、初期化を済ませてから停止・待機させられる",
-        "ヘルスチェックを変更できない場合でも使える"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "elb",
-          "serviceName": "Elastic Load Balancing (ALB / NLB)",
-          "point": "ターゲットグループへの登録・解除をAuto Scalingの外で行うと不整合が生じる"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks-overview.html",
-        "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
-      ],
-      "previousNote": "ELBとの比較と判断のポイントをページで確認できていない。元の記述は「CONTINUEでInServiceに移行して登録」としていたが、公式では登録はInServiceになる前に行われる。元のELB比較（外部登録で不整合）とヘルスチェックの判断ポイントはページで確認できなかったため、ページの記述（登録タイミングの制御、ウォームプールでの使用）に置き換えた。",
-      "usedIn": {
-        "primaryIn": [
-          "Q065",
-          "Q074"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "backup.cross-account-copy": {
-      "name": "AWS Backupのクロスアカウントコピー",
-      "summary": "AWS Backupでは、Organizations配下の別アカウントのボールトへ復旧ポイントをコピーできる。本番アカウントが侵害されても、別アカウントのバックアップから復元できる。",
-      "decisionPoints": [
-        "本番アカウントの侵害に備える必要があるか",
-        "長期保管するバックアップを別アカウントに置く監査要件があるか"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "iam",
-          "serviceName": "AWS Identity and Access Management (IAM)",
-          "point": "同じアカウント内のIAMポリシーによる削除の拒否は、管理者権限を奪われると変更されてしまう"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
-      ],
-      "previousNote": "IAMとの比較が推論。同じOrganizations内の別アカウントのボールトへ、運用上またはセキュリティ上の理由でバックアップをコピーでき、元のバックアップを失ってもコピー先から復元できる。IAMとの比較は一般的な推論で、ページに直接の記述はない。",
-      "usedIn": {
-        "primaryIn": [
-          "Q075",
-          "Q079"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "cloudfront.signed-urls-vs-cookies": {
-      "name": "CloudFrontの署名付きURLと署名付きCookie",
-      "summary": "署名付きURLは個別のファイルへのアクセス制限に向く。署名付きCookieは1つのCookieで複数のファイルへのアクセスを許可でき、URLを変更せずに済む。",
-      "decisionPoints": [
-        "HLSのセグメント群や多数のファイルを会員限定にし、URLを変えたくないなら署名付きCookie",
-        "個別ファイルの配布や、Cookieを使えないクライアントには署名付きURL",
-        "Refererヘッダーは偽装できるため認証の代わりにならない"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "s3",
-          "serviceName": "Amazon S3",
-          "point": "S3の署名付きURLはS3から直接配信するため、CloudFrontのキャッシュを使えない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html"
-      ],
-      "previousNote": "summaryと判断ポイント1・2（HLSなど複数ファイル・URLを変えたくない場合はCookie、個別ファイル・Cookie非対応クライアントは署名付きURL）は確認できた。一方、「Refererヘッダーは偽装できる」と「S3の署名付きURLはCloudFrontのキャッシュを使えない」は取得したページで確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q037"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "cloudwatch-logs.retention": {
-      "name": "CloudWatch Logsの保持期間と長期保管",
-      "summary": "ロググループの保持期間は既定で「失効しない」のため、ログが無期限に蓄積して保管料金が増え続ける。すぐに検索する期間だけ保持し、長期保管分はS3へエクスポートやData Firehoseで配信して安価なストレージクラスに移す。",
-      "decisionPoints": [
-        "すぐに検索できる必要がある期間はどれだけか",
-        "長期保管分の取り出しにかかる時間をどこまで許容できるか",
-        "保持期間を短くする前に既存のログを退避する必要があるか"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "s3",
-          "serviceName": "Amazon S3",
-          "point": "CloudWatch Logsでの長期保存は、S3 Glacier Deep Archiveでの保管より保管料金がはるかに高い"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
-        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/S3Export.html",
-        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html"
-      ],
-      "previousNote": "既定で無期限保存（Never Expire）、S3へのエクスポート、サブスクリプションでのData Firehose配信は確認できた。比較の「Glacier Deep Archiveより保管料金がはるかに高い」は料金ページで Deep Archive の単価を取得できず裏付けられなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q140"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "cognito.identity-pool-policy-variables": {
-      "name": "IDプールのロールとポリシー変数による利用者ごとの制限",
-      "summary": "IDプールの認証済みロールのポリシーで${cognito-identity.amazonaws.com:sub}などのポリシー変数を使い、1つのロールで各利用者を自分専用のプレフィックスなどに制限する。",
-      "decisionPoints": [
-        "バックエンドなしでアプリからS3を直接操作し、利用者ごとに範囲を分けたいときに使う",
-        "長期的なキーをアプリに埋め込まずに済む"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "s3",
-          "serviceName": "Amazon S3",
-          "point": "S3の署名付きURLは発行するバックエンドが必要"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
-        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html",
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
-      ],
-      "previousNote": "IDプールのロールで${cognito-identity.amazonaws.com:sub}を使いS3プレフィックスを利用者ごとに制限する公式例と、一時的な認証情報で長期キー配布が不要なことは確認できた。比較の「署名付きURLは発行するバックエンドが必要」は推論で、公式ページで直接確認できなかった（作成に有効な認証情報が必要とだけ記載）。",
-      "usedIn": {
-        "primaryIn": [
-          "Q038"
-        ],
-        "wrongOptionIn": []
       }
     },
     "config.rules-remediation": {
@@ -263,68 +128,12 @@
       ],
       "sources": [
         "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html",
-        "https://docs.aws.amazon.com/config/latest/developerguide/monitor-config-with-cloudwatchevents.html",
-        "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
+        "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
       ],
-      "previousNote": "Systems Manager Automationドキュメントによる修復（手動・自動）とEventBridgeでのコンプライアンス変更通知は確認できた。比較の「Trusted Advisorには自動修復の仕組みがない」はTrusted Advisorのページで明示を確認できなかった。",
+      "previousNote": "Systems Manager Automationドキュメントによる修復（手動・自動）とEventBridgeでのコンプライアンス変更通知は確認できた。比較の「Trusted Advisorには自動修復の仕組みがない」はTrusted Advisorのページで明示を確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: ConfigのSSM Automationによる修復を確認した。EventBridgeによる通知および設定変更トリガーの具体的根拠、Trusted Advisorの自動修復不存在、Athenaの即時性の否定を全ては確認できていない。",
       "usedIn": {
         "primaryIn": [
           "Q010"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "cost-explorer.granularity-and-grouping": {
-      "name": "Cost Explorerの粒度・グループ化・予測",
-      "summary": "Cost Explorerでは月単位・日単位などの粒度を選び、アカウントやサービスなどのディメンションでグループ化・フィルターして費用を分析し、今後の費用を予測できる。",
-      "decisionPoints": [
-        "費用が増え始めた日を特定するには日単位の粒度",
-        "コンソールのグループ化は1つのディメンションのため、グループ化とフィルターを組み合わせる",
-        "管理アカウントから組織全体の費用を分析できる"
-      ],
-      "comparisons": [],
-      "sources": [
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html",
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-modify.html",
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-filtering.html"
-      ],
-      "previousNote": "日次/月次（オプトインで時間単位）の粒度、Group by、Linked account等でのフィルター、最大18か月の予測は確認できた。判断ポイントの「コンソールのグループ化は1つのディメンション」は公式ページで明示を確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q122"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "cost.anomaly-detection": {
-      "name": "AWS Cost Anomaly Detectionによるコスト異常検知",
-      "summary": "機械学習で過去の利用傾向を学習し、通常のパターンから外れたコスト増加を自動で検知する機能。固定の閾値が不要で、根本原因の候補（サービス・アカウント・リージョンなど）とともにメールやSNSで通知できる。",
-      "decisionPoints": [
-        "利用額が変動し、固定の閾値を決めにくいか",
-        "どのサービス・アカウントで増えたかの情報も必要か",
-        "自作の仕組みではなく最小限の設定と運用負荷で実現したいか"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "budgets",
-          "serviceName": "AWS Budgets",
-          "point": "Budgetsは予算額という固定の閾値との比較で通知する"
-        },
-        {
-          "serviceId": "cloudwatch",
-          "serviceName": "Amazon CloudWatch",
-          "point": "請求アラームも固定の閾値で、原因のサービスは示さない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html",
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
-        "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html"
-      ],
-      "previousNote": "機械学習による検知、根本原因（サービス・アカウント・リージョン・使用タイプ）、メール/SNS通知、Budgetsの予算額通知、請求アラームの閾値発報は確認できた。「請求アラームは原因のサービスを示さない」は否定の主張で、公式ページで直接確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q139"
         ],
         "wrongOptionIn": []
       }
@@ -344,10 +153,10 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html"
+        "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html",
+        "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
       ],
-      "previousNote": "Compute OptimizerがEC2・Auto Scalingグループ・EBS・Lambdaなどを対象とすること、組織の管理アカウントでオプトインすると複数アカウントを確認できること、Cost ExplorerのライトサイジングがEC2対象であることは確認。比較の「Trusted Advisorは最適なタイプやサイズを示さない」は確認できなかった（なおCost Explorerのページは現在Cost Optimization Hubの利用を推奨している）。",
+      "previousNote": "Compute OptimizerがEC2・Auto Scalingグループ・EBS・Lambdaなどを対象とすること、組織の管理アカウントでオプトインすると複数アカウントを確認できること、Cost ExplorerのライトサイジングがEC2対象であることは確認。比較の「Trusted Advisorは最適なタイプやサイズを示さない」は確認できなかった（なおCost Explorerのページは現在Cost Optimization Hubの利用を推奨している）。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Compute OptimizerとCost Explorerの役割は確認したが、削減見込み額、全メンバーの範囲、Trusted Advisorが具体的なサイズを示さないという主張の直接根拠を揃えられない。Trusted AdvisorにもEC2コスト最適化推奨チェックがあるため、否定の断定は見直すべき。",
       "usedIn": {
         "primaryIn": [
           "Q120"
@@ -371,42 +180,15 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
-        "https://aws.amazon.com/directconnect/faqs/",
-        "https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html"
+        "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+        "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html"
       ],
-      "previousNote": "インターネットを経由しない専用接続で一貫した性能、VPNは数分で構成できインターネットの変動を受けること、Transit GatewayのVPN ECMPは確認できた。「導入に数週間以上かかることがある」は確認したAWS公式ページ（ユーザーガイド・FAQ）に記載がなく確認できない。",
+      "previousNote": "インターネットを経由しない専用接続で一貫した性能、VPNは数分で構成できインターネットの変動を受けること、Transit GatewayのVPN ECMPは確認できた。「導入に数週間以上かかることがある」は確認したAWS公式ページ（ユーザーガイド・FAQ）に記載がなく確認できない。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Direct Connectの接続経路とVPNのIPsec接続は確認した。具体的な導入期間、VPNの性能変動、ECMPによる帯域集約については今回の取得箇所では裏付けが揃っていない。",
       "usedIn": {
         "primaryIn": [
           "Q085"
         ],
         "wrongOptionIn": []
-      }
-    },
-    "dms.ongoing-replication": {
-      "name": "DMSによる継続的なレプリケーション",
-      "summary": "AWS DMSは移行元の変更を継続的に移行先へ複製（CDC）できるが、論理レプリケーションの運用が必要で遅延は保証されず、障害時の切り替えも自前で設計する必要がある。",
-      "decisionPoints": [
-        "移行や異種データベース間の複製に使う",
-        "リージョン間の読み取りや災害対策にはデータベース組み込みの機能を優先する"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "aurora",
-          "serviceName": "Amazon Aurora",
-          "point": "Auroraグローバルデータベースは低遅延の複製とマネージドな切り替えを提供する"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
-        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
-      ],
-      "previousNote": "DMSが継続的な変更の複製と異種エンジン間の移行に対応すること、Auroraグローバルデータベースが通常1秒未満の遅延で複製し、マネージドなスイッチオーバー/フェイルオーバーを提供することは確認。summaryの「論理レプリケーションの運用が必要で遅延は保証されず、切り替えも自前で設計」はページで確認できなかった。",
-      "usedIn": {
-        "primaryIn": [],
-        "wrongOptionIn": [
-          "Q048"
-        ]
       }
     },
     "dynamodb.ttl": {
@@ -426,7 +208,7 @@
       "sources": [
         "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
       ],
-      "previousNote": "summaryとdecisionPointsは裏付けあり（書き込みスループットを消費せず削除、通常は期限後数日以内、Scan/Queryではフィルターで除外を推奨）。比較の「ElastiCacheのキーの有効期限は即時に効く」はAWS公式ページで確認できなかった。",
+      "previousNote": "summaryとdecisionPointsは裏付けあり（書き込みスループットを消費せず削除、通常は期限後数日以内、Scan/Queryではフィルターで除外を推奨）。比較の「ElastiCacheのキーの有効期限は即時に効く」はAWS公式ページで確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: TTLの通常数日以内の削除と期限切れデータのフィルターを確認。グローバルテーブルではレプリカ側でTTL削除に料金が発生する。ElastiCacheとの即時性・永続性の比較は直接根拠が未取得。",
       "usedIn": {
         "primaryIn": [
           "Q050"
@@ -457,7 +239,7 @@
       "sources": [
         "https://docs.aws.amazon.com/ebs/latest/userguide/encryption-by-default.html"
       ],
-      "previousNote": "リージョン単位の設定、新規ボリュームとスナップショットのコピーの暗号化、既存リソースに影響しないこと、デフォルトキーにカスタマーマネージドキーを指定できることは確認できた。「RDSには影響しない」とConfig・IAM（ec2:Encrypted）の比較は公式ページで確認できなかった。",
+      "previousNote": "リージョン単位の設定、新規ボリュームとスナップショットのコピーの暗号化、既存リソースに影響しないこと、デフォルトキーにカスタマーマネージドキーを指定できることは確認できた。「RDSには影響しない」とConfig・IAM（ec2:Encrypted）の比較は公式ページで確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: 既存EBSへの非適用、リージョン単位、カスタマーマネージドキー選択を確認した。RDSへの非適用およびConfig/IAMの比較を直接裏付ける根拠が不足。",
       "usedIn": {
         "primaryIn": [
           "Q041"
@@ -482,42 +264,14 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html",
-        "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html",
-        "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"
+        "https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html"
       ],
-      "previousNote": "Fargateのサーバー・クラスター管理不要とCPU・メモリ指定、EC2では利用者がインスタンスの選択・設定・保守を行うこと、GPU等はEC2を使うことは確認できた。比較のEKSの「アドオン管理」が必要という点は公式ページで直接確認できなかった。",
+      "previousNote": "Fargateのサーバー・クラスター管理不要とCPU・メモリ指定、EC2では利用者がインスタンスの選択・設定・保守を行うこと、GPU等はEC2を使うことは確認できた。比較のEKSの「アドオン管理」が必要という点は公式ページで直接確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: ECS/Fargateの公式ページが取得できなかった。EKSのアドオン管理機能は確認したが、起動タイプの全主張とGPUの条件は未確認。",
       "usedIn": {
         "primaryIn": [
           "Q053"
         ],
         "wrongOptionIn": []
-      }
-    },
-    "ecs.service-auto-scaling": {
-      "name": "ECSサービスのAuto Scaling",
-      "summary": "ECSサービスはCPU使用率などのメトリクスでタスク数を増減できるが、メトリクスの反応とタスクの起動に時間がかかるため、数分間の急増の直後には処理能力が不足しやすい。",
-      "decisionPoints": [
-        "急増の直後から処理する必要があるか",
-        "待機用のタスクの費用を許容できるか"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "lambda",
-          "serviceName": "AWS Lambda",
-          "point": "Lambdaはリクエストに応じてすぐにスケールし、リクエストがない時間の費用はほとんどかからない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
-        "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
-      ],
-      "previousNote": "CPUなどのCloudWatchメトリクスでタスク数を増減できること、メトリクスが1分間隔で送られることは確認できた。しかし「数分間の急増の直後には処理能力が不足しやすい」という結論や、Lambdaの「リクエストがない時間の費用はほとんどかからない」はページで直接確認できなかった。",
-      "usedIn": {
-        "primaryIn": [],
-        "wrongOptionIn": [
-          "Q080"
-        ]
       }
     },
     "elasticache.sorted-set-leaderboard": {
@@ -537,7 +291,7 @@
       "sources": [
         "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html"
       ],
-      "previousNote": "ソート済みセットで要素がスコア順に保たれ、ZREVRANGEBYSCOREで上位一覧、ZREVRANKで個人の順位を取得できることは確認できた。一方「対数時間で処理」と、DynamoDBとの比較（個人の順位を求める仕組みがない）はAWS公式ページで確認できなかった。",
+      "previousNote": "ソート済みセットで要素がスコア順に保たれ、ZREVRANGEBYSCOREで上位一覧、ZREVRANKで個人の順位を取得できることは確認できた。一方「対数時間で処理」と、DynamoDBとの比較（個人の順位を求める仕組みがない）はAWS公式ページで確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: ElastiCacheの関連公式ページが取得できなかった。Sorted Setの計算量、応答時間、DynamoDBとの否定的な比較は未確認。 取得を試みたURL: https://docs.aws.amazon.com/elasticache/latest/dg/WhatIs.html 、 https://docs.aws.amazon.com/elasticache/latest/dg/RedisUseCases.html 。",
       "usedIn": {
         "primaryIn": [
           "Q105"
@@ -563,7 +317,7 @@
         "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
         "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html"
       ],
-      "previousNote": "「ALBは固定IPを持たない」が直接の記述でない。ALBはレイヤー7でパス・ホスト等によるルーティングとWAF連携、NLBはレイヤー4でTCP/UDP/TLS等を扱い数百万リクエスト/秒、AZごとの静的IPとサブネットごとのElastic IP割り当てを確認。ALB側の説明に固定IPの記載はない。",
+      "previousNote": "「ALBは固定IPを持たない」が直接の記述でない。ALBはレイヤー7でパス・ホスト等によるルーティングとWAF連携、NLBはレイヤー4でTCP/UDP/TLS等を扱い数百万リクエスト/秒、AZごとの静的IPとサブネットごとのElastic IP割り当てを確認。ALB側の説明に固定IPの記載はない。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: ALBのL7とNLBの固定IPを確認した。ALBに固定IPがないという否定、WAF連携、NLBの対応プロトコルなど全記述の直接根拠は揃っていない。",
       "usedIn": {
         "primaryIn": [
           "Q031"
@@ -587,40 +341,14 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html",
+        "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
         "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
         "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html"
       ],
-      "previousNote": "ALB（L7、パス・ホスト振り分け、gRPC）、NLB（L4、TCP/UDP/TLS、サブネットごとのElastic IP）、GWLB（仮想アプライアンスを透過的に挟む）、Global Acceleratorの固定エニーキャストIPは確認できた。比較の「背後のALBがUDPを扱えるようになるわけではない」は否定の主張で直接確認できなかった。",
+      "previousNote": "ALB（L7、パス・ホスト振り分け、gRPC）、NLB（L4、TCP/UDP/TLS、サブネットごとのElastic IP）、GWLB（仮想アプライアンスを透過的に挟む）、Global Acceleratorの固定エニーキャストIPは確認できた。比較の「背後のALBがUDPを扱えるようになるわけではない」は否定の主張で直接確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: ALBの内容ベースルーティング、NLBの固定IP、GWLBの仮想アプライアンスを確認した。Global AcceleratorのUDPとの比較および全プロトコルの直接根拠は未確認。",
       "usedIn": {
         "primaryIn": [
           "Q045"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "elb.weighted-target-groups": {
-      "name": "ALBの加重ターゲットグループ",
-      "summary": "ALBのリスナールールの転送アクションで複数のターゲットグループに重みを付けて振り分ける。重みの変更はALBで即座に反映され、DNSのキャッシュの影響を受けない。",
-      "decisionPoints": [
-        "ブルー/グリーンやカナリアで割合を段階的に変え、即座に切り戻したいならALBの加重ターゲットグループ",
-        "DNSでの切り替えはTTLの間キャッシュされるため即時には反映されない"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "route53",
-          "serviceName": "Amazon Route 53",
-          "point": "Route 53の加重ルーティングも割合で振り分けられるが、DNSキャッシュのため切り戻しが遅れる"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-action-types.html",
-        "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
-      ],
-      "previousNote": "転送アクションで複数ターゲットグループに0〜999の重みを付けて振り分けることは確認。一方「重みの変更が即座に反映される」「DNSのTTLの間キャッシュされ切り戻しが遅れる」は確認したページに記載がなく裏付けられない。",
-      "usedIn": {
-        "primaryIn": [
-          "Q068"
         ],
         "wrongOptionIn": []
       }
@@ -639,11 +367,9 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html",
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
-        "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
       ],
-      "previousNote": "一時的な認証情報が短期で期限切れになること、EC2インスタンスプロファイルの認証情報が定期的にローテーションされることは確認できた。「アクセスキーはローテーションしても長期的な認証情報のまま」と、比較の「Secrets Managerはアクセスキーを一時的な認証情報に変えるものではない」は推論・否定の主張で、直接確認できなかった。",
+      "previousNote": "一時的な認証情報が短期で期限切れになること、EC2インスタンスプロファイルの認証情報が定期的にローテーションされることは確認できた。「アクセスキーはローテーションしても長期的な認証情報のまま」と、比較の「Secrets Managerはアクセスキーを一時的な認証情報に変えるものではない」は推論・否定の主張で、直接確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: STSの一時的な認証情報は期限付きであることを確認した。IAMユーザーの長期キーのローテーションとSecrets Managerとの比較の直接根拠が不足している。",
       "usedIn": {
         "primaryIn": [],
         "wrongOptionIn": [
@@ -663,9 +389,9 @@
       "comparisons": [],
       "sources": [
         "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-        "https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html"
+        "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
       ],
-      "previousNote": "非同期呼び出しの失敗時の送信先/DLQ、Kinesis等のイベントソースマッピング側の失敗時の送信先、SQSはキュー側にDLQを設定することは確認できた。「いずれの場合も関数の非同期DLQは使われない」はSQS以外（Kinesis・DynamoDB Streams）について直接の記載を確認できなかった。",
+      "previousNote": "非同期呼び出しの失敗時の送信先/DLQ、Kinesis等のイベントソースマッピング側の失敗時の送信先、SQSはキュー側にDLQを設定することは確認できた。「いずれの場合も関数の非同期DLQは使われない」はSQS以外（Kinesis・DynamoDB Streams）について直接の記載を確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: 非同期呼び出しの送信先とイベントソースマッピングの区別を確認。Kinesis、DynamoDB Streams、SQSごとの失敗設定について各ページの直接根拠が揃っていない。",
       "usedIn": {
         "primaryIn": [
           "Q063",
@@ -673,61 +399,6 @@
         ],
         "wrongOptionIn": [
           "Q078"
-        ]
-      }
-    },
-    "macie.discovery-methods": {
-      "name": "Macieの自動化された機密データ検出と検出ジョブ",
-      "summary": "自動化された機密データ検出はバケットから代表的なオブジェクトを抽出して継続的に検査し、費用を抑えてバケットごとの機密性を把握する。機密データ検出ジョブは指定範囲のオブジェクトを網羅的に検査する。",
-      "decisionPoints": [
-        "全件検査が不要で費用を抑えたいなら自動化された機密データ検出",
-        "特定範囲の網羅的な検査が必要なら検出ジョブ"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "comprehend",
-          "serviceName": "Amazon Comprehend",
-          "point": "Comprehendで検出する場合は処理を自作する必要がある"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
-        "https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html"
-      ],
-      "previousNote": "自動化された機密データ検出がサンプリングで代表的なオブジェクトを継続的に分析すること、検出ジョブが指定範囲を分析することは確認できた。「費用を抑えて」と、比較の「Comprehendでは処理を自作する必要がある」は公式ページで確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q013"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "privatelink.endpoint-services": {
-      "name": "VPCエンドポイントサービス（PrivateLink）による提供",
-      "summary": "NLBなどの背後のサービスをエンドポイントサービスとして公開し、利用者は自分のVPCにインターフェースエンドポイントを作成して接続する。CIDRの重複は問題にならず、許可するプリンシパルと承認の要求で接続を制御する。",
-      "decisionPoints": [
-        "多数の顧客VPCにプライベートにサービスを提供するならPrivateLink",
-        "許可するプリンシパルで作成できるアカウントを限定し、承認の要求の有無で手作業を調整する"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "transit-gateway",
-          "serviceName": "AWS Transit Gateway",
-          "point": "Transit Gatewayはルーティングで接続するためCIDRの重複に対応できない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html",
-        "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html",
-        "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html"
-      ],
-      "previousNote": "NLB（またはGWLB）背後のエンドポイントサービス、利用者のインターフェースエンドポイント、許可するプリンシパルと承認の要求、Transit GatewayがCIDR重複のVPC間ルーティングに対応しないことは確認できた。「PrivateLinkではCIDRの重複は問題にならない」は公式ページで明示を確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q021"
-        ],
-        "wrongOptionIn": [
-          "Q125"
         ]
       }
     },
@@ -746,40 +417,12 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/redshift/latest/dg/c_challenges_achieving_high_performance_queries.html",
-        "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html"
+        "https://docs.aws.amazon.com/redshift/latest/dg/c_redshift_system_overview.html"
       ],
-      "previousNote": "Auroraのリーダーに分離する案の限界が推論。RedshiftがMPPと列指向ストレージで大量データの複雑なクエリ（結合・集計）を高速に実行すること、行指向ストレージがOLTPに最適であることを確認。",
+      "previousNote": "Auroraのリーダーに分離する案の限界が推論。RedshiftがMPPと列指向ストレージで大量データの複雑なクエリ（結合・集計）を高速に実行すること、行指向ストレージがOLTPに最適であることを確認。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Redshiftのデータウェアハウス用途を確認した。RDS/Aurora/DynamoDBとの性能差の一般化は直接裏付けられない。",
       "usedIn": {
         "primaryIn": [
           "Q090"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "s3.incomplete-multipart-upload": {
-      "name": "未完了のマルチパートアップロードの削除",
-      "summary": "失敗したマルチパートアップロードのパートはオブジェクト一覧に表示されないまま残り、料金が発生し続ける。ライフサイクルルールのAbortIncompleteMultipartUploadで、開始から指定日数後に自動で中止・削除できる。",
-      "decisionPoints": [
-        "アプリケーションの異常終了など、例外処理が動かない失敗にも対応する必要があるか",
-        "検出・通知だけでなく、継続的に自動で削除する必要があるか"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "s3-storage-lens",
-          "serviceName": "Amazon S3 Storage Lens",
-          "point": "Storage Lensは未完了のマルチパートアップロードの量を可視化できるが、削除はしない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html",
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-lens-optimize-storage.html"
-      ],
-      "previousNote": "未完了のパートは使えない状態でバケットに残り完了か中止まで課金されること、AbortIncompleteMultipartUploadで開始から指定日数後に中止・削除できること、Storage Lensで未完了MPUのバイト数を可視化できることは確認できた。「オブジェクト一覧に表示されない」は公式ページで明示を確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q134"
         ],
         "wrongOptionIn": []
       }
@@ -800,11 +443,10 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html",
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html",
-        "https://aws.amazon.com/s3/sla-rtc/"
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
       ],
-      "previousNote": "SRR/CRR、両バケットのバージョニング必須、既存オブジェクトはBatch Replication、RTCの数秒/99.9%を15分以内、メトリクスとOperationMissedThreshold、SLAのサービスクレジットは確認できた。「SLAは個々のオブジェクトの保証ではない」と比較の「DataSyncは保存ごとに複製する仕組みではない」は推論・否定の主張で直接確認できなかった。",
+      "previousNote": "SRR/CRR、両バケットのバージョニング必須、既存オブジェクトはBatch Replication、RTCの数秒/99.9%を15分以内、メトリクスとOperationMissedThreshold、SLAのサービスクレジットは確認できた。「SLAは個々のオブジェクトの保証ではない」と比較の「DataSyncは保存ごとに複製する仕組みではない」は推論・否定の主張で直接確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: 新規・既存オブジェクトの複製方式とRTCメトリクスを確認。バージョニング必須、SLAの数値と補償、DataSyncとの比較の全主張を裏付ける引用が揃わない。",
       "usedIn": {
         "primaryIn": [
           "Q054",
@@ -840,7 +482,7 @@
       "sources": [
         "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html"
       ],
-      "previousNote": "比較を個別に確認していない。組織全体の使用状況とアクティビティを集約してダッシュボードに表示し、コスト最適化とデータ保護の推奨事項を示すこと、高度なメトリクスは追加料金であることを確認。比較は一般的な位置づけで、個別には確認していない。",
+      "previousNote": "比較を個別に確認していない。組織全体の使用状況とアクティビティを集約してダッシュボードに表示し、コスト最適化とデータ保護の推奨事項を示すこと、高度なメトリクスは追加料金であることを確認。比較は一般的な位置づけで、個別には確認していない。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: 組織全体の使用状況の可視化と推奨事項を確認した。高度なメトリクス料金、Cost ExplorerやTrusted Advisorとの否定比較の根拠不足。",
       "usedIn": {
         "primaryIn": [
           "Q137"
@@ -848,57 +490,6 @@
         "wrongOptionIn": [
           "Q134"
         ]
-      }
-    },
-    "secretsmanager.rotation-strategies": {
-      "name": "Secrets Managerのローテーション戦略（単一ユーザーと交代ユーザー）",
-      "summary": "単一ユーザー戦略は1つのユーザーのパスワードを更新するため、更新中に接続が失敗しうる。交代ユーザー戦略は2つのユーザーを交互に更新し、ローテーション中も有効な認証情報が残る。",
-      "decisionPoints": [
-        "ローテーション中も接続を失敗させたくないなら交代ユーザー戦略",
-        "アプリケーションは接続時にシークレットを取得し、古い値をキャッシュし続けない"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "systems-manager",
-          "serviceName": "AWS Systems Manager",
-          "point": "Parameter Storeにはパスワードの自動ローテーション機能がない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotation-strategy.html",
-        "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
-      ],
-      "previousNote": "単一ユーザー戦略はローテーション中に拒否される低いリスクがあること、交代ユーザー戦略は有効な認証情報が残ること、Parameter Storeに認証情報ローテーションがないことは確認できた。判断のポイントの「接続時にシークレットを取得し古い値をキャッシュし続けない」は公式ページで確認できなかった。",
-      "usedIn": {
-        "primaryIn": [
-          "Q006"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "sqs.fifo-ordering": {
-      "name": "SQS FIFOキューのメッセージグループ",
-      "summary": "同じメッセージグループIDのメッセージは送信順に配信され、異なるグループは並行して処理できる。",
-      "decisionPoints": [
-        "順序を保つ単位（グループID）を何にするか"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "sns",
-          "serviceName": "Amazon SNS",
-          "point": "標準トピックは配信の順序を保証しない。"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html",
-        "https://docs.aws.amazon.com/sns/latest/dg/fifo-message-delivery.html"
-      ],
-      "previousNote": "同じメッセージグループIDは厳密な順序、異なるグループは並行処理されうることは確認。比較の「SNS標準トピックは配信の順序を保証しない」は確認したページで標準トピックの順序について明記がなく裏付けられない。",
-      "usedIn": {
-        "primaryIn": [
-          "Q072"
-        ],
-        "wrongOptionIn": []
       }
     },
     "stepfunctions.orchestration-vs-choreography": {
@@ -919,7 +510,7 @@
         "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
         "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
       ],
-      "previousNote": "Step Functionsの順序制御・Choice分岐・Retry/Catch・実行履歴と、EventBridgeによる疎結合な接続は確認できた。比較の「キューや関数の連鎖では分岐や追跡を独自実装することになる」は推論で、直接確認できなかった。",
+      "previousNote": "Step Functionsの順序制御・Choice分岐・Retry/Catch・実行履歴と、EventBridgeによる疎結合な接続は確認できた。比較の「キューや関数の連鎖では分岐や追跡を独自実装することになる」は推論で、直接確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: オーケストレーションとイベント駆動の役割は確認。Retry/Catch、分岐と実行履歴、SQS構成では独自実装が必須という比較は未確認。",
       "usedIn": {
         "primaryIn": [],
         "wrongOptionIn": [
@@ -943,43 +534,14 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html",
-        "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-prerequisites.html"
+        "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html"
       ],
-      "previousNote": "EC2 Instance Connectがコマンドを記録しない点が推論。インバウンドポートの開放・踏み台・SSHキーが不要で、IAMポリシーでアクセスを制御し、セッションのログをS3やCloudWatch Logsに送れること、Session ManagerのAPI呼び出しがCloudTrailに記録されることを確認。EC2 Instance Connectはポート22のインバウンドSSHを許可する必要がある。",
+      "previousNote": "EC2 Instance Connectがコマンドを記録しない点が推論。インバウンドポートの開放・踏み台・SSHキーが不要で、IAMポリシーでアクセスを制御し、セッションのログをS3やCloudWatch Logsに送れること、Session ManagerのAPI呼び出しがCloudTrailに記録されることを確認。EC2 Instance Connectはポート22のインバウンドSSHを許可する必要がある。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: インバウンド不要とログの出力先を確認した。IAM制御、CloudTrail、EC2 Instance Connectとの比較（特にコマンド記録の否定）は根拠が揃わない。SSH/ポート転送のセッションログには制約がある点にも注意。",
       "usedIn": {
         "primaryIn": [
           "Q032"
         ],
         "wrongOptionIn": []
-      }
-    },
-    "transit-gateway.use-cases": {
-      "name": "Transit Gatewayの用途と制約",
-      "summary": "多数のVPCやオンプレミスをハブ型で接続するルーティングサービス。ルーティングで接続するためCIDRの重複には対応できず、データ処理料金がかかる。",
-      "decisionPoints": [
-        "多数のVPCの相互接続や経路の集約に使う",
-        "CIDRが重複するVPC間でサービスだけを提供するならPrivateLink"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "vpc-endpoint",
-          "serviceName": "VPCエンドポイント",
-          "point": "PrivateLinkはCIDRの重複に関係なく特定サービスへの接続を提供する"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
-        "https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html",
-        "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
-      ],
-      "previousNote": "VPCとオンプレミスを相互接続するハブ、CIDRが同一・重複するVPC間のルーティング非対応、アタッチメント時間と処理データ量の課金は確認できた。比較の「PrivateLinkはCIDRの重複に関係なく接続を提供」は取得したPrivateLinkのページで明示を確認できなかった。",
-      "usedIn": {
-        "primaryIn": [],
-        "wrongOptionIn": [
-          "Q016",
-          "Q021"
-        ]
       }
     },
     "trusted-advisor.cost-optimization-checks": {
@@ -1003,11 +565,10 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
         "https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html",
-        "https://docs.aws.amazon.com/awssupport/latest/user/get-started-with-aws-trusted-advisor.html"
+        "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
       ],
-      "previousNote": "誤りを確認した: チェック名は「Amazon EC2 Reserved Instance optimization」で「RIの使用率」ではない。全チェックの対象プランは現在Business Support+・Enterprise Support・Unified Operations（Business Supportは2027年1月1日終了予定）。週次通知メール、削減見込み額、Compute Optimizerのライトサイジングは確認できたが、比較の「Configは使用率の判定はしない」は否定の主張で直接確認できなかったため unverified とした。",
+      "previousNote": "誤りを確認した: チェック名は「Amazon EC2 Reserved Instance optimization」で「RIの使用率」ではない。全チェックの対象プランは現在Business Support+・Enterprise Support・Unified Operations（Business Supportは2027年1月1日終了予定）。週次通知メール、削減見込み額、Compute Optimizerのライトサイジングは確認できたが、比較の「Configは使用率の判定はしない」は否定の主張で直接確認できなかったため unverified とした。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: チェック名と現行サポートプランを確認。削減見込み額、週次メール、Configの使用率評価の否定は未確認。GovCloudでは旧プランが残る旨の例外もある。",
       "usedIn": {
         "primaryIn": [
           "Q121"
@@ -1032,188 +593,18 @@
         }
       ],
       "sources": [
-        "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
-        "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html",
-        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+        "https://docs.aws.amazon.com/awssupport/latest/user/security-checks.html",
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
       ],
-      "previousNote": "Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。",
+      "previousNote": "Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。",
       "usedIn": {
         "primaryIn": [],
         "wrongOptionIn": [
           "Q030"
         ]
       }
-    },
-    "vpc.route-table-longest-prefix": {
-      "name": "VPCルートテーブルの最長プレフィックス一致",
-      "summary": "VPCのルートテーブルでは、宛先に一致するルートのうち最も長いプレフィックスのルートが優先される。",
-      "decisionPoints": [
-        "ピアリング接続の作成後は、相手のCIDR宛てのルートを双方のルートテーブルに追加する",
-        "特定のVPC宛てだけを別の経路にし、ほかの宛先は既存の経路のままにできる"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "transit-gateway",
-          "serviceName": "AWS Transit Gateway",
-          "point": "Transit Gatewayのアタッチメントを削除するとそのVPCはTransit Gateway経由の通信ができなくなる"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html",
-        "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html"
-      ],
-      "previousNote": "最長プレフィックス一致とピアリング時の双方へのルート追加は確認できた。比較の「Transit Gatewayのアタッチメントを削除するとそのVPCはTGW経由の通信ができなくなる」は公式ページで直接確認していない。",
-      "usedIn": {
-        "primaryIn": [
-          "Q125"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "vpc.traffic-mirroring": {
-      "name": "VPCトラフィックミラーリング",
-      "summary": "ENIのパケットを複製して解析用の宛先に送る機能。パケットの内容まで検査できるが、取得できるのは設定した時点以降の通信のみ。",
-      "decisionPoints": [
-        "過去の通信の調査には使えない",
-        "パケット内容の詳細な解析が必要な場合に選ぶ"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "vpc",
-          "serviceName": "Amazon VPC",
-          "point": "フローログは通信のメタデータを継続的に記録し、過去分も分析できる"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html",
-        "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
-      ],
-      "previousNote": "設定前の通信を取得できない点が推論。ENIの通信を複製してコンテンツ検査用のアプライアンスに送る機能であること、フローログがIP通信の情報を記録することを確認。設定前の通信を取得できない点は、セッション作成後の通信を複製する仕組みから導かれる。",
-      "usedIn": {
-        "primaryIn": [],
-        "wrongOptionIn": [
-          "Q025"
-        ]
-      }
     }
   },
-  "services": {
-    "compute-optimizer": {
-      "name": "AWS Compute Optimizer",
-      "summary": "利用状況のメトリクスを分析し、EC2、Auto Scalingグループ、EBS、Lambdaなどの最適な設定の推奨事項と削減見込み額を示すサービス。",
-      "examPoints": [
-        "Organizations全体で有効化できる",
-        "Cost Explorerのライトサイジングとの対象範囲の違い"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
-      ],
-      "previousNote": "削減見込み額の記述をページで確認できていない。対象リソース（EC2、ASG、EBS、Lambda、Fargate上のECS、RDS/Aurora等）とライトサイジング・アイドル検出、組織の管理アカウントでのオプトインを確認。「削減見込み額」はこのページで明示を確認できなかったため、アイドルリソースの検出に置き換えた。",
-      "usedIn": [
-        "Q120"
-      ]
-    },
-    "direct-connect": {
-      "name": "AWS Direct Connect",
-      "summary": "オンプレミスとAWSを専用のネットワーク接続で結ぶサービス。",
-      "examPoints": [
-        "インターネットを経由しないため性能が安定する",
-        "導入に数週間以上かかることがある"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
-        "https://aws.amazon.com/directconnect/faqs/"
-      ],
-      "previousNote": "専用回線でインターネットプロバイダを経由せずAWSへ接続し、インターネット接続より一貫したネットワーク体験を提供することは確認。試験ポイントの「導入に数週間以上かかる」は公式ページで記載を確認できなかった。",
-      "usedIn": [
-        "Q085",
-        "Q097",
-        "Q098"
-      ]
-    },
-    "firehose": {
-      "name": "Amazon Data Firehose",
-      "summary": "ストリーミングデータをバッファリングしてS3、Redshift、OpenSearch Serviceなどへ自動で配信するフルマネージドなサービス（旧Kinesis Data Firehose）。",
-      "examPoints": [
-        "コンシューマーの実装不要",
-        "Lambdaによるデータ変換",
-        "バッファのサイズと間隔による準リアルタイム配信"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
-      ],
-      "previousNote": "S3・Redshift・OpenSearch Serviceなどへのフルマネージドな配信とバッファサイズ・間隔によるバッファリングは確認。括弧内の旧称「Kinesis Data Firehose」は取得したページに記載がなく確認できなかった。",
-      "usedIn": [
-        "Q096",
-        "Q140"
-      ]
-    },
-    "ram": {
-      "name": "AWS Resource Access Manager (RAM)",
-      "summary": "サブネットやTransit Gatewayなどのリソースを他アカウントやOUと共有するサービス。",
-      "examPoints": [
-        "VPC共有でサブネットを参加者アカウントと共有"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
-      ],
-      "previousNote": "Transit Gatewayを共有できる点をページで確認できていない。リソースを他のアカウント、組織、OUと共有するサービスで、VPCのサブネットの共有例が記載されていることを確認。",
-      "usedIn": [
-        "Q016",
-        "Q021"
-      ]
-    },
-    "security-hub": {
-      "name": "AWS Security Hub CSPM",
-      "summary": "セキュリティの検出結果を集約し、ベストプラクティスへの準拠状況を評価するサービス（従来のSecurity Hub）。",
-      "examPoints": [
-        "セキュリティ標準",
-        "クロスリージョン集約"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
-      ],
-      "previousNote": "Security Hub CSPMが検出結果を集約し、セキュリティ標準・ベストプラクティスへの準拠を評価することは確認。括弧内の「従来のSecurity Hub」という旧称の関係は取得したページで明示されておらず確認できなかった。",
-      "usedIn": [
-        "Q004",
-        "Q011",
-        "Q026",
-        "Q033"
-      ]
-    },
-    "service-quotas": {
-      "name": "Service Quotas",
-      "summary": "AWSのサービスのクォータ（上限）を一元的に確認し、引き上げを申請できるサービス。",
-      "examPoints": [
-        "クォータの引き上げは全体の枠を広げるだけで、特定のワークロードへの割り当てを保証しない"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
-      ],
-      "previousNote": "クォータを一元的に確認し引き上げを申請できることは確認できた。試験ポイントの「引き上げは特定のワークロードへの割り当てを保証しない」は公式ページで確認できなかった。",
-      "usedIn": [
-        "Q052"
-      ]
-    },
-    "trusted-advisor": {
-      "name": "AWS Trusted Advisor",
-      "summary": "コスト・セキュリティ・耐障害性などのベストプラクティスに沿ってアカウントをチェックし推奨事項を示すサービス。",
-      "examPoints": [
-        "定期的なチェックで、自動修復は行わない"
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html"
-      ],
-      "previousNote": "「自動修復は行わない」がページに明記されていない。環境を検査し、コスト削減・可用性と性能・セキュリティの改善機会について推奨事項を示すと確認。全チェックの利用はサポートプランに依存する。examPointの「自動修復は行わない」は直接の記載はないが、推奨を示すサービスとして説明されている。",
-      "usedIn": [
-        "Q010",
-        "Q012",
-        "Q030",
-        "Q120",
-        "Q121",
-        "Q137"
-      ]
-    }
-  }
+  "services": {}
 }
 ```

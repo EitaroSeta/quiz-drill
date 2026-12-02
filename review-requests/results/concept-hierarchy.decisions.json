@@ -1,0 +1,57 @@
+{
+  "description": "concept-hierarchy.result.json（別モデルによる階層レビュー）の提案ごとの採否。apply-hierarchy-review.js がこのファイルに従って quiz-learning-hierarchy.js を書き換える。decision: accept（採用）/ reject（不採用）/ modify（内容を変えて採用。変更後の値を同じ項目に書く）",
+  "source": "concept-hierarchy.result.json",
+  "reviewer": "GPT-6.2",
+  "decidedOn": "2026-12-02",
+  "decidedBy": "作成者（AI, Claude Opus 5.5）",
+  "policy": "意味のまとまりを優先する（依頼ファイルの方針どおり）。主問題数を増やすためだけの統合はしないが、意味の上で同等に妥当な置き場所が複数あるときは、主問題1問だけの分類を新設しない方を選ぶ。",
+  "moves": {
+    "secretsmanager.rotation-strategies": { "decision": "accept", "reason": "シークレットの更新方式は暗号鍵の管理とは別の判断軸" },
+    "secretsmanager.vs-parameter-store": { "decision": "accept", "reason": "同上" },
+    "systems-manager.parameter-store-tiers": { "decision": "accept", "reason": "同上" },
+    "cloudfront.origin-access-control": { "decision": "accept", "reason": "配信性能ではなくアクセス認可の論点" },
+    "cloudfront.signed-urls-vs-cookies": { "decision": "accept", "reason": "同上" },
+    "s3.presigned-urls": { "decision": "accept", "reason": "署名付きURLは転送性能ではなくアクセス認可。S3の性能の分類に置く理由がない" },
+    "vpc.flow-logs": { "decision": "modify", "to": "operations-audit-logging", "reason": "「VPCの経路とトラフィックの制御」に置くのは名前と合わない、という指摘は採用。ただし移動先は新設のネットワーク観測ではなく、CloudTrailとの比較概念（logging.cloudtrail-vs-flow-logs）がすでにある記録の分類にする。記録対象の違いを1か所で比較でき、主問題1問だけの分類も作らずに済む" },
+    "vpc.traffic-mirroring": { "decision": "modify", "to": "operations-audit-logging", "reason": "同上（フローログとの対比で学ぶ概念のため同じ場所に置く）" },
+    "logging.cloudtrail-vs-flow-logs": { "decision": "reject", "reason": "フローログとミラーリングを記録の分類に移すため、比較概念は現在地のままでよい" },
+    "trusted-advisor.security-checks": { "decision": "accept", "reason": "セキュリティ評価ツール（Security Hub・Inspector等）との役割比較として学ぶ方が自然" },
+    "ebs.snapshot-archive": { "decision": "accept", "reason": "スナップショットの保管はバックアップの論点" },
+    "ebs.dlm-snapshot-policies": { "decision": "accept", "reason": "スナップショットの自動化はバックアップの論点" },
+    "storage-gateway.gateway-types": { "decision": "accept", "reason": "オンプレミス連携はブロック・ファイルストレージの性能・選定とは別の設計テーマ" },
+    "sagemaker.inference-options": { "decision": "accept", "reason": "機械学習の推論方式はETL・分散処理と判断軸が異なる" }
+  },
+  "newCategories": {
+    "security-secrets": { "decision": "accept", "reason": "シークレット3概念の移動先" },
+    "security-content-access": { "decision": "accept", "reason": "OAC・署名付きURL/Cookie・S3署名付きURLの移動先" },
+    "networking-observability": { "decision": "reject", "reason": "フローログとミラーリングは operations-audit-logging に移すため不要（moves の modify を参照）" },
+    "storage-hybrid": { "decision": "accept", "reason": "Storage Gatewayの移動先" },
+    "analytics-ml": { "decision": "accept", "reason": "SageMaker推論の移動先" }
+  },
+  "splits": {
+    "integration-events-workflow": { "decision": "accept", "reason": "イベント配送と手順・状態管理は別の判断軸。もともと分けていたものを、作成者が主問題数のために統合していた。依頼の方針（数のために統合しない）に反していたので元に戻す" }
+  },
+  "renames": {
+    "security-multi-account": { "decision": "accept", "reason": "Configの評価・修復は単一アカウントでも使う" },
+    "security-encryption": { "decision": "accept", "reason": "シークレット3概念が抜けた後の中身に合わせる" },
+    "security-threat-detection": { "decision": "accept", "reason": "Macie・Inspector・Security Hubの評価とTrusted Advisorのセキュリティチェックを含むため" },
+    "networking-interconnect": { "decision": "accept", "reason": "VPC共有を含むため" },
+    "networking-edge-delivery": { "decision": "accept", "reason": "アクセス認可の概念が抜けた後の中身に合わせる" },
+    "compute-ec2": { "decision": "accept", "reason": "ステータスチェックとキャパシティ予約を含むため" },
+    "storage-s3-classes": { "decision": "accept", "reason": "Storage Lensの使用状況の可視化を含むため" },
+    "storage-s3-performance": { "decision": "accept", "reason": "署名付きURLが抜けた後の中身に合わせる" },
+    "storage-block-file": { "decision": "accept", "reason": "スナップショットとStorage Gatewayが抜けた後の中身に合わせる" },
+    "database-rds-ha": { "decision": "accept", "reason": "RDS Proxyの接続管理を含むため" },
+    "database-caching": { "decision": "accept", "reason": "ランキング（Sorted Set）などのデータ構造の活用を含むため" },
+    "analytics-query": { "decision": "accept", "reason": "OpenSearchの検索を含むため" },
+    "analytics-processing": { "decision": "accept", "reason": "SageMakerが抜けた後の中身に合わせる" },
+    "operations-audit-logging": { "decision": "modify", "newName": "操作・通信の記録とログの管理・保管", "reason": "提案の名前（操作監査とログの管理・保管）に、移してくるフローログ・ミラーリングの「通信の記録」を加える" },
+    "cost-visibility": { "decision": "accept", "reason": "最適化ツール（Compute Optimizer等）を含むため" }
+  },
+  "otherComments": [
+    { "comment": "再集計は qid の和集合で", "response": "検証スクリプトの analyzeHierarchy はもともと qid の和集合で数えている。反映後の数値は LEARNING_DATA_REVIEW.md の2章" },
+    { "comment": "判定できない中分類は上位分類の成績を参考表示し、詳細概念の誤答信号での教材提示は続ける", "response": "アプリの分析はまだ階層を使っていない。階層単位の判定を実装するときの設計方針として記録する（未着手）" },
+    { "comment": "少数分類には異なる判断を問う問題を足す", "response": "問題の追加は利用者の判断事項。候補として報告する" },
+    { "comment": "分割元のIDは廃止、学習履歴の詳細概念IDは変えない", "response": "そのとおりに反映。詳細概念IDは変えていない（階層はアプリ未使用のため履歴への影響もない）" }
+  ]
+}
