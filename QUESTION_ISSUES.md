@@ -41,3 +41,10 @@
 - Q099（FSx for Lustreのスクラッチでのデータリポジトリの関連付け）: 第1回のレビューで公式のAPIリファレンスにより確認済み
 - Q122（Cost Anomaly Detectionで過去の増加を調査できない）: 公式ドキュメントでは、モニター作成後に「今後の」支出を評価するとされている
 - Q127（Database Savings Plans）: 2025年12月2日に提供開始、RDS・Auroraも対象であることを確認
+- Q030（誤答CのTrusted Advisorのセキュリティチェック）: 2026-12-02、別モデル（GPT-6.2）の照合で「Trusted AdvisorにはIAM Access Analyzer External Accessチェックがあるので、外部共有を分析しないとの断定は見直すべき」と指摘された。公式ページを作成者が確認したところ、このチェックはアカウントで外部アクセスのアナライザーが有効かどうかを判定するもの（Red: 有効でない／Green: 有効）で、共有そのものを分析するものではない。解説の「組織外アカウントへの共有を網羅的・継続的に分析するものではない」は正しいため変更しない（https://docs.aws.amazon.com/awssupport/latest/user/security-checks.html）
+
+## E. 2026-12-02 の追加分（別モデルの照合の所見から作成者が確認）
+
+| 問題 | 現在の記述 | 確認できた事実 | 対応 | 根拠 |
+|---|---|---|---|---|
+| Q120 | 誤答Cの理由「Trusted Advisorのチェックは使用率の低いリソースを検出するもので、最適なインスタンスタイプやメモリサイズの推奨事項は示さない。すべてのチェックを使うにはビジネス以上のサポートプランも必要」 | 選択肢Cの「使用率の低いEC2インスタンス」「十分に活用されていないEBSボリューム」のチェックは使用率の低さを検出するもの（前者は旧来のチェックとされている）。一方、新しいチェック「Amazon EC2 cost optimization recommendations for instances」はCost Optimization Hubの推奨アクションを表示する（Cost Optimization HubとCompute Optimizerへのオプトインが前提、詳細はCompute Optimizerで確認するよう案内）。Lambdaのメモリサイズのチェックもある。チェックの対象プランは現在Business Support+・Enterprise Support・Unified Operations | **2026-12-02 修正済み**（利用者の承認後、別コミット）。「Trusted Advisorは示さない」という断定をやめ、選択肢Cが挙げる2つのチェックに限定した理由に変更し、新しいチェックの前提とサポートプラン名を現在のものにした。正解（B）と選択肢は変えていない。解説だけの修正のため revision は据え置き | https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html 、https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html |
