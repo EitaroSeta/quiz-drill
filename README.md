@@ -139,6 +139,8 @@ const QUESTION_BANK = [
 | `learning-data-review-log.json` | 学習データの作成・レビュー・検証の作業記録 |
 | `scripts/validate-learning-data.js` | 学習データの検証 |
 | `scripts/learning-data-review.js` | `LEARNING_DATA_REVIEW.md`（学習データの一覧と作業実績）の生成 |
+| `scripts/export-review-requests.js` | 他のAIに検証を頼む依頼ファイル（`review-requests/`）の生成 |
+| `review-requests/` | 他のAIへの検証依頼（未検証の教材の照合、概念の階層のレビュー）と結果の置き場（`results/`） |
 | `tests/` | 単体テストとブラウザでの受入テスト |
 | `LICENSE` | ライセンス |
 
