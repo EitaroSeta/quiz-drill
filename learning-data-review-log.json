@@ -1,0 +1,69 @@
+{
+  "description": "学習データの作成・レビュー・検証の作業記録。scripts/learning-data-review.js がこのファイルから報告書（LEARNING_DATA_REVIEW.md）の作業実績を作る。作業をしたら工程を追記する（過去の記録は書き換えない）。",
+  "steps": [
+    {
+      "id": "draft-representative",
+      "name": "代表10問のタグと教材の作成",
+      "date": "2026-11-25",
+      "actor": "作成者（AI）",
+      "agents": 0,
+      "targetQuestions": 10,
+      "summary": "代表10問の主概念・主要サービス・誤答の対応と教材を作成"
+    },
+    {
+      "id": "draft",
+      "name": "残りの問題のタグの下書き",
+      "date": "2026-11-30",
+      "actor": "AIエージェント",
+      "agents": 7,
+      "targetQuestions": 134,
+      "summary": "約20問ずつ並行して下書き。新規の概念232件・サービス71件を提案"
+    },
+    {
+      "id": "normalize",
+      "name": "概念・サービスのIDの正規化と統合",
+      "date": "2026-11-30",
+      "actor": "作成者（AI）",
+      "agents": 0,
+      "summary": "バッチ間で重複したIDを別名表で統合し、概念247件・サービス89件にした"
+    },
+    {
+      "id": "review",
+      "name": "独立レビュー",
+      "date": "2026-11-30",
+      "actor": "AIエージェント（作成に関わっていないもの）",
+      "agents": 4,
+      "targetQuestions": 144,
+      "fixes": 24,
+      "fixBreakdown": {
+        "誤答の対応（タグの取り違え）": 6,
+        "誤答の対応（不足していた概念の追加）": 1,
+        "教材の要約": 7,
+        "教材の判断のポイント": 9,
+        "教材の確認日": 1
+      },
+      "summary": "全144問のタグと選択肢の対応、教材の技術的な正しさを点検"
+    },
+    {
+      "id": "verify",
+      "name": "AWS公式ドキュメントとの照合",
+      "date": "2026-12-01",
+      "actor": "AIエージェント",
+      "agents": 8,
+      "fixes": 36,
+      "fixBreakdown": {
+        "照合で記述を修正して確認済みにしたもの": 36
+      },
+      "downgraded": 11,
+      "summary": "全教材をWebFetchで取得した公式ページと照合。記述の一部でも直接確認できないものは未確認とする基準で判定し、基準より緩く判定されていた11件は作成者が未確認に戻した"
+    },
+    {
+      "id": "hierarchy",
+      "name": "概念の階層化（大分類・中分類）",
+      "date": "2026-12-02",
+      "actor": "作成者（AI）",
+      "agents": 0,
+      "summary": "詳細概念を中分類にまとめた（quiz-learning-hierarchy.js）。独立レビューは未実施"
+    }
+  ]
+}

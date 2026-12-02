@@ -23,7 +23,7 @@
 | `quiz-app.html` | 開始画面に「学習カルテ」「苦手分野を復習」、結果画面に「今回の学習分析」、解答レビューに「誤答から推定される確認ポイント」「この問題を解くために必要な知識」「関連サービス」、学習カルテ画面・関連知識画面を追加。既存関数への変更は `startExam`（モード開始の1行）、`submitExam`（末尾で学習処理を try で呼ぶ1行）、`renderAnswerReview`（末尾で学習欄を追加する1行）、`show`（画面IDの追加）のみ |
 | `quiz-learning.js`（新規） | 履歴の検証・保存・削除・エクスポート、分析（純粋関数）、教材の取得、復習問題の抽出 |
 | `quiz-learning-data.js`（新規） | 全144問の設問別タグ、概念247件、サービス89件（確認日・未確認の理由つき） |
-| `scripts/validate-learning-data.js`（新規） | 学習データの検証（仕様書9章の検証項目、`--require-all`、`--baseline` で旧データとの比較） |
+| `scripts/validate-learning-data.js`（新規） | 学習データの検証（仕様書9章の検証項目、`--require-all`、旧データとの比較。比較の指定は8章の改善で `--baseline`＋`--expect-unchanged` に変更） |
 | `scripts/learning-data-review.js`（新規） | `LEARNING_DATA_REVIEW.md` の生成 |
 | `QUESTION_ISSUES.md`（新規） | 学習データの作成中に見つかった既存問題の課題（問題本体は未修正） |
 | `tests/learning.test.js`（新規） | 単体テスト26件（`node --test`） |
@@ -88,3 +88,11 @@ AT-01（改修前後の一致）は、直前のコミットの `quiz-app.html`�
 - 復習モードの制限時間は、通常と同じ「問題数 × 1問あたりの時間」。
 - 複数タブでの同時利用は、保存の直前に最新の履歴を読み、`sessionId` で重複を除く範囲で対応。完全な同時書き込みの保証はない。
 - ブラウザでの受入テストは Chromium だけで実施。Safari・Firefox・実機のスマートフォンでの確認は未実施（375px幅のエミュレーションで横スクロールがないことは確認）。
+
+## 8. 追加改善: 検証スクリプトと一覧の生成（2026-12-02）
+
+- `scripts/validate-learning-data.js` を、データを受け取って結果を返す関数（`validate()`）とコマンドラインに分けた。追加した検証: 正解IDの重複、問題形式、選択肢数と正解数、`primaryConceptIds`・`primaryServiceIds`・`relatedServiceIds` の重複、誤答・選び忘れの `conceptIds` が空でないこと、各 `conceptIds` 内の重複、`verifiedOn` が実在する過去の日付であること、未検証の教材の `verificationNote`、旧データと比べた `revision` の整合性（`--baseline`／`--baseline-ref`）、作業記録の形式。
+- 概念を階層化した（`quiz-learning-hierarchy.js`：大分類10、中分類39、全247概念を分類）。教材（`quiz-learning-data.js`）は変更していない。弱点判定に必要な主問題数（異なる3問）がある割合は、詳細概念 4/247（2%）に対し、中分類 32/39（82%）、大分類 10/10（100%）。階層の検証（分類IDの重複、親の参照、循環、深さ、未分類の概念、分類ごとの主問題数と判定可能な割合）を追加した。階層は作成者（AI）が作ったもので独立レビューはしておらず、アプリの分析にはまだ使っていない。
+- `scripts/learning-data-review.js` は、作業実績を `learning-data-review-log.json` から読み、階層の対応表、分類ごとの主問題数、判定可能な割合、誤答分析専用の概念数（66件）、未検証教材の一覧を出力する。
+- `tests/validate.test.js`（40件）: 正常なデータでエラー0件になること、検証項目ごとに意図的に壊したデータでエラーが出ること、報告書の数値が作業記録から作られること、コマンドラインの終了コード。検証の一部を無効にするとそれを確かめるテストが失敗することも確認した（6か所）。
+- 既存の問題データ・教材・アプリは変更していない。

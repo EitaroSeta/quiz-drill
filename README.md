@@ -56,10 +56,23 @@ A browser-based quiz drill app with swappable question data, timer, review mode,
 ### 検証とテスト（npm不要）
 
 ```sh
-node scripts/validate-learning-data.js            # 学習データの整合性（--require-all で全問登録を必須に）
-node --test tests/learning.test.js                # 分析・保存ロジックの単体テスト
+node scripts/validate-learning-data.js --require-all           # 学習データの整合性（全問のタグ登録・全概念の分類を必須に）
+node scripts/validate-learning-data.js --baseline-ref HEAD     # 直前のコミットと比べて revision の付け忘れを確認
+node scripts/learning-data-review.js > LEARNING_DATA_REVIEW.md # レビュー記録（一覧）の再生成
+node --test tests/learning.test.js tests/validate.test.js      # 単体テスト（分析・保存ロジック、検証スクリプト自体の異常系）
 PLAYWRIGHT_MODULE=<playwrightのパス> node tests/e2e-learning.js . <改修前のファイルのフォルダ> <出力先>   # ブラウザでの受入テスト
 ```
+
+検証スクリプトが確認する主な項目:
+
+- 問題: `qid` の形式と重複、`revision`、分野、形式（`single`/`multi`）、選択肢の数・ID・本文、正解の有無・重複・選択肢との対応、正解数（単一は1つ、複数は2つ以上・選択肢数未満・`choose` と一致）
+- 設問別タグ: 概念・サービスの参照先、`primaryConceptIds`・`primaryServiceIds`・`relatedServiceIds` の重複、全誤答と全選び忘れの対応、各 `conceptIds` が空でないこと・重複がないこと
+- 教材: `verifiedOn` が実在する過去の日付か `null`、未検証の教材に理由（`verificationNote`）があること、公式資料のURLの許可範囲
+- 概念の階層（`quiz-learning-hierarchy.js`）: 分類IDの重複・形式、親の参照先、循環参照、階層の深さ、未分類の詳細概念、1つの概念が複数の中分類に属していないこと。分類ごとの主問題数と、弱点判定に必要な問題数（異なる3問）がある分類の割合を表示する（問題数の少ない詳細概念はエラーにしない。`--min-judgeable-ratio 0.8` のように下限を指定するとエラーにできる）
+- revision（`--baseline <旧quiz-data.js>` か `--baseline-ref <gitの参照>`）: 正解・形式・選択肢IDが変わったのに `revision` が同じならエラー、問題文・選択肢の文言だけの変更や、変更なしでの `revision` の増加は警告。`--expect-unchanged` を付けると、解説を含めて問題データが変わっていないことも確認する
+- 作業記録（`learning-data-review-log.json`）: 日付・件数の形式、修正件数の内訳と合計の一致
+
+`LEARNING_DATA_REVIEW.md` の作業実績（工程・日付・AIエージェントの数・修正件数）は `learning-data-review-log.json` から作ります。作業をしたら記録に工程を追記して、一覧を再生成してください。
 
 ## 問題データ・設定のカスタマイズ
 
@@ -122,7 +135,10 @@ const QUESTION_BANK = [
 | `quiz-data.js` | 設定（`QUIZ_CONFIG`）と問題データ（`QUESTION_BANK`） |
 | `quiz-learning.js` | 学習支援エンジン（履歴の保存・弱点分析・復習問題の抽出。教材に依存しない） |
 | `quiz-learning-data.js` | 学習データ（設問ごとの概念タグ・誤答の対応、概念とサービスの教材）。なくても通常のクイズは動く |
+| `quiz-learning-hierarchy.js` | 概念の階層（大分類・中分類と、中分類に属する詳細概念）。検証と一覧で使う（アプリの分析ではまだ使っていない） |
+| `learning-data-review-log.json` | 学習データの作成・レビュー・検証の作業記録 |
 | `scripts/validate-learning-data.js` | 学習データの検証 |
+| `scripts/learning-data-review.js` | `LEARNING_DATA_REVIEW.md`（学習データの一覧と作業実績）の生成 |
 | `tests/` | 単体テストとブラウザでの受入テスト |
 | `LICENSE` | ライセンス |
 
