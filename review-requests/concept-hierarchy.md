@@ -2622,7 +2622,7 @@
           {
             "id": "cost.rightsizing-recommendation-tools",
             "name": "ライトサイジングの推奨事項を得るツール",
-            "summary": "Compute Optimizerは利用状況のメトリクスを分析し、EC2、Auto Scalingグループ、EBS、Lambdaなどの最適な設定と削減見込み額を示す。Cost Explorerのライトサイジングの推奨事項はEC2インスタンスが対象。",
+            "summary": "Compute Optimizerはリソースの構成と利用状況のメトリクスを分析し、EC2、Auto Scalingグループ、EBS、Lambdaなどの推奨事項と、推奨に従った場合の月額の削減見込み額を示す。Cost Explorerのライトサイジングの推奨事項はEC2インスタンスが対象。",
             "primaryQuestions": 1,
             "wrongOptionRefs": 1,
             "examDomainsOfPrimaryQuestions": {

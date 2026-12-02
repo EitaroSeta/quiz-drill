@@ -94,6 +94,19 @@
       },
       "rejected": 2,
       "summary": "49分類の評価（妥当31・問題あり18）と、移動14・名称変更15・分割1・新設5の提案を受けた。採用30・変更して採用3・不採用2。フローログとミラーリングは提案の新分類ではなく、CloudTrailとの比較概念がある記録の分類へ移した。分割は、作成者が主問題数のために統合していたイベント配送とワークフローを元に戻すもの。中分類は39→44件、判定に必要な主問題数がある中分類は32/39→30/44。採否と理由は review-requests/results/concept-hierarchy.decisions.json"
+    },
+    {
+      "id": "verify-followup-trusted-advisor",
+      "name": "別モデルの所見の追加確認（Trusted Advisor）",
+      "date": "2026-12-02",
+      "actor": "作成者（AI）",
+      "agents": 0,
+      "fixes": 2,
+      "fixBreakdown": {
+        "教材の比較を修正して確認済みにしたもの": 1,
+        "教材の未確認理由の追記": 1
+      },
+      "summary": "別モデルが未確認の理由に書いた「既存の否定の記述が誤っている可能性」2件を作成者が公式ページで確認。cost.rightsizing-recommendation-tools は比較を改めて全記述を確認済みにした。trusted-advisor.security-checks は指摘が当たらない（チェックはアナライザーの有効化の有無を見るだけ）ことを確認し、理由を追記。問題本文の対応（Q120の解説修正、Q030は変更なし）は QUESTION_ISSUES.md のE節・D節と別コミット"
     }
   ]
 }

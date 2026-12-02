@@ -1,10 +1,10 @@
-# 依頼: AWS学習教材の公式ドキュメントでの照合（未検証 19件）
+# 依頼: AWS学習教材の公式ドキュメントでの照合（未検証 18件）
 
 作成日: 2026-12-02　／　対象: AWS Certified Solutions Architect - Associate（SAA-C03）向けの非公式の学習ドリル「AWS SAA-C03 学習ドリル」
 
 ## 背景
 
-この学習ドリルは、問題ごとに「関連する概念」と「サービス」の短い教材を表示します。教材はAIが作成し、別のAIエージェントがAWS公式ドキュメントと照合しました。その照合で**記述の一部を公式ページで直接確認できなかった**教材が、下の19件（概念 19件、サービス 0件）です。各教材の `previousNote` に、前回確認できなかった理由があります。
+この学習ドリルは、問題ごとに「関連する概念」と「サービス」の短い教材を表示します。教材はAIが作成し、別のAIエージェントがAWS公式ドキュメントと照合しました。その照合で**記述の一部を公式ページで直接確認できなかった**教材が、下の18件（概念 18件、サービス 0件）です。各教材の `previousNote` に、前回確認できなかった理由があります。
 
 あなたには、前回とは独立した立場で、これらを公式ドキュメントと照合してもらいます。目的は「確認済みを増やすこと」ではなく、**正しく判定すること**です。
 
@@ -27,7 +27,7 @@
 
 ## 結果の書式
 
-結果は **JSONファイル1つ**（ファイル名: `unverified-materials.result.json`）で返してください。**19件すべて**について1件ずつ書きます（省略しない）。
+結果は **JSONファイル1つ**（ファイル名: `unverified-materials.result.json`）で返してください。**18件すべて**について1件ずつ書きます（省略しない）。
 
 ```json
 {
@@ -134,32 +134,6 @@
       "usedIn": {
         "primaryIn": [
           "Q010"
-        ],
-        "wrongOptionIn": []
-      }
-    },
-    "cost.rightsizing-recommendation-tools": {
-      "name": "ライトサイジングの推奨事項を得るツール",
-      "summary": "Compute Optimizerは利用状況のメトリクスを分析し、EC2、Auto Scalingグループ、EBS、Lambdaなどの最適な設定と削減見込み額を示す。Cost Explorerのライトサイジングの推奨事項はEC2インスタンスが対象。",
-      "decisionPoints": [
-        "EBSやLambdaも含めた推奨事項が必要ならCompute Optimizer",
-        "組織の管理アカウントで有効にすると全メンバーアカウントの推奨事項を確認できる"
-      ],
-      "comparisons": [
-        {
-          "serviceId": "trusted-advisor",
-          "serviceName": "AWS Trusted Advisor",
-          "point": "Trusted Advisorは使用率の低いリソースを検出するが、最適なタイプやサイズは示さない"
-        }
-      ],
-      "sources": [
-        "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html",
-        "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
-      ],
-      "previousNote": "Compute OptimizerがEC2・Auto Scalingグループ・EBS・Lambdaなどを対象とすること、組織の管理アカウントでオプトインすると複数アカウントを確認できること、Cost ExplorerのライトサイジングがEC2対象であることは確認。比較の「Trusted Advisorは最適なタイプやサイズを示さない」は確認できなかった（なおCost Explorerのページは現在Cost Optimization Hubの利用を推奨している）。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Compute OptimizerとCost Explorerの役割は確認したが、削減見込み額、全メンバーの範囲、Trusted Advisorが具体的なサイズを示さないという主張の直接根拠を揃えられない。Trusted AdvisorにもEC2コスト最適化推奨チェックがあるため、否定の断定は見直すべき。",
-      "usedIn": {
-        "primaryIn": [
-          "Q120"
         ],
         "wrongOptionIn": []
       }
@@ -596,7 +570,7 @@
         "https://docs.aws.amazon.com/awssupport/latest/user/security-checks.html",
         "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
       ],
-      "previousNote": "Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。",
+      "previousNote": "Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。 ／ 作成者の確認 2026-12-02: Trusted Advisorの「IAM Access Analyzer External Access」チェックは、外部アクセスのアナライザーがアカウントで有効かどうかを判定するもの（共有そのものの分析ではない）と公式ページで確認。要約の「網羅的・継続的に分析するものではない」と矛盾しない。比較の「Access Analyzerはポリシー変更時に自動で再評価する」は未確認のまま",
       "usedIn": {
         "primaryIn": [],
         "wrongOptionIn": [

@@ -3,14 +3,14 @@
 `quiz-learning-data.js`・`quiz-learning-hierarchy.js` の内容と、`learning-data-review-log.json` の作業記録を一覧にしたもの（`node scripts/learning-data-review.js` で生成。手で編集しない）。
 
 - 登録済みの問題: 144 / 144問
-- 概念: 247件（公式資料で確認済み 228件）
+- 概念: 247件（公式資料で確認済み 229件）
 - サービス: 89件（公式資料で確認済み 89件）
 - 「確認日」は、教材の記述（summary・判断のポイント・比較の事実部分）を、記載のAWS公式ページと照合した日付。記述の一部でもページで直接確認できなかったもの（推論や否定の主張を含む）は未確認とし、理由を `verificationNote` に記録している。未確認の教材は画面に「未検証」と表示される。
 - 弱点判定の基準: 異なる3問以上（`quiz-learning.js` の `SETTINGS.minQuestionsForJudge`）。ここでの「主問題数」は、その概念（分類では配下の概念のいずれか）を主概念に登録した問題の数で、1問が同じ分類の概念を複数もっていても1回と数える。
 
 ## 1. 作業実績
 
-8工程、AIエージェントの延べ数 19、修正 117件、最終作業日 2026-12-02。
+9工程、AIエージェントの延べ数 19、修正 119件、最終作業日 2026-12-02。
 
 | 日付 | 工程 | 実施者 | AIエージェント数 | 対象の問題数 | 修正件数 | 内容 |
 |---|---|---|---|---|---|---|
@@ -22,6 +22,7 @@
 | 2026-12-02 | 概念の階層化（大分類・中分類） | 作成者（AI） | 0 | — | — | 詳細概念を中分類にまとめた（quiz-learning-hierarchy.js）。独立レビューは未実施 |
 | 2026-12-02 | 未確認の教材の別モデルによる照合 | 別モデル（GPT-6.2）が照合し、作成者（AI）が引用を確認 | 0 | — | 24件（照合で記述を修正して確認済みにしたもの 24） | 未確認の教材44件（概念37・サービス7）を依頼ファイル（review-requests/unverified-materials.md）で別モデルに照合させた。結果は修正24件・確認1件・未確認19件。確認済み・修正とされた25件の根拠の引用（46ページ）は、作成者がページを取得して全件が本文に存在することを確かめた（1件は本文中のタグで文字列一致しなかったため原文を目視で確認）。未確認の19件は従来の理由に照合者の所見を追記した。反映記録は review-requests/results/unverified-materials.applied.json |
 | 2026-12-02 | 概念の階層の別モデルによるレビュー | 別モデル（GPT-6.2）が提案し、作成者（AI）が採否を判断 | 0 | — | 33件（概念の移動 13、分類の新設 4、分類の分割 1、分類の名称変更 15） | 49分類の評価（妥当31・問題あり18）と、移動14・名称変更15・分割1・新設5の提案を受けた。採用30・変更して採用3・不採用2。フローログとミラーリングは提案の新分類ではなく、CloudTrailとの比較概念がある記録の分類へ移した。分割は、作成者が主問題数のために統合していたイベント配送とワークフローを元に戻すもの。中分類は39→44件、判定に必要な主問題数がある中分類は32/39→30/44。採否と理由は review-requests/results/concept-hierarchy.decisions.json |
+| 2026-12-02 | 別モデルの所見の追加確認（Trusted Advisor） | 作成者（AI） | 0 | — | 2件（教材の比較を修正して確認済みにしたもの 1、教材の未確認理由の追記 1） | 別モデルが未確認の理由に書いた「既存の否定の記述が誤っている可能性」2件を作成者が公式ページで確認。cost.rightsizing-recommendation-tools は比較を改めて全記述を確認済みにした。trusted-advisor.security-checks は指摘が当たらない（チェックはアナライザーの有効化の有無を見るだけ）ことを確認し、理由を追記。問題本文の対応（Q120の解説修正、Q030は変更なし）は QUESTION_ISSUES.md のE節・D節と別コミット |
 
 限界: 別のモデルによる確認は 未確認の教材の別モデルによる照合（GPT-6.2、2026-12-02）、概念の階層の別モデルによるレビュー（GPT-6.2、2026-12-02） だけで、それ以外の工程は同系統のAIモデルによる。別モデルの結果も作成者（AI）が引用の確認・採否の判断をしてから反映しており、人による確認はしていない。教材は試験対策の要約で、AWSの仕様・料金・名称は変わるため、確認日以降に古くなる可能性がある。
 
@@ -336,7 +337,7 @@
 | コスト管理 | コスト可視化・管理・最適化ツール | cost.anomaly-detection | AWS Cost Anomaly Detectionによるコスト異常検知 | 1 | 1 | 2026-12-02 |
 | コスト管理 | コスト可視化・管理・最適化ツール | cost.budgets-and-billing-alarms | AWS BudgetsとCloudWatch請求アラーム | 0 | 2 | 2026-12-01 |
 | コスト管理 | コスト可視化・管理・最適化ツール | cost.cost-tool-selection | コスト管理ツールの使い分け | 1 | 2 | 2026-12-01 |
-| コスト管理 | コスト可視化・管理・最適化ツール | cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | 1 | 1 | 未確認 |
+| コスト管理 | コスト可視化・管理・最適化ツール | cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | 1 | 1 | 2026-12-02 |
 | コスト管理 | コスト可視化・管理・最適化ツール | trusted-advisor.cost-optimization-checks | Trusted Advisorのコスト最適化チェック | 1 | 2 | 未確認 |
 | コスト管理 | 使い方による費用の削減 | cost.serverless-vs-always-on | 常時稼働のサーバーとサーバーレスの費用比較 | 1 | 1 | 2026-12-01 |
 | コスト管理 | 使い方による費用の削減 | ec2.scheduled-stop-start | 使わない時間帯のインスタンスの自動停止 | 1 | 1 | 2026-12-01 |
@@ -559,7 +560,7 @@
 | cost.budgets-and-billing-alarms | AWS BudgetsとCloudWatch請求アラーム | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html<br>https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/monitor_estimated_charges_with_cloudwatch.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html |
 | cost.commitment-utilization | コミットメントの使用率と実質的な削減 | 2026-12-01 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html<br>https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html<br>https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html |
 | cost.cost-tool-selection | コスト管理ツールの使い分け | 2026-12-01 | https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html |
-| cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | 未確認 | https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html<br>https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html |
+| cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | 2026-12-02 | https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html<br>https://docs.aws.amazon.com/compute-optimizer/latest/ug/viewing-dashboard.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/ce-rightsizing.html<br>https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html |
 | cost.savings-plans-types | Savings Plansの種類と適用範囲 | 2026-12-01 | https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html |
 | cost.serverless-vs-always-on | 常時稼働のサーバーとサーバーレスの費用比較 | 2026-12-01 | https://docs.aws.amazon.com/lambda/latest/dg/welcome.html |
 | database.purpose-built-selection | 目的別データベースの選定 | 2026-12-01 | https://docs.aws.amazon.com/neptune/latest/userguide/intro.html<br>https://docs.aws.amazon.com/documentdb/latest/developerguide/what-is.html<br>https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html |
@@ -847,13 +848,12 @@
 | waf | AWS WAF | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html |
 | xray | AWS X-Ray | 2026-12-01 | https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html |
 
-## 6. 未検証教材の一覧（公式資料で確認できなかったもの：概念 19件、サービス 0件）
+## 6. 未検証教材の一覧（公式資料で確認できなかったもの：概念 18件、サービス 0件）
 
 | 種別 | ID | 名称 | 理由 |
 |---|---|---|---|
 | 概念 | analytics.service-selection | 分析・検索サービスの選定 | Athena（S3へのアドホックSQL、サーバーレスで実行したクエリ分のみ課金）、Redshift（大規模データの分析向けデータウェアハウス）、EMR（Hadoop/Spark）、OpenSearch（ログ分析・検索、Dashboards、SNSアラート）は確認できた。比較の「Athenaは1秒未満の全文検索に向かない」「Redshiftはミリ秒応答のアプリ用途に向かない」は公式ページで明示を確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: AthenaのS3 SQL、Redshiftの列指向・MPP、OpenSearchのログ分析を確認した。EMRの記述、Athena/Redshiftの否定的な性能比較、OpenSearchのアラートを含む全主張の裏付けは揃っていない。 |
 | 概念 | config.rules-remediation | Configルールによる検出と自動修復 | Systems Manager Automationドキュメントによる修復（手動・自動）とEventBridgeでのコンプライアンス変更通知は確認できた。比較の「Trusted Advisorには自動修復の仕組みがない」はTrusted Advisorのページで明示を確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: ConfigのSSM Automationによる修復を確認した。EventBridgeによる通知および設定変更トリガーの具体的根拠、Trusted Advisorの自動修復不存在、Athenaの即時性の否定を全ては確認できていない。 |
-| 概念 | cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | Compute OptimizerがEC2・Auto Scalingグループ・EBS・Lambdaなどを対象とすること、組織の管理アカウントでオプトインすると複数アカウントを確認できること、Cost ExplorerのライトサイジングがEC2対象であることは確認。比較の「Trusted Advisorは最適なタイプやサイズを示さない」は確認できなかった（なおCost Explorerのページは現在Cost Optimization Hubの利用を推奨している）。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Compute OptimizerとCost Explorerの役割は確認したが、削減見込み額、全メンバーの範囲、Trusted Advisorが具体的なサイズを示さないという主張の直接根拠を揃えられない。Trusted AdvisorにもEC2コスト最適化推奨チェックがあるため、否定の断定は見直すべき。 |
 | 概念 | direct-connect.vs-vpn | Direct ConnectとSite-to-Site VPNの使い分け | インターネットを経由しない専用接続で一貫した性能、VPNは数分で構成できインターネットの変動を受けること、Transit GatewayのVPN ECMPは確認できた。「導入に数週間以上かかることがある」は確認したAWS公式ページ（ユーザーガイド・FAQ）に記載がなく確認できない。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Direct Connectの接続経路とVPNのIPsec接続は確認した。具体的な導入期間、VPNの性能変動、ECMPによる帯域集約については今回の取得箇所では裏付けが揃っていない。 |
 | 概念 | dynamodb.ttl | DynamoDBのTTL（有効期限） | summaryとdecisionPointsは裏付けあり（書き込みスループットを消費せず削除、通常は期限後数日以内、Scan/Queryではフィルターで除外を推奨）。比較の「ElastiCacheのキーの有効期限は即時に効く」はAWS公式ページで確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: TTLの通常数日以内の削除と期限切れデータのフィルターを確認。グローバルテーブルではレプリカ側でTTL削除に料金が発生する。ElastiCacheとの即時性・永続性の比較は直接根拠が未取得。 |
 | 概念 | ebs.default-encryption | EBSのデフォルト暗号化 | リージョン単位の設定、新規ボリュームとスナップショットのコピーの暗号化、既存リソースに影響しないこと、デフォルトキーにカスタマーマネージドキーを指定できることは確認できた。「RDSには影響しない」とConfig・IAM（ec2:Encrypted）の比較は公式ページで確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: 既存EBSへの非適用、リージョン単位、カスタマーマネージドキー選択を確認した。RDSへの非適用およびConfig/IAMの比較を直接裏付ける根拠が不足。 |
@@ -869,7 +869,7 @@
 | 概念 | stepfunctions.orchestration-vs-choreography | オーケストレーションとイベント駆動（コレオグラフィ）の使い分け | Step Functionsの順序制御・Choice分岐・Retry/Catch・実行履歴と、EventBridgeによる疎結合な接続は確認できた。比較の「キューや関数の連鎖では分岐や追跡を独自実装することになる」は推論で、直接確認できなかった。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: オーケストレーションとイベント駆動の役割は確認。Retry/Catch、分岐と実行履歴、SQS構成では独自実装が必須という比較は未確認。 |
 | 概念 | systems-manager.session-manager | Session Managerによるインスタンス接続 | EC2 Instance Connectがコマンドを記録しない点が推論。インバウンドポートの開放・踏み台・SSHキーが不要で、IAMポリシーでアクセスを制御し、セッションのログをS3やCloudWatch Logsに送れること、Session ManagerのAPI呼び出しがCloudTrailに記録されることを確認。EC2 Instance Connectはポート22のインバウンドSSHを許可する必要がある。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: インバウンド不要とログの出力先を確認した。IAM制御、CloudTrail、EC2 Instance Connectとの比較（特にコマンド記録の否定）は根拠が揃わない。SSH/ポート転送のセッションログには制約がある点にも注意。 |
 | 概念 | trusted-advisor.cost-optimization-checks | Trusted Advisorのコスト最適化チェック | 誤りを確認した: チェック名は「Amazon EC2 Reserved Instance optimization」で「RIの使用率」ではない。全チェックの対象プランは現在Business Support+・Enterprise Support・Unified Operations（Business Supportは2027年1月1日終了予定）。週次通知メール、削減見込み額、Compute Optimizerのライトサイジングは確認できたが、比較の「Configは使用率の判定はしない」は否定の主張で直接確認できなかったため unverified とした。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: チェック名と現行サポートプランを確認。削減見込み額、週次メール、Configの使用率評価の否定は未確認。GovCloudでは旧プランが残る旨の例外もある。 |
-| 概念 | trusted-advisor.security-checks | Trusted Advisorのセキュリティチェック | Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。 |
+| 概念 | trusted-advisor.security-checks | Trusted Advisorのセキュリティチェック | Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。 ／ 作成者の確認 2026-12-02: Trusted Advisorの「IAM Access Analyzer External Access」チェックは、外部アクセスのアナライザーがアカウントで有効かどうかを判定するもの（共有そのものの分析ではない）と公式ページで確認。要約の「網羅的・継続的に分析するものではない」と矛盾しない。比較の「Access Analyzerはポリシー変更時に自動で再評価する」は未確認のまま |
 
 ## 7. 既存問題の課題
 
