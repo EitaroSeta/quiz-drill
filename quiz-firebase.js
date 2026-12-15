@@ -54,6 +54,8 @@
     const core = QS.createSync({ learning: QL, store, quizId });
     const who = u => u ? { name: u.displayName || '', email: u.email || '' } : null;
 
+    const errCode = e => (e && (e.code || e.name)) || 'unknown';
+
     async function syncNow() {
       const u = a.currentUser;
       if (!u) return;
@@ -63,7 +65,7 @@
         if (r.error && r.error !== 'quota') emit({ status: 'error', message: 'この端末の学習履歴が読み取れないため、同期を止めました（学習カルテで詳細を確認できます）。' });
         else emit({ status: 'synced', downloaded: r.downloaded, message: r.error === 'quota' ? 'この端末の保存容量が不足しています。' : '' });
       } catch (e) {
-        emit({ status: 'error', message: '同期に失敗しました。通信状態を確認してください。履歴はこの端末には保存されています。' });
+        emit({ status: 'error', message: '同期に失敗しました（' + errCode(e) + '）。履歴はこの端末には保存されています。' });
       }
     }
 
@@ -72,7 +74,7 @@
       try { await auth.signInWithPopup(a, new auth.GoogleAuthProvider()); }
       catch (e) {
         if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
-        emit({ status: 'error', message: e && e.code === 'auth/popup-blocked' ? 'ログイン画面がブロックされました。ポップアップを許可してください。' : 'ログインできませんでした。' });
+        emit({ status: 'error', message: e && e.code === 'auth/popup-blocked' ? 'ログイン画面がブロックされました。ポップアップを許可してください。' : 'ログインできませんでした（' + errCode(e) + '）。' });
       }
     };
     cloud.signOut = () => auth.signOut(a);
@@ -80,7 +82,7 @@
       const u = a.currentUser;
       if (!u) return;
       try { await core.push(u.uid, session); emit({ status: 'synced', downloaded: 0, message: '' }); }
-      catch (e) { emit({ status: 'error', message: '今回の結果をクラウドに保存できませんでした。次回の同期で送ります。' }); }
+      catch (e) { emit({ status: 'error', message: '今回の結果をクラウドに保存できませんでした（' + errCode(e) + '）。次回の同期で送ります。' }); }
     };
     cloud.clearRemote = async () => {
       const u = a.currentUser;
