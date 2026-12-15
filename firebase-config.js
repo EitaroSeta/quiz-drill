@@ -9,3 +9,4 @@ window.QUIZ_FIREBASE_CONFIG = {
   messagingSenderId: '232729079886',
   appId: '1:232729079886:web:9956a1ba20d7b6cbc0931f',
 };
+

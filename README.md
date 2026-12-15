@@ -47,7 +47,7 @@ A browser-based quiz drill app with swappable question data, timer, review mode,
 解答の履歴をブラウザに保存し、「どの概念を復習すればよいか」を示します。実行時に生成AIや外部APIは使わず、事前に整備した学習データ（`quiz-learning-data.js`）と照合するだけです。
 
 - **保存先**: ブラウザの localStorage（キー `quiz-drill:learning:v1:<quizId>`）。最大100回分を保存し、超えた分は古いものから削除します。学習カルテから JSON での保存と、教材単位の削除ができます。ログインしていなければ外部には送信せず、ブラウザのデータ削除・プライベートモード・端末の変更で消えることがあります。
-- **端末間の同期（任意）**: Firebase を設定すると、開始画面からGoogleアカウントでログインでき、履歴をクラウドにも保存して端末・ブラウザ間で同期します（下の「端末間の同期の設定」）。設定しなければ同期の表示は出ず、Firebase も読み込みません。
+- **端末間の同期（任意）**: Firebase を設定すると、開始画面からGoogleアカウントでログインでき、履歴をクラウドにも保存して端末・ブラウザ間で同期します（下の「端末間の同期の設定」）。同期は運営者1人専用で、ほかの利用者には同期の表示が出ず、Firebase も読み込みません。
 - **集計のルール**: 同じ問題は最新の自力解答だけを数えます。未回答・旧版の問題・学習データ未登録の問題は概念別の正答率の分母から除き、件数を別に表示します。異なる3問以上で正答率60%未満なら「優先復習候補」、80%未満なら「要確認」、2問以下は「判定材料不足」です（初版の運用ルールで、理解度や合格を保証するものではありません）。
 - **試験中は表示しない**: 関連知識や確認ポイントは提出後の画面にだけ表示し、出題中には出しません。
 - **学習データの登録状況**: 全144問に、主概念・主要サービス・誤答と選び忘れの対応を登録済みです（概念247件、サービス89件）。教材はAWS公式ドキュメントと照合し、確認できたもの（概念229件、サービス89件。一部は別のAIモデルによる照合を作成者が引用で確かめたもの）には確認日を、記述の一部でも確認できなかったものには「未検証」と表示します。一覧と確認できなかった理由は [LEARNING_DATA_REVIEW.md](LEARNING_DATA_REVIEW.md) にあります。学習データやタグのない問題も通常どおり出題・採点され、分析では「学習データ未登録」として別に数えます。
@@ -60,8 +60,10 @@ A browser-based quiz drill app with swappable question data, timer, review mode,
 
 1. [Firebase コンソール](https://console.firebase.google.com/) でプロジェクトを作る（Googleアナリティクスは不要）
 2. 「Authentication」→「ログイン方法」で **Google** を有効にする。「設定」→「承認済みドメイン」に公開先のドメイン（例: `9kv8xiyi.jp`）を追加する（`localhost` は最初から入っている）
-3. 「Firestore Database」を作成し、「ルール」に [firestore.rules](firestore.rules) の内容を貼って公開する（本人の履歴だけを読み書きできる）
+3. 「Firestore Database」を作成し、「ルール」に [firestore.rules](firestore.rules) の内容を貼って公開する（運営者本人の履歴だけを読み書きできる）
 4. 「プロジェクトの設定」→「マイアプリ」でウェブアプリを登録し、表示された `firebaseConfig` を [firebase-config.js](firebase-config.js) の `null` と置き換える（この値は公開情報で、秘密ではない）
+5. 一度ログインしたあと、Authentication の「ユーザー」で自分の「ユーザー UID」を確かめ、`firestore.rules` の `OWNER_UID`（2か所）をその値に置き換えてコンソールに貼り直す（リポジトリのファイルは `OWNER_UID` のままにする）。ほかのアカウントはルールで拒否され、画面側はログアウトする
+6. 同期を使う端末で一度だけ `quiz-app.html?sync=on` を開く（その端末にだけログインのボタンが出る。`?sync=off` で解除）
 
 注意: Googleログインは `http(s)` で開いたときだけ使えます（`file://` で開くと同期の表示は出ません）。手元で試すときは `python -m http.server` で開いて `http://localhost:8000/quiz-app.html` にアクセスしてください。ログアウトしても端末の履歴は残ります。学習カルテの「この教材の履歴を削除」は、ログイン中ならクラウドの分も消します。
 
@@ -151,7 +153,7 @@ const QUESTION_BANK = [
 | `quiz-sync.js` | 端末間同期の中核（保存先に依存しない和集合の同期） |
 | `quiz-firebase.js` | Firebase（Googleログイン・Firestore）との接続。設定がなければ何もしない |
 | `firebase-config.js` | Firebase の設定（既定は `null`＝同期なし） |
-| `firestore.rules` | Firestore のアクセス制御ルール（本人だけが読み書き） |
+| `firestore.rules` | Firestore のアクセス制御ルール（運営者本人だけが読み書き） |
 | `quiz-learning-hierarchy.js` | 概念の階層（大分類・中分類と、中分類に属する詳細概念）。検証と一覧で使う（アプリの分析ではまだ使っていない） |
 | `learning-data-review-log.json` | 学習データの作成・レビュー・検証の作業記録 |
 | `scripts/validate-learning-data.js` | 学習データの検証 |

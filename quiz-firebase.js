@@ -1,6 +1,6 @@
 // quiz-drill 学習履歴のクラウド同期（Firebase: Googleログイン＋Firestore）
 // firebase-config.js の QUIZ_FIREBASE_CONFIG が null のときは何もしない（Firebase も読み込まない）。
-// 保存場所: users/{uid}/quizzes/{quizId}/sessions/{sessionId}。読み書きできるのは本人だけ（firestore.rules）。
+// 保存場所: users/{uid}/quizzes/{quizId}/sessions/{sessionId}。読み書きできるのは運営者本人だけ（Firebase コンソールに公開した firestore.rules で制限）。
 // 画面へは window の 'quizcloud:change' イベントで状態を知らせる:
 //   detail = { status: 'off'|'loading'|'signed-out'|'syncing'|'synced'|'error', user: {name, email}|null, message, downloaded }
 (function () {
@@ -20,8 +20,19 @@
   const cloud = { available: false, getState: () => state, signIn: async () => {}, signOut: async () => {}, push: async () => {}, clearRemote: async () => {}, syncNow: async () => {} };
   window.QuizCloud = cloud;
 
+  // 運営者専用: 同期を使う端末で一度だけ ?sync=on を付けて開くと有効になる（?sync=off で解除）。
+  // 有効にしていない端末では Firebase を読み込まず、ログインのボタンも出さない。
+  const FLAG_KEY = 'quiz-drill:cloud-sync-enabled';
+  let enabled = false;
+  try {
+    const p = new URLSearchParams(location.search).get('sync');
+    if (p === 'on') localStorage.setItem(FLAG_KEY, '1');
+    if (p === 'off') localStorage.removeItem(FLAG_KEY);
+    enabled = localStorage.getItem(FLAG_KEY) === '1';
+  } catch (e) { enabled = false; }
+
   // file:// では Googleログインが使えない（承認済みドメインが必要）
-  if (!config || !QL || !QS || !/^https?:$/.test(location.protocol)) return;
+  if (!config || !enabled || !QL || !QS || !/^https?:$/.test(location.protocol)) return;
   cloud.available = true;
   emit({ status: 'loading' });
 
@@ -65,6 +76,12 @@
         if (r.error && r.error !== 'quota') emit({ status: 'error', message: 'この端末の学習履歴が読み取れないため、同期を止めました（学習カルテで詳細を確認できます）。' });
         else emit({ status: 'synced', downloaded: r.downloaded, message: r.error === 'quota' ? 'この端末の保存容量が不足しています。' : '' });
       } catch (e) {
+        // 運営者以外のアカウントは firestore.rules で拒否される。ログアウトして終わる
+        if (e && e.code === 'permission-denied') {
+          auth.signOut(a);
+          emit({ status: 'error', user: null, message: 'このアカウントでは同期を使えません。' });
+          return;
+        }
         emit({ status: 'error', message: '同期に失敗しました（' + errCode(e) + '）。履歴はこの端末には保存されています。' });
       }
     }
