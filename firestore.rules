@@ -1,0 +1,16 @@
+rules_version = '2';
+// quiz-drill 学習履歴の同期用ルール。Firebase コンソールの Firestore →「ルール」に貼って公開する。
+// 自分（ログインしたGoogleアカウント）の履歴だけを読み書きできる。ほかの場所はすべて拒否（既定）。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/quizzes/{quizId}/sessions/{sessionId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.sessionId == sessionId
+        && request.resource.data.mode in ['normal', 'study', 'review']
+        && request.resource.data.completedAt is string
+        && request.resource.data.answers is list
+        && request.resource.data.answers.size() <= 500;
+    }
+  }
+}

@@ -128,6 +128,31 @@
     }
   }
 
+  // 他の端末（クラウド）の確定済みセッションを取り込む。同じ sessionId は取り込まない（セッションは確定後に変わらないため和集合で足りる）。
+  // 戻り値: {added, saved, trimmed, error, history}。既存の履歴が読めないときは上書きしない。
+  function mergeSessions(quizId, sessions, storage, opts) {
+    const o = Object.assign({}, SETTINGS, opts || {});
+    const loaded = loadHistory(quizId, storage);
+    if (!loaded.ok) return { added: 0, saved: false, trimmed: 0, error: loaded.error, history: loaded.history };
+    const history = loaded.history;
+    const have = new Set(history.sessions.map(s => s.sessionId));
+    let added = 0, invalid = 0;
+    (sessions || []).forEach(s => {
+      if (!s || have.has(s.sessionId)) return;
+      const { quizId: _q, ...stored } = s;
+      if (!validSession(stored)) { invalid++; return; }
+      history.sessions.push(stored); have.add(stored.sessionId); added++;
+    });
+    if (added === 0) return { added: 0, saved: true, trimmed: 0, error: null, invalid, history };
+    const trimmed = trimHistory(history, o.maxSessions, o.maxBytes);
+    try {
+      getStorage(storage).setItem(storageKey(quizId), JSON.stringify(history));
+      return { added, saved: true, trimmed, error: null, invalid, history };
+    } catch (e) {
+      return { added, saved: false, trimmed, error: 'quota', invalid, history };
+    }
+  }
+
   function clearHistory(quizId, storage) {
     const st = getStorage(storage);
     if (!st) return false;
@@ -326,7 +351,7 @@
 
   const api = {
     SCHEMA_VERSION, SETTINGS, LABELS, storageKey,
-    judgeAnswer, validateHistory, loadHistory, recordCompletedSession, clearHistory, exportHistory, buildSession,
+    judgeAnswer, validateHistory, validSession, loadHistory, recordCompletedSession, mergeSessions, clearHistory, exportHistory, buildSession,
     wrongSignals, analyzeHistory, getLearningContent, questionsForConcepts, buildReviewSet, isSafeAwsUrl,
   };
   root.QuizLearning = api;
