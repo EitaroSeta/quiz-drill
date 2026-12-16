@@ -236,3 +236,34 @@ test('AT-24 学習データの検証スクリプトがエラー0件', () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'validate-learning-data.js')], { encoding: 'utf8' });
   assert.match(out, /OK: エラー 0件/);
 });
+
+// ---- 過去の回の振り返り ----
+test('buildSession は所要時間を保存し、古い形式（所要時間なし）も有効', () => {
+  const qs = QUESTION_BANK.slice(0, 2);
+  const s = L.buildSession({ quizId: QID, sessionId: 'd1', mode: 'normal', questions: qs, answers: { 0: qs[0].correct }, durationSec: 95 });
+  assert.equal(s.durationSec, 95);
+  const { quizId, ...st } = s;
+  assert.ok(L.validSession(st));
+  const { durationSec, ...old } = st;
+  assert.ok(L.validSession(old));
+  assert.equal(L.validSession({ ...st, durationSec: -1 }), false);
+  assert.equal(L.validSession({ ...st, durationSec: 1.5 }), false);
+  assert.equal(L.buildSession({ quizId: QID, sessionId: 'd2', mode: 'normal', questions: qs, answers: {} }).durationSec, undefined);
+});
+
+test('sessionSummary・listSessions・questionTimeline', () => {
+  const q = QUESTION_BANK[0], wrong = q.opts.map(o => o.id).find(id => !q.correct.includes(id));
+  const mk = (id, at, ans, mode = 'normal', rev = q.revision) => {
+    const s = L.buildSession({ quizId: QID, sessionId: id, mode, completedAt: at, questions: [{ ...q, revision: rev }, QUESTION_BANK[1]], answers: { 0: ans } });
+    delete s.quizId; return s;
+  };
+  const h = { schemaVersion: L.SCHEMA_VERSION, quizId: QID, sessions: [
+    mk('b', '2026-12-02T00:00:00Z', q.correct, 'review'), mk('a', '2026-12-01T00:00:00Z', [wrong]), mk('c', '2026-11-01T00:00:00Z', [wrong], 'normal', q.revision + 1),
+  ] };
+  assert.deepEqual(L.sessionSummary(h.sessions[1]), { n: 2, correct: 0, incorrect: 1, unanswered: 1, rate: 0 });
+  assert.deepEqual(L.listSessions(h).map(s => s.sessionId), ['b', 'a', 'c']);
+  const tl = L.questionTimeline(h, q.qid, q.revision);
+  assert.deepEqual(tl.map(t => [t.sessionId, t.status, t.oldRevision, t.mode]), [['c', 'incorrect', true, 'normal'], ['a', 'incorrect', false, 'normal'], ['b', 'correct', false, 'review']]);
+  assert.deepEqual(tl[1].selectedIds, [wrong]);
+  assert.deepEqual(L.questionTimeline(h, 'Q999', 1), []);
+});

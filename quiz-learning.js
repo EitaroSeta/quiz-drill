@@ -49,6 +49,7 @@
   function validSession(s) {
     return s && typeof s.sessionId === 'string' && s.sessionId && MODES.includes(s.mode) &&
       typeof s.completedAt === 'string' && !isNaN(Date.parse(s.completedAt)) &&
+      (s.durationSec === undefined || s.durationSec === null || (Number.isInteger(s.durationSec) && s.durationSec >= 0)) &&
       Array.isArray(s.answers) && s.answers.every(validAnswer);
   }
   function validateHistory(obj, quizId) {
@@ -164,8 +165,8 @@
   }
 
   // エンジンの確定値からセッションを組み立てる（採点は既存エンジンと同じ集合比較）
-  function buildSession({ quizId, sessionId, mode, completedAt, questions, answers }) {
-    return {
+  function buildSession({ quizId, sessionId, mode, completedAt, questions, answers, durationSec }) {
+    const session = {
       quizId, sessionId, mode,
       completedAt: completedAt || new Date().toISOString(),
       answers: questions.map((q, i) => {
@@ -178,6 +179,31 @@
         };
       }),
     };
+    // 所要時間（秒）。古い履歴には無いので、表示側は無いものとして扱う
+    if (Number.isInteger(durationSec) && durationSec >= 0) session.durationSec = durationSec;
+    return session;
+  }
+
+  // ===================== 振り返り =====================
+  // 1回分の集計（正解・不正解・未回答の数）
+  function sessionSummary(session) {
+    const r = { n: 0, correct: 0, incorrect: 0, unanswered: 0 };
+    (session && session.answers || []).forEach(a => { r.n++; if (r[a.status] !== undefined) r[a.status]++; });
+    r.rate = r.n ? Math.round(100 * r.correct / r.n) : null;
+    return r;
+  }
+  // 新しい回から順に並べた一覧
+  function listSessions(history) {
+    return (history && history.sessions || []).slice().sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
+  }
+  // 1つの問題の回答の推移（古い順）。版の違う回答も含め、currentRevision と違うものは oldRevision:true
+  function questionTimeline(history, qid, currentRevision) {
+    const out = [];
+    (history && history.sessions || []).forEach(s => s.answers.forEach(a => {
+      if (a.qid !== qid) return;
+      out.push({ sessionId: s.sessionId, mode: s.mode, completedAt: s.completedAt, status: a.status, selectedIds: a.selectedIds, revision: a.revision, oldRevision: currentRevision !== undefined && a.revision !== currentRevision });
+    }));
+    return out.sort((x, y) => Date.parse(x.completedAt) - Date.parse(y.completedAt));
   }
 
   // ===================== 誤答信号 =====================
@@ -353,6 +379,7 @@
     SCHEMA_VERSION, SETTINGS, LABELS, storageKey,
     judgeAnswer, validateHistory, validSession, loadHistory, recordCompletedSession, mergeSessions, clearHistory, exportHistory, buildSession,
     wrongSignals, analyzeHistory, getLearningContent, questionsForConcepts, buildReviewSet, isSafeAwsUrl,
+    sessionSummary, listSessions, questionTimeline,
   };
   root.QuizLearning = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
