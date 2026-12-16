@@ -16,7 +16,7 @@ const CONCEPT_HIERARCHY = {
       'cognito.identity-pool-policy-variables', 'cognito.user-pool-vs-identity-pool', 'cognito.user-pools',
       'identity-center.identity-source', 'identity-center.workforce-access'] },
     { id: 'security-multi-account', name: 'アカウント統制と設定の評価・修復', parentId: 'security', members: [
-      'org.scp-scope', 'org.region-restriction', 'governance.preventive-vs-detective', 'config.managed-rules',
+      'org.scp-scope', 'org.region-restriction', 'controltower.landing-zone', 'governance.preventive-vs-detective', 'config.managed-rules',
       'config.rules-remediation'] },
     { id: 'security-encryption', name: 'データ暗号化・鍵管理・TLS', parentId: 'security', members: [
       'kms.aws-managed-vs-customer-managed', 'kms.key-material-origin', 'kms.key-rotation', 's3.encryption-options',
@@ -40,13 +40,13 @@ const CONCEPT_HIERARCHY = {
       'vpc.route-table-longest-prefix', 'vpc.security-group-references', 'vpc.security-group-vs-nacl',
       'vpc.nat-gateway-vs-nat-instance'] },
     { id: 'networking-private-access', name: 'VPCエンドポイントとプライベート接続', parentId: 'networking', members: [
-      'vpc.endpoint-policy', 'vpc.gateway-endpoint-scope', 'vpc.gateway-vs-interface-endpoint', 'privatelink.endpoint-services',
+      'vpc.endpoint-policy', 'vpc.gateway-endpoint-scope', 'vpc.gateway-vs-interface-endpoint', 'vpc.interface-endpoint-private-dns', 'privatelink.endpoint-services',
       's3.source-vpce-condition'] },
     { id: 'networking-interconnect', name: 'VPC共有・VPC間接続・ハイブリッド接続', parentId: 'networking', members: [
-      'vpc.peering-vs-transit-gateway', 'transit-gateway.use-cases', 'vpc.sharing', 'direct-connect.vs-vpn'] },
+      'vpc.peering-vs-transit-gateway', 'transit-gateway.use-cases', 'vpc.sharing', 'direct-connect.vs-vpn', 'direct-connect.vpn-backup'] },
     { id: 'networking-load-balancing', name: 'ロードバランシング', parentId: 'networking', members: [
       'elb.alb-vs-nlb', 'elb.cross-zone-load-balancing', 'elb.deregistration-delay', 'elb.idle-timeout', 'elb.listener-rules',
-      'elb.load-balancer-types', 'elb.sticky-sessions', 'elb.tls-termination', 'elb.weighted-target-groups'] },
+      'elb.load-balancer-types', 'elb.gateway-load-balancer', 'elb.sticky-sessions', 'elb.tls-termination', 'elb.weighted-target-groups'] },
     { id: 'networking-dns', name: 'DNSとルーティング（Route 53）', parentId: 'networking', members: [
       'route53.alias-records', 'route53.evaluate-target-health', 'route53.routing-policies'] },
     { id: 'networking-edge-delivery', name: 'エッジ配信・キャッシュ・高速化', parentId: 'networking', members: [
@@ -55,7 +55,7 @@ const CONCEPT_HIERARCHY = {
 
     { id: 'compute', name: 'コンピューティング', parentId: null },
     { id: 'compute-ec2', name: 'EC2の選定・配置・容量確保・状態監視', parentId: 'compute', members: [
-      'ec2.burstable-instances', 'ec2.placement-groups', 'ec2.rightsizing-instance-selection', 'ec2.status-checks',
+      'ec2.burstable-instances', 'ec2.placement-groups', 'ec2.efa', 'ec2.rightsizing-instance-selection', 'ec2.status-checks',
       'ec2.capacity-reservations'] },
     { id: 'compute-auto-scaling', name: 'Auto Scaling', parentId: 'compute', members: [
       'autoscaling.cooldown', 'autoscaling.grace-period-vs-warmup', 'autoscaling.health-checks', 'autoscaling.lifecycle-hooks',
@@ -141,7 +141,7 @@ const CONCEPT_HIERARCHY = {
       'org.consolidated-billing-discount-sharing'] },
     { id: 'cost-visibility', name: 'コスト可視化・管理・最適化ツール', parentId: 'cost', members: [
       'cost-explorer.granularity-and-grouping', 'cost.allocation-tags', 'cost.anomaly-detection',
-      'cost.budgets-and-billing-alarms', 'cost.cost-tool-selection', 'cost.rightsizing-recommendation-tools',
+      'cost.budgets-and-billing-alarms', 'cost.budgets-actions', 'cost.cost-tool-selection', 'cost.inter-region-data-transfer', 'cost.rightsizing-recommendation-tools',
       'trusted-advisor.cost-optimization-checks'] },
     { id: 'cost-architecture', name: '使い方による費用の削減', parentId: 'cost', members: [
       'cost.serverless-vs-always-on', 'ec2.scheduled-stop-start'] },

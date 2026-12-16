@@ -1806,6 +1806,126 @@ const QUIZ_LEARNING_META = {
     },
     missedCorrectOptions: {},
   },
+  Q145: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["iam.cross-account-access"],
+    primaryServiceIds: ["iam","sts"],
+    relatedServiceIds: ["iam","sts","organizations","ec2","secrets-manager"],
+    wrongOptions: {
+      B: { conceptIds: ["iam.temporary-credentials"], message: "アクセスキーのローテーションと、ロールの一時的な認証情報との違いを確認しましょう。" },
+      C: { conceptIds: ["iam.cross-account-access"], message: "自分のアカウントのIAMポリシーだけで、別のアカウントのリソースを操作できるかを確認しましょう。" },
+      D: { conceptIds: ["org.scp-scope"], message: "SCPが権限を付与するのか、使える権限の上限を定めるだけなのかを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q146: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["vpc.interface-endpoint-private-dns","vpc.gateway-vs-interface-endpoint"],
+    primaryServiceIds: ["vpc-endpoint","privatelink"],
+    relatedServiceIds: ["vpc-endpoint","privatelink","sqs","secrets-manager","vpc","elb"],
+    wrongOptions: {
+      A: { conceptIds: ["vpc.gateway-vs-interface-endpoint"], message: "ゲートウェイエンドポイントが対応しているサービスの範囲を確認しましょう。" },
+      C: { conceptIds: ["vpc.nat-gateway-vs-nat-instance","vpc.interface-endpoint-private-dns"], message: "NATゲートウェイがインターネットへの経路であることと、規程の要件との関係を確認しましょう。" },
+      D: { conceptIds: ["privatelink.endpoint-services"], message: "VPCエンドポイントサービスが、AWSのサービスへの接続用か、自社サービスの提供用かを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q147: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["controltower.landing-zone"],
+    primaryServiceIds: ["control-tower"],
+    relatedServiceIds: ["control-tower","organizations","cloudtrail","config","cloudformation","security-hub"],
+    wrongOptions: {
+      A: { conceptIds: ["controltower.landing-zone","architecture.managed-services"], message: "基盤を独自に設計・構築する方法と、マネージドなランディングゾーンとの運用負荷の違いを確認しましょう。" },
+      C: { conceptIds: ["controltower.landing-zone"], message: "アカウントを分ける方針と、1つのアカウント内でIAMで分ける方法の違いを確認しましょう。" },
+      D: { conceptIds: ["securityhub.cross-region-aggregation","controltower.landing-zone"], message: "検出結果の集約と、新しいアカウントへの統制の自動適用の違いを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q148: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["direct-connect.vpn-backup"],
+    primaryServiceIds: ["direct-connect","site-to-site-vpn"],
+    relatedServiceIds: ["direct-connect","site-to-site-vpn","route53","vpc"],
+    wrongOptions: {
+      A: { conceptIds: ["direct-connect.vpn-backup"], message: "2本目のDirect Connectによる冗長化の費用と、速度低下を許容できる要件との関係を確認しましょう。" },
+      C: { conceptIds: ["direct-connect.vpn-backup"], message: "同じロケーションの接続をまとめるLAGが、ロケーションの障害に耐えられるかを確認しましょう。" },
+      D: { conceptIds: ["route53.routing-policies","direct-connect.vpn-backup"], message: "DNSのフェイルオーバーで、失われたプライベートな経路を代替できるかを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q149: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["elb.gateway-load-balancer"],
+    primaryServiceIds: ["elb"],
+    relatedServiceIds: ["elb","vpc","ec2-auto-scaling","route53","waf"],
+    wrongOptions: {
+      A: { conceptIds: ["elb.load-balancer-types","elb.gateway-load-balancer"], message: "ALBが通信を終端することと、すべての通信を透過的に検査する要件との違いを確認しましょう。" },
+      C: { conceptIds: ["route53.routing-policies","elb.gateway-load-balancer"], message: "DNSの切り替えで、ルートテーブルで経由させる通信を分散・切り替えできるかを確認しましょう。" },
+      D: { conceptIds: ["waf.protected-resources"], message: "AWS WAFが検査する通信の種類と、他社製のアプライアンスを使う規程との関係を確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q150: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["autoscaling.scaling-policies"],
+    primaryServiceIds: ["ec2-auto-scaling"],
+    relatedServiceIds: ["ec2-auto-scaling","cloudwatch","sqs"],
+    wrongOptions: {
+      A: { conceptIds: ["autoscaling.scaling-policies","autoscaling.cooldown"], message: "シンプルスケーリングが、スケーリング中やクールダウン中の追加のアラームにどう応答するかを確認しましょう。" },
+      C: { conceptIds: ["autoscaling.scheduled-actions"], message: "スケジュールされたアクションが、予測できない負荷の変動に対応できるかを確認しましょう。" },
+      D: { conceptIds: ["autoscaling.queue-backlog-scaling"], message: "キューを使うスケーリングで、ターゲット追跡に使うべき指標を確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q151: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["ec2.efa"],
+    primaryServiceIds: ["ec2"],
+    relatedServiceIds: ["ec2","efs"],
+    wrongOptions: {
+      B: { conceptIds: ["ec2.placement-groups"], message: "スプレッド配置グループの目的と、AZをまたぐことによるレイテンシーへの影響を確認しましょう。" },
+      C: { conceptIds: ["ec2.efa"], message: "ネットワークインターフェイスを増やすことと、ノード間通信のレイテンシーを下げることの違いを確認しましょう。" },
+      D: { conceptIds: ["ec2.efa","storage.efs-vs-fsx-vs-ebs"], message: "共有ファイルシステムを経由するデータの受け渡しと、ノード間の直接の通信との速さの違いを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q152: {
+    revision: 1, difficulty: "basic",
+    primaryConceptIds: ["transit-gateway.use-cases"],
+    primaryServiceIds: ["transit-gateway"],
+    relatedServiceIds: ["transit-gateway","vpc","site-to-site-vpn","privatelink"],
+    wrongOptions: {
+      B: { conceptIds: ["vpc.peering-vs-transit-gateway"], message: "VPCピアリングで、別のVPCやオンプレミスへ中継できるかを確認しましょう。" },
+      C: { conceptIds: ["privatelink.endpoint-services"], message: "PrivateLinkが、ネットワーク全体の相互接続に使えるかを確認しましょう。" },
+      D: { conceptIds: ["transit-gateway.use-cases"], message: "VPCの統合に必要な移行の規模と、ハブで接続する方法との違いを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q153: {
+    revision: 1, difficulty: "standard",
+    primaryConceptIds: ["cost.budgets-actions"],
+    primaryServiceIds: ["budgets"],
+    relatedServiceIds: ["budgets","cost-explorer","cost-anomaly-detection","cloudwatch","lambda","iam"],
+    wrongOptions: {
+      B: { conceptIds: ["cost.cost-tool-selection"], message: "Cost Explorerでの確認と、しきい値で自動的に制御する仕組みの違いを確認しましょう。" },
+      C: { conceptIds: ["cost.anomaly-detection"], message: "傾向から外れたコストの検出と、決まった予算額に基づく制御の違いを確認しましょう。" },
+      D: { conceptIds: ["cost.budgets-and-billing-alarms","cost.budgets-actions"], message: "請求アラームとLambdaで作る方法と、予算アクションとの開発・保守の負荷の違いを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
+  Q154: {
+    revision: 1, difficulty: "basic",
+    primaryConceptIds: ["cost.inter-region-data-transfer"],
+    primaryServiceIds: ["s3","ec2"],
+    relatedServiceIds: ["s3","ec2","vpc-endpoint"],
+    wrongOptions: {
+      B: { conceptIds: ["s3.transfer-acceleration"], message: "Transfer Accelerationが転送の速さと費用のどちらに効く機能かを確認しましょう。" },
+      C: { conceptIds: ["s3.intelligent-tiering"], message: "ストレージクラスの変更が、データ転送の料金に影響するかを確認しましょう。" },
+      D: { conceptIds: ["vpc.gateway-endpoint-scope"], message: "ゲートウェイエンドポイントで、別のリージョンのバケットにアクセスできるかを確認しましょう。" },
+    },
+    missedCorrectOptions: {},
+  },
 };
 
 const CONCEPT_MASTER = {
@@ -2056,6 +2176,13 @@ const CONCEPT_MASTER = {
   "waf.managed-rule-groups": { "name": "WAFのAWSマネージドルールグループの選択", "category": "security", "summary": "AWSマネージドルールグループは攻撃の種類ごとに用意されている。SQLデータベースルールグループはSQLインジェクション、Amazon IP評価リストは悪意あるIP、匿名IPリストはVPNやプロキシなどを対象にし、Bot Controlは追加料金がかかる。", "serviceIds": [ "waf" ], "decisionPoints": [ "攻撃の種類に対応するルールグループを選ぶ", "誤遮断のリスクと追加料金の有無を考える" ], "comparisons": [ { "serviceId": "waf", "point": "コアルールセットは汎用で、SQLインジェクションはSQLデータベースルールグループの担当" } ], "sources": [ "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html", "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-ip-rep.html", "https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html" ], "verifiedOn": "2026-12-01" },
   "waf.protected-resources": { "name": "WAFが保護する対象", "category": "security", "summary": "WAFはCloudFront、ALB、API Gatewayなどに関連付け、受信するHTTP(S)リクエストを検査する。インスタンスからのアウトバウンド通信は検査できない。", "serviceIds": [ "waf" ], "decisionPoints": [ "受信するWebリクエストの防御にはWAF", "VPCからの外向き通信の制御にはNetwork Firewallなど" ], "comparisons": [ { "serviceId": "network-firewall", "point": "Network FirewallはVPCの通信経路上で双方向の通信を検査できる" } ], "sources": [ "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html", "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html" ], "verifiedOn": "2026-12-01" },
   "waf.rate-based-rules": { "name": "WAFのレートベースルール", "category": "security", "summary": "IPアドレス（転送元IPを含む）や、ヘッダー・クエリ文字列などのカスタム集計キーの単位で、評価期間（1・2・5・10分）内のリクエスト数を制限する。超過時のアクションはAllow以外（Block、Count、CAPTCHA、Challenge）から選ぶ。毎秒単位の制限や月単位のクォータは設定できない。", "serviceIds": [ "waf" ], "decisionPoints": [ "制限の単位と期間が要件に合っているか（評価期間は最短1分で、毎秒の制限や月間クォータには向かない）" ], "comparisons": [], "sources": [ "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html", "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-aggregation-options.html", "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-request-limiting.html" ], "verifiedOn": "2026-12-01" },
+  "controltower.landing-zone": { "name": "AWS Control Towerのランディングゾーンとコントロール", "category": "governance", "summary": "AWS Control Towerは、ベストプラクティスに基づくマルチアカウント環境（ランディングゾーン）の設定と統制を自動化する。アカウントファクトリーでアカウントを作成・登録すると、コントロールやポリシーが自動的に適用され、ダッシュボードで準拠状況を確認できる。予防的なコントロールはSCP（とRCP）、検出的なコントロールはAWS Configルールで実装される。", "serviceIds": [ "control-tower", "organizations", "config", "cloudtrail" ], "decisionPoints": [ "多数のアカウントに統制を自動で適用し、マルチアカウントの基盤を独自に構築したくないならControl Tower", "準拠状況を一覧で確認したいか" ], "comparisons": [ { "serviceId": "cloudformation", "point": "StackSetsでも複数のアカウントに設定を展開できるが、基盤の設計と保守は自分で行う" } ], "sources": [ "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html", "https://docs.aws.amazon.com/controltower/latest/userguide/how-controls-work.html", "https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html" ], "verifiedOn": null, "verificationNote": "アカウントファクトリーによるコントロールとポリシーの自動適用、SCP・RCPによる予防的コントロールとConfigルールによる検出的コントロール、ダッシュボードでの確認は公式ページで確認した。比較の「StackSetsでは基盤の設計と保守を自分で行う」は推論で、直接確認していない。" },
+  "vpc.interface-endpoint-private-dns": { "name": "インターフェイスエンドポイントのプライベートDNS", "category": "networking", "summary": "インターフェイスVPCエンドポイントを作成すると、指定したサブネットごとにプライベートIPアドレスを持つエンドポイントのネットワークインターフェイスが作られ、セキュリティグループを関連付けられる。プライベートDNSを有効にすると、サービスのパブリックなエンドポイントのDNS名のままでリクエストでき、エンドポイントのプライベートIPアドレスに解決される。", "serviceIds": [ "vpc-endpoint", "privatelink" ], "decisionPoints": [ "コードを変えずに標準のエンドポイント名を使いたいならプライベートDNSを有効にする", "エンドポイントのセキュリティグループでアプリケーションからのHTTPSを許可しているか" ], "comparisons": [ { "serviceId": "vpc-endpoint", "point": "ゲートウェイエンドポイントはS3とDynamoDB向けで、ルートテーブルにプレフィックスリストのルートを追加して使う" } ], "sources": [ "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html", "https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html", "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html" ], "verifiedOn": "2026-12-16" },
+  "direct-connect.vpn-backup": { "name": "Direct ConnectのバックアップとしてのSite-to-Site VPN", "category": "networking", "summary": "Direct Connectの障害に備える方法には、別のDirect Connect接続（別のロケーションなど）とSite-to-Site VPNによるバックアップがある。VPCのルートテーブルでは、同じ宛先の伝播されたルートのうちDirect ConnectのBGPルートがVPNのルートより優先されるため、平常時はDirect Connectが使われる。", "serviceIds": [ "direct-connect", "site-to-site-vpn" ], "decisionPoints": [ "障害時の速度低下を許容できるか（VPNのバックアップ）、同等の性能が必要か（2本目のDirect Connect）", "ロケーションの障害にも耐える必要があるか" ], "comparisons": [ { "serviceId": "direct-connect", "point": "LAGは同じロケーションの複数の接続を1つにまとめるもので、ロケーションの障害への備えにはならない" } ], "sources": [ "https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html", "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html", "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html" ], "verifiedOn": null, "verificationNote": "ルートの優先順位（Direct ConnectのBGPルートがVPNのルートより優先）は公式ページで確認した。VPNのほうが費用が低いこと、LAGがロケーションの障害への備えにならないことは、今回は公式ページで直接確認していない。" },
+  "elb.gateway-load-balancer": { "name": "Gateway Load Balancerによる仮想アプライアンスの挿入", "category": "networking", "summary": "Gateway Load Balancerは、ファイアウォールなどの仮想アプライアンスを複数台に分散し、登録したターゲットのヘルスを監視して正常なターゲットだけに通信を送る。アプライアンスとはGENEVEプロトコル（6081番ポート）で通信をやり取りし、Gateway Load Balancerエンドポイントとの間の通信はルートテーブルで設定する。", "serviceIds": [ "elb", "vpc" ], "decisionPoints": [ "他社製の仮想アプライアンスで、すべての通信を透過的に検査する必要があるか", "アプライアンスの冗長化とスケールが必要か" ], "comparisons": [ { "serviceId": "network-firewall", "point": "AWS Network Firewallはマネージドなファイアウォールで、他社製のアプライアンスを動かすものではない" } ], "sources": [ "https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html" ], "verifiedOn": null, "verificationNote": "分散・ヘルスチェック・GENEVE（6081番ポート）・ルートテーブルによる設定は公式ページで確認した。比較のNetwork Firewallの記述は今回は照合していない。" },
+  "ec2.efa": { "name": "Elastic Fabric Adapter（EFA）", "category": "compute", "summary": "EFAは、MPIやNCCLを使うHPCや機械学習のアプリケーション向けのネットワークデバイスで、SRDプロトコルによるOSバイパスと輻輳制御を備え、ノード間の通信を低レイテンシーにする。対応するインスタンスタイプでのみ使える。", "serviceIds": [ "ec2" ], "decisionPoints": [ "密結合の並列処理でノード間通信のレイテンシーがボトルネックか", "インスタンスタイプがEFAに対応しているか" ], "comparisons": [ { "serviceId": "ec2", "point": "クラスター配置グループはインスタンスを物理的に近くに置くもので、EFAと組み合わせて使う" } ], "sources": [ "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html", "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html" ], "verifiedOn": null, "verificationNote": "OSバイパス・SRD・MPIとNCCLへの対応・対応インスタンスタイプは公式ページで確認した。比較の「クラスター配置グループと組み合わせて使う」は今回は照合していない。" },
+  "cost.budgets-actions": { "name": "AWS Budgetsの予算アクション", "category": "cost", "summary": "AWS Budgetsの予算アクションでは、しきい値を超えたときに、IAMポリシーの適用、SCPのアタッチ、特定のEC2やRDSのインスタンスを対象にしたアクションを実行できる。アクションはしきい値を超えたときに自動で実行するか、手動で実行するかを選べる。", "serviceIds": [ "budgets" ], "decisionPoints": [ "通知だけでなく、予算の超過時に自動で制御する必要があるか", "自動で実行してよいか、承認を挟むか" ], "comparisons": [ { "serviceId": "cost-anomaly-detection", "point": "Cost Anomaly Detectionは通常の傾向から外れたコストを検出するもので、決まった予算額で制御するものではない" } ], "sources": [ "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html", "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-configure.html" ], "verifiedOn": "2026-12-16" },
+  "cost.inter-region-data-transfer": { "name": "リージョン間のデータ転送の費用", "category": "cost", "summary": "S3のバケットから同じリージョンのAWSのサービスへのデータ転送には料金がかからないが、別のリージョンへの転送には料金がかかる。同じデータを何度も読み込む処理は、データと同じリージョンで動かすと転送料金を避けられる。", "serviceIds": [ "s3", "ec2" ], "decisionPoints": [ "処理とデータが別のリージョンにないか", "同じデータを繰り返し転送していないか" ], "comparisons": [ { "serviceId": "s3", "point": "S3 Transfer Accelerationは転送を速くする機能で、データ転送の料金に加えて料金がかかる" } ], "sources": [ "https://aws.amazon.com/s3/pricing/" ], "verifiedOn": null, "verificationNote": "同じリージョン内のS3から他のサービスへの転送が無料であること、Transfer Accelerationがデータ転送の料金に追加でかかることは、料金ページの要約で確認したが、本文の原文は確認していない。" },
 };
 
 const SERVICE_MASTER = {
@@ -2148,4 +2275,5 @@ const SERVICE_MASTER = {
   "vpc-endpoint": { "name": "VPCエンドポイント", "category": "network", "summary": "インターネットを経由せずにVPCからAWSのサービスへ接続する仕組み（ゲートウェイ型とインターフェイス型）。", "examPoints": [ "エンドポイントポリシー", "ゲートウェイ型とインターフェイス型の違い" ], "sources": [ "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html", "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html" ], "verifiedOn": "2026-12-01" },
   "waf": { "name": "AWS WAF", "category": "security", "summary": "Webアプリケーションへのリクエストをルールで検査・制御するファイアウォール。", "examPoints": [ "マネージドルール", "レートベースルール" ], "sources": [ "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html", "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html" ], "verifiedOn": "2026-12-01" },
   "xray": { "name": "AWS X-Ray", "category": "management", "summary": "アプリケーションのリクエストを分散トレースし、呼び出しごとのレイテンシーやエラーを可視化するサービス。", "examPoints": [ "アプリケーションへの組み込みが必要", "データベース内部の待機イベントは分からない" ], "sources": [ "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html" ], "verifiedOn": "2026-12-01" },
+  "control-tower": { "name": "AWS Control Tower", "category": "governance", "summary": "ベストプラクティスに基づくマルチアカウント環境の設定と統制を自動化するサービス。", "examPoints": [ "ランディングゾーン", "アカウントファクトリー", "予防的・検出的なコントロール" ], "sources": [ "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html" ], "verifiedOn": "2026-12-16" },
 };

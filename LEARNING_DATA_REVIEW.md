@@ -2,15 +2,15 @@
 
 `quiz-learning-data.js`・`quiz-learning-hierarchy.js` の内容と、`learning-data-review-log.json` の作業記録を一覧にしたもの（`node scripts/learning-data-review.js` で生成。手で編集しない）。
 
-- 登録済みの問題: 144 / 144問
-- 概念: 247件（公式資料で確認済み 229件）
-- サービス: 89件（公式資料で確認済み 89件）
+- 登録済みの問題: 154 / 154問
+- 概念: 254件（公式資料で確認済み 231件）
+- サービス: 90件（公式資料で確認済み 90件）
 - 「確認日」は、教材の記述（summary・判断のポイント・比較の事実部分）を、記載のAWS公式ページと照合した日付。記述の一部でもページで直接確認できなかったもの（推論や否定の主張を含む）は未確認とし、理由を `verificationNote` に記録している。未確認の教材は画面に「未検証」と表示される。
 - 弱点判定の基準: 異なる3問以上（`quiz-learning.js` の `SETTINGS.minQuestionsForJudge`）。ここでの「主問題数」は、その概念（分類では配下の概念のいずれか）を主概念に登録した問題の数で、1問が同じ分類の概念を複数もっていても1回と数える。
 
 ## 1. 作業実績
 
-9工程、AIエージェントの延べ数 19、修正 119件、最終作業日 2026-12-02。
+10工程、AIエージェントの延べ数 20、修正 119件、最終作業日 2026-12-16。
 
 | 日付 | 工程 | 実施者 | AIエージェント数 | 対象の問題数 | 修正件数 | 内容 |
 |---|---|---|---|---|---|---|
@@ -23,6 +23,7 @@
 | 2026-12-02 | 未確認の教材の別モデルによる照合 | 別モデル（GPT-6.2）が照合し、作成者（AI）が引用を確認 | 0 | — | 24件（照合で記述を修正して確認済みにしたもの 24） | 未確認の教材44件（概念37・サービス7）を依頼ファイル（review-requests/unverified-materials.md）で別モデルに照合させた。結果は修正24件・確認1件・未確認19件。確認済み・修正とされた25件の根拠の引用（46ページ）は、作成者がページを取得して全件が本文に存在することを確かめた（1件は本文中のタグで文字列一致しなかったため原文を目視で確認）。未確認の19件は従来の理由に照合者の所見を追記した。反映記録は review-requests/results/unverified-materials.applied.json |
 | 2026-12-02 | 概念の階層の別モデルによるレビュー | 別モデル（GPT-6.2）が提案し、作成者（AI）が採否を判断 | 0 | — | 33件（概念の移動 13、分類の新設 4、分類の分割 1、分類の名称変更 15） | 49分類の評価（妥当31・問題あり18）と、移動14・名称変更15・分割1・新設5の提案を受けた。採用30・変更して採用3・不採用2。フローログとミラーリングは提案の新分類ではなく、CloudTrailとの比較概念がある記録の分類へ移した。分割は、作成者が主問題数のために統合していたイベント配送とワークフローを元に戻すもの。中分類は39→44件、判定に必要な主問題数がある中分類は32/39→30/44。採否と理由は review-requests/results/concept-hierarchy.decisions.json |
 | 2026-12-02 | 別モデルの所見の追加確認（Trusted Advisor） | 作成者（AI） | 0 | — | 2件（教材の比較を修正して確認済みにしたもの 1、教材の未確認理由の追記 1） | 別モデルが未確認の理由に書いた「既存の否定の記述が誤っている可能性」2件を作成者が公式ページで確認。cost.rightsizing-recommendation-tools は比較を改めて全記述を確認済みにした。trusted-advisor.security-checks は指摘が当たらない（チェックはアナライザーの有効化の有無を見るだけ）ことを確認し、理由を追記。問題本文の対応（Q120の解説修正、Q030は変更なし）は QUESTION_ISSUES.md のE節・D節と別コミット |
+| 2026-12-16 | 新しい問題10問（Q145〜Q154）の学習データ | 作成者（AI） | 1 | — | 0件（） | 既存の問題で正解として問われていない論点（AssumeRole、インターフェイスエンドポイント、Control Tower、Direct ConnectのVPNバックアップ、Gateway Load Balancer、ステップスケーリング、EFA、Transit Gateway、Budgetsの予算アクション、リージョン間の転送費用）の10問を追加し、学習データを付けた。新しい概念7件・サービス1件。問題と教材の根拠は、照合エージェント1つと作成者が公式ページを取得して確かめた。確認できなかった記述（比較の推論、料金ページの原文、VPNの費用、LAG）を含む概念5件は未確認のまま。独立レビューはしていない |
 
 限界: 別のモデルによる確認は 未確認の教材の別モデルによる照合（GPT-6.2、2026-12-02）、概念の階層の別モデルによるレビュー（GPT-6.2、2026-12-02） だけで、それ以外の工程は同系統のAIモデルによる。別モデルの結果も作成者（AI）が引用の確認・採否の判断をしてから反映しており、人による確認はしていない。教材は試験対策の要約で、AWSの仕様・料金・名称は変わるため、確認日以降に古くなる可能性がある。
 
@@ -36,33 +37,33 @@
 |---|---|
 | 大分類 | 10/10（100%） |
 | 中分類 | 30/44（68%） |
-| 詳細概念 | 4/247（2%） |
+| 詳細概念 | 5/254（2%） |
 
-- 誤答分析専用の概念（主概念として登録された問題がなく、誤答・選び忘れのメッセージからだけ参照される）: 66件。主問題数は0だが、誤答の傾向から復習を勧める教材として使う。
+- 誤答分析専用の概念（主概念として登録された問題がなく、誤答・選び忘れのメッセージからだけ参照される）: 65件。主問題数は0だが、誤答の傾向から復習を勧める教材として使う。
 
 ### 2.1 分類ごとの主問題数
 
 | 大分類 | 中分類 | 詳細概念数 | 主問題数 | 判定 |
 |---|---|---|---|---|
-| **セキュリティとID**（security） | （大分類の合計） | 52 | 33 | 判定可 |
-| セキュリティとID | IAMとアクセス制御（security-iam） | 8 | 5 | 判定可 |
+| **セキュリティとID**（security） | （大分類の合計） | 53 | 35 | 判定可 |
+| セキュリティとID | IAMとアクセス制御（security-iam） | 8 | 6 | 判定可 |
 | セキュリティとID | 利用者の認証（Cognito・IAM Identity Center）（security-user-auth） | 5 | 3 | 判定可 |
-| セキュリティとID | アカウント統制と設定の評価・修復（security-multi-account） | 5 | 3 | 判定可 |
+| セキュリティとID | アカウント統制と設定の評価・修復（security-multi-account） | 6 | 4 | 判定可 |
 | セキュリティとID | データ暗号化・鍵管理・TLS（security-encryption） | 10 | 8 | 判定可 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査（security-threat-detection） | 11 | 6 | 判定可 |
 | セキュリティとID | 境界の防御（WAF・Shield・Network Firewall）（security-edge-protection） | 7 | 5 | 判定可 |
 | セキュリティとID | 認証情報・設定値の保管と更新（security-secrets） | 3 | 2 | 判定材料不足 |
 | セキュリティとID | コンテンツのアクセス認可（S3・CloudFront）（security-content-access） | 3 | 2 | 判定材料不足 |
-| **ネットワークとコンテンツ配信**（networking） | （大分類の合計） | 30 | 17 | 判定可 |
+| **ネットワークとコンテンツ配信**（networking） | （大分類の合計） | 33 | 21 | 判定可 |
 | ネットワークとコンテンツ配信 | VPCの経路とトラフィックの制御（networking-vpc） | 4 | 2 | 判定材料不足 |
-| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続（networking-private-access） | 5 | 3 | 判定可 |
-| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続（networking-interconnect） | 4 | 3 | 判定可 |
-| ネットワークとコンテンツ配信 | ロードバランシング（networking-load-balancing） | 9 | 4 | 判定可 |
+| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続（networking-private-access） | 6 | 4 | 判定可 |
+| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続（networking-interconnect） | 5 | 5 | 判定可 |
+| ネットワークとコンテンツ配信 | ロードバランシング（networking-load-balancing） | 10 | 5 | 判定可 |
 | ネットワークとコンテンツ配信 | DNSとルーティング（Route 53）（networking-dns） | 3 | 3 | 判定可 |
 | ネットワークとコンテンツ配信 | エッジ配信・キャッシュ・高速化（networking-edge-delivery） | 5 | 3 | 判定可 |
-| **コンピューティング**（compute） | （大分類の合計） | 28 | 20 | 判定可 |
-| コンピューティング | EC2の選定・配置・容量確保・状態監視（compute-ec2） | 5 | 3 | 判定可 |
-| コンピューティング | Auto Scaling（compute-auto-scaling） | 10 | 7 | 判定可 |
+| **コンピューティング**（compute） | （大分類の合計） | 29 | 22 | 判定可 |
+| コンピューティング | EC2の選定・配置・容量確保・状態監視（compute-ec2） | 6 | 4 | 判定可 |
+| コンピューティング | Auto Scaling（compute-auto-scaling） | 10 | 8 | 判定可 |
 | コンピューティング | Lambdaの実行モデルと失敗時の扱い（compute-lambda） | 8 | 7 | 判定可 |
 | コンピューティング | コンテナとバッチ処理（compute-containers-batch） | 5 | 3 | 判定可 |
 | **ストレージ**（storage） | （大分類の合計） | 22 | 22 | 判定可 |
@@ -91,9 +92,9 @@
 | **監視・記録・運用**（operations） | （大分類の合計） | 13 | 4 | 判定可 |
 | 監視・記録・運用 | 操作・通信の記録とログの管理・保管（operations-audit-logging） | 9 | 3 | 判定可 |
 | 監視・記録・運用 | 運用の効率化（Systems Manager・Trusted Advisor）（operations-management） | 4 | 1 | 判定材料不足 |
-| **コスト管理**（cost） | （大分類の合計） | 17 | 13 | 判定可 |
+| **コスト管理**（cost） | （大分類の合計） | 19 | 15 | 判定可 |
 | コスト管理 | 購入オプションとコミットメント（cost-purchasing） | 8 | 6 | 判定可 |
-| コスト管理 | コスト可視化・管理・最適化ツール（cost-visibility） | 7 | 5 | 判定可 |
+| コスト管理 | コスト可視化・管理・最適化ツール（cost-visibility） | 9 | 7 | 判定可 |
 | コスト管理 | 使い方による費用の削減（cost-architecture） | 2 | 2 | 判定材料不足 |
 | **移行・バックアップ・災害対策**（resilience） | （大分類の合計） | 11 | 5 | 判定可 |
 | 移行・バックアップ・災害対策 | バックアップと災害対策（resilience-backup-dr） | 6 | 4 | 判定可 |
@@ -107,19 +108,20 @@
 |---|---|---|---|---|---|---|
 | セキュリティとID | IAMとアクセス制御 | iam.access-analyzer-external-access | IAM Access Analyzerの外部アクセス分析 | 1 | 1 | 2026-12-01 |
 | セキュリティとID | IAMとアクセス制御 | iam.access-analyzer-policy-generation | IAM Access Analyzerのポリシー生成 | 0 | 1 | 2026-12-01 |
-| セキュリティとID | IAMとアクセス制御 | iam.cross-account-access | クロスアカウントアクセスの方式 | 2 | 2 | 2026-12-01 |
+| セキュリティとID | IAMとアクセス制御 | iam.cross-account-access | クロスアカウントアクセスの方式 | 3 | 3 | 2026-12-01 |
 | セキュリティとID | IAMとアクセス制御 | iam.ec2-role | EC2のIAMロールとインスタンスプロファイル | 1 | 0 | 2026-12-01 |
 | セキュリティとID | IAMとアクセス制御 | iam.least-privilege | 最小権限の原則 | 1 | 3 | 2026-12-01 |
 | セキュリティとID | IAMとアクセス制御 | iam.permissions-boundary | アクセス許可の境界 | 1 | 3 | 2026-12-01 |
-| セキュリティとID | IAMとアクセス制御 | iam.temporary-credentials | 一時的な認証情報と長期的な認証情報 | 0 | 4 | 未確認 |
+| セキュリティとID | IAMとアクセス制御 | iam.temporary-credentials | 一時的な認証情報と長期的な認証情報 | 0 | 5 | 未確認 |
 | セキュリティとID | IAMとアクセス制御 | iam.workload-identity | ワークロードの場所に応じた認証方式 | 0 | 1 | 2026-12-01 |
 | セキュリティとID | 利用者の認証（Cognito・IAM Identity Center） | cognito.identity-pool-policy-variables | IDプールのロールとポリシー変数による利用者ごとの制限 | 1 | 0 | 2026-12-02 |
 | セキュリティとID | 利用者の認証（Cognito・IAM Identity Center） | cognito.user-pool-vs-identity-pool | CognitoユーザープールとIDプールの違い | 2 | 2 | 2026-12-01 |
 | セキュリティとID | 利用者の認証（Cognito・IAM Identity Center） | cognito.user-pools | Cognitoユーザープールの用途 | 0 | 1 | 2026-12-01 |
 | セキュリティとID | 利用者の認証（Cognito・IAM Identity Center） | identity-center.identity-source | IAM Identity Centerと外部IDソース | 1 | 1 | 2026-12-01 |
 | セキュリティとID | 利用者の認証（Cognito・IAM Identity Center） | identity-center.workforce-access | IAM Identity Centerの用途（従業員向けアクセス管理） | 0 | 1 | 2026-12-01 |
-| セキュリティとID | アカウント統制と設定の評価・修復 | org.scp-scope | SCPの適用範囲 | 2 | 4 | 2026-11-25 |
+| セキュリティとID | アカウント統制と設定の評価・修復 | org.scp-scope | SCPの適用範囲 | 2 | 5 | 2026-11-25 |
 | セキュリティとID | アカウント統制と設定の評価・修復 | org.region-restriction | aws:RequestedRegionによるリージョン制限とグローバルサービス | 1 | 0 | 2026-11-25 |
+| セキュリティとID | アカウント統制と設定の評価・修復 | controltower.landing-zone | AWS Control Towerのランディングゾーンとコントロール | 1 | 1 | 未確認 |
 | セキュリティとID | アカウント統制と設定の評価・修復 | governance.preventive-vs-detective | 予防的な統制と発見的な統制 | 1 | 7 | 2026-12-01 |
 | セキュリティとID | アカウント統制と設定の評価・修復 | config.managed-rules | AWS Configのマネージドルール | 0 | 3 | 2026-12-01 |
 | セキュリティとID | アカウント統制と設定の評価・修復 | config.rules-remediation | Configルールによる検出と自動修復 | 1 | 1 | 未確認 |
@@ -139,13 +141,13 @@
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | detective.behavior-graph | Detectiveの行動グラフによる調査 | 1 | 1 | 2026-12-01 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | macie.custom-data-identifiers | Macieのカスタムデータ識別子 | 1 | 1 | 2026-12-01 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | macie.discovery-methods | Macieの自動化された機密データ検出と検出ジョブ | 1 | 1 | 2026-12-02 |
-| セキュリティとID | セキュリティ評価・脅威検出・調査 | securityhub.cross-region-aggregation | Security Hub CSPMのクロスリージョン集約 | 1 | 1 | 2026-12-01 |
+| セキュリティとID | セキュリティ評価・脅威検出・調査 | securityhub.cross-region-aggregation | Security Hub CSPMのクロスリージョン集約 | 1 | 2 | 2026-12-01 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | securityhub.insights | Security Hub CSPMのインサイト | 0 | 1 | 2026-12-01 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | securityhub.security-standards | Security Hub CSPMのセキュリティ標準と検出結果の集約 | 1 | 2 | 2026-12-01 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | security.automated-response | 検出結果をきっかけにした自動対応 | 1 | 0 | 2026-12-01 |
 | セキュリティとID | セキュリティ評価・脅威検出・調査 | trusted-advisor.security-checks | Trusted Advisorのセキュリティチェック | 0 | 1 | 未確認 |
 | セキュリティとID | 境界の防御（WAF・Shield・Network Firewall） | waf.managed-rule-groups | WAFのAWSマネージドルールグループの選択 | 2 | 2 | 2026-12-01 |
-| セキュリティとID | 境界の防御（WAF・Shield・Network Firewall） | waf.protected-resources | WAFが保護する対象 | 0 | 1 | 2026-12-01 |
+| セキュリティとID | 境界の防御（WAF・Shield・Network Firewall） | waf.protected-resources | WAFが保護する対象 | 0 | 2 | 2026-12-01 |
 | セキュリティとID | 境界の防御（WAF・Shield・Network Firewall） | waf.rate-based-rules | WAFのレートベースルール | 0 | 3 | 2026-12-01 |
 | セキュリティとID | 境界の防御（WAF・Shield・Network Firewall） | shield.standard-vs-advanced | Shield StandardとShield Advanced | 2 | 2 | 2026-12-01 |
 | セキュリティとID | 境界の防御（WAF・Shield・Network Firewall） | fms.prerequisites | Firewall Managerの前提条件 | 1 | 1 | 2026-12-01 |
@@ -160,47 +162,51 @@
 | ネットワークとコンテンツ配信 | VPCの経路とトラフィックの制御 | vpc.route-table-longest-prefix | VPCルートテーブルの最長プレフィックス一致 | 1 | 1 | 2026-12-02 |
 | ネットワークとコンテンツ配信 | VPCの経路とトラフィックの制御 | vpc.security-group-references | セキュリティグループの参照 | 1 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | VPCの経路とトラフィックの制御 | vpc.security-group-vs-nacl | セキュリティグループとネットワークACLの違い | 1 | 1 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | VPCの経路とトラフィックの制御 | vpc.nat-gateway-vs-nat-instance | NAT GatewayとNATインスタンス | 0 | 1 | 2026-12-01 |
+| ネットワークとコンテンツ配信 | VPCの経路とトラフィックの制御 | vpc.nat-gateway-vs-nat-instance | NAT GatewayとNATインスタンス | 0 | 2 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | vpc.endpoint-policy | VPCエンドポイントポリシーの効果範囲 | 1 | 2 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | vpc.gateway-endpoint-scope | ゲートウェイエンドポイントを利用できる範囲 | 0 | 1 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | vpc.gateway-vs-interface-endpoint | ゲートウェイエンドポイントとインターフェースエンドポイント | 1 | 1 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | privatelink.endpoint-services | VPCエンドポイントサービス（PrivateLink）による提供 | 1 | 2 | 2026-12-02 |
+| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | vpc.gateway-endpoint-scope | ゲートウェイエンドポイントを利用できる範囲 | 0 | 2 | 2026-12-01 |
+| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | vpc.gateway-vs-interface-endpoint | ゲートウェイエンドポイントとインターフェースエンドポイント | 2 | 2 | 2026-12-01 |
+| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | vpc.interface-endpoint-private-dns | インターフェイスエンドポイントのプライベートDNS | 1 | 1 | 2026-12-16 |
+| ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | privatelink.endpoint-services | VPCエンドポイントサービス（PrivateLink）による提供 | 1 | 4 | 2026-12-02 |
 | ネットワークとコンテンツ配信 | VPCエンドポイントとプライベート接続 | s3.source-vpce-condition | aws:SourceVpceによるアクセス元VPCエンドポイントの制限 | 1 | 0 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | vpc.peering-vs-transit-gateway | VPCピアリングとTransit Gatewayの使い分け | 1 | 1 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | transit-gateway.use-cases | Transit Gatewayの用途と制約 | 0 | 2 | 2026-12-02 |
+| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | vpc.peering-vs-transit-gateway | VPCピアリングとTransit Gatewayの使い分け | 1 | 2 | 2026-12-01 |
+| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | transit-gateway.use-cases | Transit Gatewayの用途と制約 | 1 | 3 | 2026-12-02 |
 | ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | vpc.sharing | VPCの共有（AWS RAM） | 1 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | direct-connect.vs-vpn | Direct ConnectとSite-to-Site VPNの使い分け | 1 | 1 | 未確認 |
+| ネットワークとコンテンツ配信 | VPC共有・VPC間接続・ハイブリッド接続 | direct-connect.vpn-backup | Direct ConnectのバックアップとしてのSite-to-Site VPN | 1 | 1 | 未確認 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.alb-vs-nlb | ALBとNLBの使い分け | 1 | 1 | 未確認 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.cross-zone-load-balancing | クロスゾーン負荷分散 | 0 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.deregistration-delay | ターゲットグループの登録解除の遅延（Connection Draining） | 1 | 0 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.idle-timeout | ロードバランサーの接続アイドルタイムアウト | 0 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.listener-rules | ALBのリスナールール（パス・ホストベースのルーティング） | 1 | 2 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | ロードバランシング | elb.load-balancer-types | ALB・NLB・GWLBの使い分け | 1 | 1 | 未確認 |
+| ネットワークとコンテンツ配信 | ロードバランシング | elb.load-balancer-types | ALB・NLB・GWLBの使い分け | 1 | 2 | 未確認 |
+| ネットワークとコンテンツ配信 | ロードバランシング | elb.gateway-load-balancer | Gateway Load Balancerによる仮想アプライアンスの挿入 | 1 | 1 | 未確認 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.sticky-sessions | ロードバランサーのスティッキーセッション | 0 | 2 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.tls-termination | ロードバランサーでのTLS終端とパススルー | 1 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | ロードバランシング | elb.weighted-target-groups | ALBの加重ターゲットグループ | 1 | 1 | 2026-12-02 |
 | ネットワークとコンテンツ配信 | DNSとルーティング（Route 53） | route53.alias-records | Route 53のエイリアスレコード | 1 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | DNSとルーティング（Route 53） | route53.evaluate-target-health | Route 53のヘルスチェックとターゲットのヘルスの評価 | 2 | 1 | 2026-12-01 |
-| ネットワークとコンテンツ配信 | DNSとルーティング（Route 53） | route53.routing-policies | Route 53のルーティングポリシーの使い分け | 2 | 5 | 2026-12-01 |
+| ネットワークとコンテンツ配信 | DNSとルーティング（Route 53） | route53.routing-policies | Route 53のルーティングポリシーの使い分け | 2 | 7 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | エッジ配信・キャッシュ・高速化 | cloudfront.data-transfer-cost | CloudFrontによるデータ転送費用の削減 | 1 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | エッジ配信・キャッシュ・高速化 | cloudfront.dynamic-content-caching | CloudFrontでキャッシュできるコンテンツ | 0 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | エッジ配信・キャッシュ・高速化 | cloudfront.origin-failover | CloudFrontのオリジンフェイルオーバー | 1 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | エッジ配信・キャッシュ・高速化 | cloudfront.origin-shield | CloudFrontのOrigin Shield | 0 | 1 | 2026-12-01 |
 | ネットワークとコンテンツ配信 | エッジ配信・キャッシュ・高速化 | global-accelerator.vs-cloudfront | Global AcceleratorとCloudFrontの使い分け | 1 | 2 | 2026-12-01 |
 | コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.burstable-instances | バースト可能なインスタンス | 0 | 2 | 2026-12-01 |
-| コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.placement-groups | EC2の配置グループ（クラスター・スプレッド・パーティション） | 1 | 1 | 2026-12-01 |
+| コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.placement-groups | EC2の配置グループ（クラスター・スプレッド・パーティション） | 1 | 2 | 2026-12-01 |
+| コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.efa | Elastic Fabric Adapter（EFA） | 1 | 1 | 未確認 |
 | コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.rightsizing-instance-selection | 使用率に基づくインスタンスタイプの選定 | 1 | 1 | 2026-12-01 |
 | コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.status-checks | EC2のステータスチェック | 0 | 1 | 2026-12-01 |
 | コンピューティング | EC2の選定・配置・容量確保・状態監視 | ec2.capacity-reservations | EC2オンデマンドキャパシティ予約 | 1 | 1 | 2026-12-01 |
-| コンピューティング | Auto Scaling | autoscaling.cooldown | Auto Scalingのクールダウン期間 | 0 | 1 | 2026-12-01 |
+| コンピューティング | Auto Scaling | autoscaling.cooldown | Auto Scalingのクールダウン期間 | 0 | 2 | 2026-12-01 |
 | コンピューティング | Auto Scaling | autoscaling.grace-period-vs-warmup | ヘルスチェックの猶予期間とインスタンスウォームアップ | 0 | 1 | 2026-12-01 |
 | コンピューティング | Auto Scaling | autoscaling.health-checks | Auto Scalingグループのヘルスチェックの種類と猶予期間 | 1 | 2 | 2026-12-01 |
 | コンピューティング | Auto Scaling | autoscaling.lifecycle-hooks | Auto Scalingのライフサイクルフック | 2 | 2 | 2026-12-02 |
 | コンピューティング | Auto Scaling | autoscaling.mixed-instances-policy | Auto Scalingの混合インスタンスポリシー | 1 | 1 | 2026-12-01 |
 | コンピューティング | Auto Scaling | autoscaling.predictive-scaling | Auto Scalingの予測スケーリング | 1 | 1 | 2026-12-01 |
-| コンピューティング | Auto Scaling | autoscaling.queue-backlog-scaling | SQSのバックログに基づくAuto Scaling | 1 | 0 | 2026-12-01 |
-| コンピューティング | Auto Scaling | autoscaling.scaling-policies | Auto Scalingのスケーリングポリシーの種類 | 1 | 1 | 2026-12-01 |
-| コンピューティング | Auto Scaling | autoscaling.scheduled-actions | スケジュールされたスケーリングとターゲット追跡 | 0 | 2 | 2026-12-01 |
+| コンピューティング | Auto Scaling | autoscaling.queue-backlog-scaling | SQSのバックログに基づくAuto Scaling | 1 | 1 | 2026-12-01 |
+| コンピューティング | Auto Scaling | autoscaling.scaling-policies | Auto Scalingのスケーリングポリシーの種類 | 2 | 2 | 2026-12-01 |
+| コンピューティング | Auto Scaling | autoscaling.scheduled-actions | スケジュールされたスケーリングとターゲット追跡 | 0 | 3 | 2026-12-01 |
 | コンピューティング | Auto Scaling | autoscaling.warm-pools | Auto Scalingのウォームプール | 1 | 1 | 2026-12-01 |
 | コンピューティング | Lambdaの実行モデルと失敗時の扱い | lambda.execution-limits | Lambdaの実行時間とリソースの上限 | 1 | 2 | 2026-12-01 |
 | コンピューティング | Lambdaの実行モデルと失敗時の扱い | lambda.provisioned-concurrency | Lambdaのプロビジョニングされた同時実行数 | 2 | 3 | 2026-12-01 |
@@ -216,7 +222,7 @@
 | コンピューティング | コンテナとバッチ処理 | eks.compute-options | EKSのノードの選択肢（マネージド型ノードグループ・セルフマネージド型・Fargate） | 1 | 1 | 2026-12-01 |
 | コンピューティング | コンテナとバッチ処理 | batch.compute-environments | AWS Batchのコンピューティング環境 | 1 | 0 | 2026-12-01 |
 | ストレージ | S3ストレージクラス・ライフサイクル・使用状況 | s3.storage-classes | S3ストレージクラスの選択 | 4 | 7 | 2026-12-01 |
-| ストレージ | S3ストレージクラス・ライフサイクル・使用状況 | s3.intelligent-tiering | S3 Intelligent-Tiering | 1 | 2 | 2026-12-01 |
+| ストレージ | S3ストレージクラス・ライフサイクル・使用状況 | s3.intelligent-tiering | S3 Intelligent-Tiering | 1 | 3 | 2026-12-01 |
 | ストレージ | S3ストレージクラス・ライフサイクル・使用状況 | s3.lifecycle-rules | S3ライフサイクルルール | 5 | 6 | 2026-12-01 |
 | ストレージ | S3ストレージクラス・ライフサイクル・使用状況 | s3.glacier-retrieval-tiers | S3 Glacierの取り出し階層 | 1 | 1 | 2026-12-01 |
 | ストレージ | S3ストレージクラス・ライフサイクル・使用状況 | s3.incomplete-multipart-upload | 未完了のマルチパートアップロードの削除 | 1 | 1 | 2026-12-02 |
@@ -229,13 +235,13 @@
 | ストレージ | S3の性能とデータ転送 | s3.multipart-upload | S3のマルチパートアップロード | 1 | 0 | 2026-12-01 |
 | ストレージ | S3の性能とデータ転送 | s3.byte-range-fetches | S3のバイト範囲指定GET | 1 | 0 | 2026-12-01 |
 | ストレージ | S3の性能とデータ転送 | s3.prefix-request-rate | S3のプレフィックスごとのリクエストレート | 1 | 1 | 2026-12-01 |
-| ストレージ | S3の性能とデータ転送 | s3.transfer-acceleration | S3 Transfer Acceleration | 1 | 5 | 2026-12-01 |
+| ストレージ | S3の性能とデータ転送 | s3.transfer-acceleration | S3 Transfer Acceleration | 1 | 6 | 2026-12-01 |
 | ストレージ | ブロック・ファイルストレージの選定と性能 | ebs.volume-types | EBSボリュームタイプの選定 | 1 | 2 | 2026-12-01 |
 | ストレージ | ブロック・ファイルストレージの選定と性能 | ebs.multi-attach | EBSマルチアタッチ | 0 | 1 | 2026-12-01 |
 | ストレージ | ブロック・ファイルストレージの選定と性能 | efs.performance-modes | EFSのパフォーマンスモード | 0 | 1 | 2026-12-01 |
 | ストレージ | ブロック・ファイルストレージの選定と性能 | efs.throughput-modes | EFSのスループットモード | 1 | 1 | 2026-12-01 |
 | ストレージ | ブロック・ファイルストレージの選定と性能 | fsx.lustre-s3-integration | FSx for LustreとS3の連携（データリポジトリの関連付け） | 1 | 0 | 2026-12-01 |
-| ストレージ | ブロック・ファイルストレージの選定と性能 | storage.efs-vs-fsx-vs-ebs | 共有ファイルストレージの選定（EFS・FSx・EBS・S3） | 3 | 3 | 2026-12-01 |
+| ストレージ | ブロック・ファイルストレージの選定と性能 | storage.efs-vs-fsx-vs-ebs | 共有ファイルストレージの選定（EFS・FSx・EBS・S3） | 3 | 4 | 2026-12-01 |
 | ストレージ | ハイブリッドストレージ（Storage Gateway） | storage-gateway.gateway-types | Storage Gatewayの種類の使い分け | 1 | 1 | 2026-12-01 |
 | データベース | RDSの可用性・負荷分散・接続管理 | rds.read-replica-vs-multi-az | RDSのリードレプリカとマルチAZの使い分け | 2 | 2 | 2026-12-01 |
 | データベース | RDSの可用性・負荷分散・接続管理 | rds.multi-az-instance-vs-cluster | マルチAZ DBインスタンス配置とマルチAZ DBクラスター配置 | 1 | 1 | 2026-12-01 |
@@ -323,7 +329,7 @@
 | 監視・記録・運用 | 運用の効率化（Systems Manager・Trusted Advisor） | systems-manager.session-manager | Session Managerによるインスタンス接続 | 1 | 1 | 未確認 |
 | 監視・記録・運用 | 運用の効率化（Systems Manager・Trusted Advisor） | ec2.instance-connect | EC2 Instance ConnectとInstance Connectエンドポイント | 0 | 1 | 2026-12-01 |
 | 監視・記録・運用 | 運用の効率化（Systems Manager・Trusted Advisor） | trusted-advisor.checks | Trusted Advisorのチェックの範囲 | 0 | 2 | 2026-12-01 |
-| 監視・記録・運用 | 運用の効率化（Systems Manager・Trusted Advisor） | architecture.managed-services | マネージドサービスによる運用負荷の削減 | 0 | 1 | 2026-12-01 |
+| 監視・記録・運用 | 運用の効率化（Systems Manager・Trusted Advisor） | architecture.managed-services | マネージドサービスによる運用負荷の削減 | 0 | 2 | 2026-12-01 |
 | コスト管理 | 購入オプションとコミットメント | ec2.purchasing-options | EC2の購入オプションの使い分け | 0 | 2 | 2026-12-01 |
 | コスト管理 | 購入オプションとコミットメント | ec2.reserved-instance-types | スタンダードとコンバーティブルのリザーブドインスタンス | 1 | 3 | 2026-12-01 |
 | コスト管理 | 購入オプションとコミットメント | ec2.spot-instances | EC2スポットインスタンス | 1 | 2 | 2026-12-01 |
@@ -334,9 +340,11 @@
 | コスト管理 | 購入オプションとコミットメント | org.consolidated-billing-discount-sharing | 一括請求とRI・Savings Plansの割引の共有 | 1 | 1 | 2026-12-01 |
 | コスト管理 | コスト可視化・管理・最適化ツール | cost-explorer.granularity-and-grouping | Cost Explorerの粒度・グループ化・予測 | 1 | 1 | 2026-12-02 |
 | コスト管理 | コスト可視化・管理・最適化ツール | cost.allocation-tags | コスト配分タグ | 1 | 1 | 2026-12-01 |
-| コスト管理 | コスト可視化・管理・最適化ツール | cost.anomaly-detection | AWS Cost Anomaly Detectionによるコスト異常検知 | 1 | 1 | 2026-12-02 |
-| コスト管理 | コスト可視化・管理・最適化ツール | cost.budgets-and-billing-alarms | AWS BudgetsとCloudWatch請求アラーム | 0 | 2 | 2026-12-01 |
-| コスト管理 | コスト可視化・管理・最適化ツール | cost.cost-tool-selection | コスト管理ツールの使い分け | 1 | 2 | 2026-12-01 |
+| コスト管理 | コスト可視化・管理・最適化ツール | cost.anomaly-detection | AWS Cost Anomaly Detectionによるコスト異常検知 | 1 | 2 | 2026-12-02 |
+| コスト管理 | コスト可視化・管理・最適化ツール | cost.budgets-and-billing-alarms | AWS BudgetsとCloudWatch請求アラーム | 0 | 3 | 2026-12-01 |
+| コスト管理 | コスト可視化・管理・最適化ツール | cost.budgets-actions | AWS Budgetsの予算アクション | 1 | 1 | 2026-12-16 |
+| コスト管理 | コスト可視化・管理・最適化ツール | cost.cost-tool-selection | コスト管理ツールの使い分け | 1 | 3 | 2026-12-01 |
+| コスト管理 | コスト可視化・管理・最適化ツール | cost.inter-region-data-transfer | リージョン間のデータ転送の費用 | 1 | 0 | 未確認 |
 | コスト管理 | コスト可視化・管理・最適化ツール | cost.rightsizing-recommendation-tools | ライトサイジングの推奨事項を得るツール | 1 | 1 | 2026-12-02 |
 | コスト管理 | コスト可視化・管理・最適化ツール | trusted-advisor.cost-optimization-checks | Trusted Advisorのコスト最適化チェック | 1 | 2 | 未確認 |
 | コスト管理 | 使い方による費用の削減 | cost.serverless-vs-always-on | 常時稼働のサーバーとサーバーレスの費用比較 | 1 | 1 | 2026-12-01 |
@@ -501,6 +509,16 @@
 | Q142 | 4択1答 | C | s3.storage-classes<br>s3.lifecycle-rules | s3 | 誤A→s3.storage-classes<br>誤B→s3.storage-classes<br>誤D→s3.storage-classes |
 | Q143 | 4択1答 | C | s3.glacier-retrieval-tiers | s3 | 誤A→s3.lifecycle-rules<br>誤B→s3.glacier-retrieval-tiers<br>誤D→s3.glacier-retrieval-tiers |
 | Q144 | 4択1答 | A | ec2.scheduled-stop-start | ec2, rds | 誤B→cost.savings-plans-types・ec2.scheduled-stop-start<br>誤C→ec2.purchasing-options<br>誤D→cost.budgets-and-billing-alarms・ec2.scheduled-stop-start |
+| Q145 | 4択1答 | A | iam.cross-account-access | iam, sts | 誤B→iam.temporary-credentials<br>誤C→iam.cross-account-access<br>誤D→org.scp-scope |
+| Q146 | 4択1答 | B | vpc.interface-endpoint-private-dns<br>vpc.gateway-vs-interface-endpoint | vpc-endpoint, privatelink | 誤A→vpc.gateway-vs-interface-endpoint<br>誤C→vpc.nat-gateway-vs-nat-instance・vpc.interface-endpoint-private-dns<br>誤D→privatelink.endpoint-services |
+| Q147 | 4択1答 | B | controltower.landing-zone | control-tower | 誤A→controltower.landing-zone・architecture.managed-services<br>誤C→controltower.landing-zone<br>誤D→securityhub.cross-region-aggregation・controltower.landing-zone |
+| Q148 | 4択1答 | B | direct-connect.vpn-backup | direct-connect, site-to-site-vpn | 誤A→direct-connect.vpn-backup<br>誤C→direct-connect.vpn-backup<br>誤D→route53.routing-policies・direct-connect.vpn-backup |
+| Q149 | 4択1答 | B | elb.gateway-load-balancer | elb | 誤A→elb.load-balancer-types・elb.gateway-load-balancer<br>誤C→route53.routing-policies・elb.gateway-load-balancer<br>誤D→waf.protected-resources |
+| Q150 | 4択1答 | B | autoscaling.scaling-policies | ec2-auto-scaling | 誤A→autoscaling.scaling-policies・autoscaling.cooldown<br>誤C→autoscaling.scheduled-actions<br>誤D→autoscaling.queue-backlog-scaling |
+| Q151 | 4択1答 | A | ec2.efa | ec2 | 誤B→ec2.placement-groups<br>誤C→ec2.efa<br>誤D→ec2.efa・storage.efs-vs-fsx-vs-ebs |
+| Q152 | 4択1答 | A | transit-gateway.use-cases | transit-gateway | 誤B→vpc.peering-vs-transit-gateway<br>誤C→privatelink.endpoint-services<br>誤D→transit-gateway.use-cases |
+| Q153 | 4択1答 | A | cost.budgets-actions | budgets | 誤B→cost.cost-tool-selection<br>誤C→cost.anomaly-detection<br>誤D→cost.budgets-and-billing-alarms・cost.budgets-actions |
+| Q154 | 4択1答 | A | cost.inter-region-data-transfer | s3, ec2 | 誤B→s3.transfer-acceleration<br>誤C→s3.intelligent-tiering<br>誤D→vpc.gateway-endpoint-scope |
 
 ## 4. 概念
 
@@ -753,6 +771,13 @@
 | waf.managed-rule-groups | WAFのAWSマネージドルールグループの選択 | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-ip-rep.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-bot.html |
 | waf.protected-resources | WAFが保護する対象 | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html<br>https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html |
 | waf.rate-based-rules | WAFのレートベースルール | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-aggregation-options.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-request-limiting.html |
+| controltower.landing-zone | AWS Control Towerのランディングゾーンとコントロール | 未確認 | https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html<br>https://docs.aws.amazon.com/controltower/latest/userguide/how-controls-work.html<br>https://docs.aws.amazon.com/controltower/latest/userguide/how-control-tower-works.html |
+| vpc.interface-endpoint-private-dns | インターフェイスエンドポイントのプライベートDNS | 2026-12-16 | https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html |
+| direct-connect.vpn-backup | Direct ConnectのバックアップとしてのSite-to-Site VPN | 未確認 | https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html<br>https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html<br>https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html |
+| elb.gateway-load-balancer | Gateway Load Balancerによる仮想アプライアンスの挿入 | 未確認 | https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/introduction.html |
+| ec2.efa | Elastic Fabric Adapter（EFA） | 未確認 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html<br>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html |
+| cost.budgets-actions | AWS Budgetsの予算アクション | 2026-12-16 | https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html<br>https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-configure.html |
+| cost.inter-region-data-transfer | リージョン間のデータ転送の費用 | 未確認 | https://aws.amazon.com/s3/pricing/ |
 
 ## 5. サービス
 
@@ -847,8 +872,9 @@
 | vpc-endpoint | VPCエンドポイント | 2026-12-01 | https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html<br>https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html |
 | waf | AWS WAF | 2026-12-01 | https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html<br>https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html |
 | xray | AWS X-Ray | 2026-12-01 | https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html |
+| control-tower | AWS Control Tower | 2026-12-16 | https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html |
 
-## 6. 未検証教材の一覧（公式資料で確認できなかったもの：概念 18件、サービス 0件）
+## 6. 未検証教材の一覧（公式資料で確認できなかったもの：概念 23件、サービス 0件）
 
 | 種別 | ID | 名称 | 理由 |
 |---|---|---|---|
@@ -870,6 +896,11 @@
 | 概念 | systems-manager.session-manager | Session Managerによるインスタンス接続 | EC2 Instance Connectがコマンドを記録しない点が推論。インバウンドポートの開放・踏み台・SSHキーが不要で、IAMポリシーでアクセスを制御し、セッションのログをS3やCloudWatch Logsに送れること、Session ManagerのAPI呼び出しがCloudTrailに記録されることを確認。EC2 Instance Connectはポート22のインバウンドSSHを許可する必要がある。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: インバウンド不要とログの出力先を確認した。IAM制御、CloudTrail、EC2 Instance Connectとの比較（特にコマンド記録の否定）は根拠が揃わない。SSH/ポート転送のセッションログには制約がある点にも注意。 |
 | 概念 | trusted-advisor.cost-optimization-checks | Trusted Advisorのコスト最適化チェック | 誤りを確認した: チェック名は「Amazon EC2 Reserved Instance optimization」で「RIの使用率」ではない。全チェックの対象プランは現在Business Support+・Enterprise Support・Unified Operations（Business Supportは2027年1月1日終了予定）。週次通知メール、削減見込み額、Compute Optimizerのライトサイジングは確認できたが、比較の「Configは使用率の判定はしない」は否定の主張で直接確認できなかったため unverified とした。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: チェック名と現行サポートプランを確認。削減見込み額、週次メール、Configの使用率評価の否定は未確認。GovCloudでは旧プランが残る旨の例外もある。 |
 | 概念 | trusted-advisor.security-checks | Trusted Advisorのセキュリティチェック | Access Analyzerとの比較の一部が直接の記述でない。Trusted Advisorはベストプラクティスに基づいて環境を点検し、セキュリティの隙などを推奨事項として示す。Access Analyzerはリソースポリシーを論理推論で分析して外部共有を特定し、ポリシーの追加・変更時は約30分以内に再分析する。「組織外への共有を網羅的に分析しない」と直接書いた記述はないが、両者の役割の違いは裏付けられる。 ／ 別モデル（GPT-6.2）の照合 2026-12-02: Trusted AdvisorにIAM Access Analyzer External Accessチェックがあることを確認した。外部共有分析を一律に行わないとの断定は避けるべき。Access Analyzerの自動再評価条件について直接引用が不足。 ／ 作成者の確認 2026-12-02: Trusted Advisorの「IAM Access Analyzer External Access」チェックは、外部アクセスのアナライザーがアカウントで有効かどうかを判定するもの（共有そのものの分析ではない）と公式ページで確認。要約の「網羅的・継続的に分析するものではない」と矛盾しない。比較の「Access Analyzerはポリシー変更時に自動で再評価する」は未確認のまま |
+| 概念 | controltower.landing-zone | AWS Control Towerのランディングゾーンとコントロール | アカウントファクトリーによるコントロールとポリシーの自動適用、SCP・RCPによる予防的コントロールとConfigルールによる検出的コントロール、ダッシュボードでの確認は公式ページで確認した。比較の「StackSetsでは基盤の設計と保守を自分で行う」は推論で、直接確認していない。 |
+| 概念 | direct-connect.vpn-backup | Direct ConnectのバックアップとしてのSite-to-Site VPN | ルートの優先順位（Direct ConnectのBGPルートがVPNのルートより優先）は公式ページで確認した。VPNのほうが費用が低いこと、LAGがロケーションの障害への備えにならないことは、今回は公式ページで直接確認していない。 |
+| 概念 | elb.gateway-load-balancer | Gateway Load Balancerによる仮想アプライアンスの挿入 | 分散・ヘルスチェック・GENEVE（6081番ポート）・ルートテーブルによる設定は公式ページで確認した。比較のNetwork Firewallの記述は今回は照合していない。 |
+| 概念 | ec2.efa | Elastic Fabric Adapter（EFA） | OSバイパス・SRD・MPIとNCCLへの対応・対応インスタンスタイプは公式ページで確認した。比較の「クラスター配置グループと組み合わせて使う」は今回は照合していない。 |
+| 概念 | cost.inter-region-data-transfer | リージョン間のデータ転送の費用 | 同じリージョン内のS3から他のサービスへの転送が無料であること、Transfer Accelerationがデータ転送の料金に追加でかかることは、料金ページの要約で確認したが、本文の原文は確認していない。 |
 
 ## 7. 既存問題の課題
 

@@ -107,6 +107,16 @@
         "教材の未確認理由の追記": 1
       },
       "summary": "別モデルが未確認の理由に書いた「既存の否定の記述が誤っている可能性」2件を作成者が公式ページで確認。cost.rightsizing-recommendation-tools は比較を改めて全記述を確認済みにした。trusted-advisor.security-checks は指摘が当たらない（チェックはアナライザーの有効化の有無を見るだけ）ことを確認し、理由を追記。問題本文の対応（Q120の解説修正、Q030は変更なし）は QUESTION_ISSUES.md のE節・D節と別コミット"
+    },
+    {
+      "id": "add-questions-q145-q154",
+      "name": "新しい問題10問（Q145〜Q154）の学習データ",
+      "date": "2026-12-16",
+      "actor": "作成者（AI）",
+      "agents": 1,
+      "fixes": 0,
+      "fixBreakdown": {},
+      "summary": "既存の問題で正解として問われていない論点（AssumeRole、インターフェイスエンドポイント、Control Tower、Direct ConnectのVPNバックアップ、Gateway Load Balancer、ステップスケーリング、EFA、Transit Gateway、Budgetsの予算アクション、リージョン間の転送費用）の10問を追加し、学習データを付けた。新しい概念7件・サービス1件。問題と教材の根拠は、照合エージェント1つと作成者が公式ページを取得して確かめた。確認できなかった記述（比較の推論、料金ページの原文、VPNの費用、LAG）を含む概念5件は未確認のまま。独立レビューはしていない"
     }
   ]
 }
