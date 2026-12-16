@@ -12,7 +12,7 @@ const { buildReport } = require('../scripts/learning-data-review.js');
 
 const ROOT = path.join(__dirname, '..');
 const REAL = loadRoot(ROOT);
-const TODAY = '2026-12-02';
+const TODAY = '2099-12-31'; // 実データの確認日が増えても失敗しないよう十分先の日付にする
 const fresh = () => structuredClone(REAL);
 const run = (data, opts = {}) => validate(data, { today: TODAY, ...opts });
 // 壊したデータで、指定した文言を含むエラーが出ることを確かめる
@@ -84,7 +84,7 @@ test('異常: verifiedOn が実在しない日付', () => {
   }
   assert.ok(isRealDate('2024-02-29') && !isRealDate('2025-02-29'), 'うるう年の判定');
 });
-test('異常: verifiedOn が未来の日付', () => { const d = fresh(); firstVerified(d).verifiedOn = '2026-12-03'; expectError(d, '未来の日付'); });
+test('異常: verifiedOn が未来の日付', () => { const d = fresh(); firstVerified(d).verifiedOn = '2100-01-01'; expectError(d, '未来の日付'); });
 test('異常: 未検証の教材に verificationNote がない', () => {
   const d = fresh(); delete firstUnverified(d).verificationNote; expectError(d, 'verificationNote');
   // 現在のデータに未確認のサービスがなくても成り立つよう、確認済みのサービスを未確認にしてから試す
