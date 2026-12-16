@@ -642,7 +642,7 @@ function notify(msg) {
   clearTimeout(notify.tm); notify.tm = setTimeout(() => { t.hidden = true; }, 6000);
 }
 const newSessionId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-function beginSession(mode) { LS.mode = mode; LS.sessionId = newSessionId(); }
+function beginSession(mode) { if (mode === 'normal') { LS.origin = null; LS.resultsReady = false; } LS.mode = mode; LS.sessionId = newSessionId(); }
 const conceptName = id => (LDATA.concepts[id] && LDATA.concepts[id].name) || id;
 const serviceName = id => (LDATA.services[id] && LDATA.services[id].name) || id;
 
@@ -673,6 +673,11 @@ function afterSubmitLearning(correct) {
     document.getElementById('pass-line-display').textContent = '復習時の正答率（通常試験の評価・学習カルテには含めません）';
   } else {
     document.getElementById('pass-line-display').textContent = passLineText();
+  }
+  LS.resultsReady = true;
+  if (LS.mode === 'review' && LS.origin) {
+    box.appendChild(h('button', { class: 'w-full mb-3 border-2 border-blue-300 hover:border-blue-500 text-blue-800 font-bold text-sm py-2.5 rounded-xl', onclick: backToOrigin }, '← 元の回の結果に戻る（解答の確認もできます）'));
+    box.hidden = false;
   }
   if (!QL || !LS.sessionId) return;
   const session = QL.buildSession({ quizId: QUIZ_ID, sessionId: LS.sessionId, mode: LS.mode, questions: S.qs, answers: S.ans, durationSec: S.startTime ? Math.max(0, Math.floor((Date.now() - S.startTime) / 1000)) : undefined });
@@ -1036,6 +1041,7 @@ function startConceptReview(conceptIds) {
   const r = loadLearningHistory();
   const set = QL.buildReviewSet(conceptIds, Math.min(QL.SETTINGS.reviewDefaultCount, QUIZ_CONFIG.maxQuestionCount), r.history, QUESTION_BANK, LDATA);
   if (set.qids.length === 0) { notify('関連する問題が登録されていません。関連知識を確認しましょう。'); openLearn(conceptIds[0]); return; }
+  saveOrigin();
   const byId = Object.fromEntries(QUESTION_BANK.map(q => [q.qid, q]));
   S.qs = set.qids.map(id => byId[id]);
   TOTAL = S.qs.length;
@@ -1046,6 +1052,23 @@ function startConceptReview(conceptIds) {
   buildNavGrid(); renderQuestion(); startTimer(); updateTimerDisplay();
   show('screen-exam');
   notify(set.available < set.requested ? `関連する問題が${set.available}問のため、${set.available}問を出題します（復習モード）。` : `関連する問題から${TOTAL}問を出題します（復習モード）。`);
+}
+// 通常の回の結果から復習に入るとき、その回の問題・回答と結果画面を退避しておき、復習の後で戻れるようにする。
+// 結果画面は要素ごと退避し（ボタンの動作も残る）、同じIDを持つ複製を復習の結果の表示に使う。
+function saveOrigin() {
+  if (LS.origin || !LS.resultsReady || LS.mode === 'review') return;
+  const el = document.getElementById('screen-results');
+  const copy = el.cloneNode(true);
+  el.replaceWith(copy);
+  LS.origin = { qs: S.qs, ans: S.ans, total: TOTAL, el, mode: LS.mode, lastSessionId: LS.lastSessionId };
+}
+function backToOrigin() {
+  const o = LS.origin; if (!o) return;
+  document.getElementById('screen-results').replaceWith(o.el);
+  S.qs = o.qs; S.ans = o.ans; TOTAL = o.total; S.arIdx = 0;
+  LS.mode = o.mode; LS.lastSessionId = o.lastSessionId; LS.origin = null; LS.resultsReady = true;
+  clearInterval(S.timer);
+  show('screen-results'); window.scrollTo(0, 0);
 }
 function startWeakReview() {
   if (!QL) return;
