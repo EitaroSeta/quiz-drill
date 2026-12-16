@@ -117,6 +117,18 @@
       "fixes": 0,
       "fixBreakdown": {},
       "summary": "既存の問題で正解として問われていない論点（AssumeRole、インターフェイスエンドポイント、Control Tower、Direct ConnectのVPNバックアップ、Gateway Load Balancer、ステップスケーリング、EFA、Transit Gateway、Budgetsの予算アクション、リージョン間の転送費用）の10問を追加し、学習データを付けた。新しい概念7件・サービス1件。問題と教材の根拠は、照合エージェント1つと作成者が公式ページを取得して確かめた。確認できなかった記述（比較の推論、料金ページの原文、VPNの費用、LAG）を含む概念5件は未確認のまま。独立レビューはしていない"
+    },
+    {
+      "id": "verify-q145-q154-concepts",
+      "name": "Q145〜Q154で未確認だった概念5件の公式資料照合",
+      "date": "2026-12-16",
+      "actor": "作成者（AI）",
+      "agents": 0,
+      "fixes": 4,
+      "fixBreakdown": {
+        "記述を確認できる範囲に修正": 4
+      },
+      "summary": "未確認だった5件（Control Tower、Direct ConnectのVPNバックアップ、Gateway Load Balancer、EFA、リージョン間の転送費用）を、作成者が公式ページ（ドキュメントの.md版、S3料金ページのHTML、Direct ConnectのFAQ）を取得して照合した。推論だった比較の記述4件を公式の記載に沿って書き換え（StackSetsの比較→Organizationsとの関係、LAGは同じエンドポイントで終端、Network Firewallはマネージド型、EFAはクラスター配置グループでの起動が推奨で必須ではない）、5件とも確認済みにした。"
     }
   ]
 }
