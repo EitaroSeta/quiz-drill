@@ -267,3 +267,12 @@ test('sessionSummary・listSessions・questionTimeline', () => {
   assert.deepEqual(tl[1].selectedIds, [wrong]);
   assert.deepEqual(L.questionTimeline(h, 'Q999', 1), []);
 });
+
+test('quiz-app.html の自前スクリプトはすべて同じ版番号（?v=）付きで読み込む（更新時にキャッシュの古いファイルを使わないため）', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'quiz-app.html'), 'utf8');
+  const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
+  assert.ok(srcs.length >= 6);
+  const vs = srcs.map(s => (s.match(/\?v=([\w.-]+)$/) || [])[1]);
+  assert.ok(vs.every(Boolean), `版番号の無いスクリプト: ${srcs.filter((s, i) => !vs[i]).join(', ')}`);
+  assert.equal(new Set(vs).size, 1, `版番号がそろっていない: ${srcs.join(', ')}`);
+});

@@ -261,9 +261,9 @@
 
 <div id="toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm w-[calc(100%-2rem)]" role="status" aria-live="polite"></div>
 
-<script src="quiz-data.js"></script>
-<script src="quiz-learning-data.js"></script>
-<script src="quiz-learning.js"></script>
+<script src="quiz-data.js?v=20261222"></script>
+<script src="quiz-learning-data.js?v=20261222"></script>
+<script src="quiz-learning.js?v=20261222"></script>
 <script>
 // ===================== APP STATE =====================
 const S = {
@@ -1017,7 +1017,7 @@ function renderCloud(st) {
     loading: '同期の準備中…',
     'signed-out': '☁ Googleアカウントでログインすると、学習履歴をほかの端末と同期できます。',
     syncing: `☁ ${name} で同期中…`,
-    synced: `☁ ${name} で同期済み${st.downloaded ? `（ほかの端末の${st.downloaded}回分を取り込みました）` : ''}`,
+    synced: `☁ ${name} で同期済み${st.downloaded ? `（クラウドから${st.downloaded}回分を取り込みました）` : ''}`,
     error: `⚠ ${st.message || '同期でエラーが起きました。'}`,
   }[st.status] || '';
   status.textContent = st.status === 'synced' && st.message ? `${text}。${st.message}` : text;
@@ -1111,8 +1111,8 @@ refreshLearningEntry();
 renderCloud(window.QuizCloud && window.QuizCloud.getState());
 </script>
 <!-- クラウド同期（firebase-config.js が null なら何もしない）。上の画面の処理より後に読み込み、状態はイベントで受け取る -->
-<script src="firebase-config.js"></script>
-<script src="quiz-sync.js"></script>
-<script src="quiz-firebase.js"></script>
+<script src="firebase-config.js?v=20261222"></script>
+<script src="quiz-sync.js?v=20261222"></script>
+<script src="quiz-firebase.js?v=20261222"></script>
 </body>
 </html>
