@@ -261,10 +261,11 @@
 
 <div id="toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm w-[calc(100%-2rem)]" role="status" aria-live="polite"></div>
 
-<script src="quiz-data.js?v=20261224"></script>
-<script src="quiz-learning-data.js?v=20261224"></script>
-<script src="quiz-learning.js?v=20261224"></script>
-<script src="quiz-diagrams.js?v=20261224"></script>
+<script src="quiz-data.js?v=20261224-2"></script>
+<script src="quiz-learning-data.js?v=20261224-2"></script>
+<script src="quiz-learning.js?v=20261224-2"></script>
+<script src="quiz-diagrams.js?v=20261224-2"></script>
+<script src="quiz-tables.js?v=20261224-2"></script>
 <script>
 // ===================== APP STATE =====================
 const S = {
@@ -707,6 +708,23 @@ function renderDiagram(conceptId) {
     d.verifiedOn ? null : h('p', { class: 'text-xs text-amber-700 mt-1' }, '※ この図は公式資料での確認がまだです。'),
     sourceLinks((d.sources || []).filter(QL ? QL.isSafeAwsUrl : () => false)));
 }
+// ---- 概念の比較表（quiz-tables.js のデータを HTML の表に描く。文字は textContent で入れる） ----
+const TABLES = typeof CONCEPT_TABLES !== 'undefined' ? CONCEPT_TABLES : {};
+function renderConceptTable(conceptId) {
+  const t = TABLES[conceptId];
+  if (!t) return null;
+  const th = 'border border-slate-300 px-2 py-1.5 text-left align-top';
+  const table = h('table', { class: 'w-full text-xs border-collapse', style: t.columns.length >= 4 ? 'min-width:440px' : '' },
+    h('thead', {}, h('tr', {}, t.columns.map(c => h('th', { class: th + ' bg-slate-100 font-bold text-slate-700' }, c)))),
+    h('tbody', {}, t.rows.map(r => h('tr', {}, r.map((v, i) => i
+      ? h('td', { class: 'border border-slate-300 px-2 py-1.5 align-top leading-relaxed text-slate-700' }, v)
+      : h('th', { class: th + ' bg-slate-50 font-bold text-slate-800', scope: 'row', style: 'min-width:5.5em' }, v))))));
+  return h('figure', { class: 'my-3' },
+    h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, `表：${t.title}`),
+    h('div', { class: 'bg-white border border-slate-200 rounded-xl p-2 overflow-x-auto' }, table),
+    t.caption ? h('figcaption', { class: 'text-xs text-slate-600 leading-relaxed mt-2' }, t.caption) : null,
+    t.verifiedOn ? null : h('p', { class: 'text-xs text-amber-700 mt-1' }, '※ この表は公式資料での確認がまだです。'));
+}
 const conceptName = id => (LDATA.concepts[id] && LDATA.concepts[id].name) || id;
 const serviceName = id => (LDATA.services[id] && LDATA.services[id].name) || id;
 
@@ -837,6 +855,11 @@ function renderQuestionLearning(q, chosen) {
     if (fig) box.appendChild(h('details', { class: 'mb-3 border border-blue-200 bg-blue-50 rounded-xl p-3' },
       h('summary', { class: 'text-xs font-bold text-blue-800 cursor-pointer' }, `図で確認：${DIAGRAMS[id].title}`), fig));
   });
+  content.primaryConceptIds.filter(id => TABLES[id]).forEach(id => {
+    const tb = renderConceptTable(id);
+    if (tb) box.appendChild(h('details', { class: 'mb-3 border border-blue-200 bg-blue-50 rounded-xl p-3' },
+      h('summary', { class: 'text-xs font-bold text-blue-800 cursor-pointer' }, `表で確認：${TABLES[id].title}`), tb));
+  });
   box.appendChild(h('div', { class: 'text-xs font-bold text-slate-700 mb-2' }, 'この問題を解くために必要な知識'));
   box.appendChild(h('div', { class: 'flex flex-wrap gap-2 mb-3' }, content.concepts.map(c =>
     h('button', { class: `text-xs px-3 py-1.5 rounded-lg border ${content.primaryConceptIds.includes(c.id) ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700'}`, onclick: () => openLearn(c.id) },
@@ -870,6 +893,7 @@ function openLearn(conceptId, back) {
       h('div', { class: 'flex items-start gap-2 flex-wrap mb-2' }, h('h1', { class: 'text-lg font-bold text-slate-800 flex-1 min-w-0' }, c.name), verifiedBadge(c)),
       h('p', { class: 'text-sm text-slate-700 leading-relaxed mb-4' }, c.summary),
       renderDiagram(conceptId),
+      renderConceptTable(conceptId),
       (c.decisionPoints || []).length ? h('div', {}, h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, '判断のポイント'),
         h('ul', { class: 'text-sm text-slate-700 list-disc pl-5 space-y-1 mb-4' }, c.decisionPoints.map(p => h('li', {}, p)))) : null,
       (c.comparisons || []).length ? h('div', {}, h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, '比較・混同しやすい点'),
@@ -1193,8 +1217,8 @@ refreshLearningEntry();
 renderCloud(window.QuizCloud && window.QuizCloud.getState());
 </script>
 <!-- クラウド同期（firebase-config.js が null なら何もしない）。上の画面の処理より後に読み込み、状態はイベントで受け取る -->
-<script src="firebase-config.js?v=20261224"></script>
-<script src="quiz-sync.js?v=20261224"></script>
-<script src="quiz-firebase.js?v=20261224"></script>
+<script src="firebase-config.js?v=20261224-2"></script>
+<script src="quiz-sync.js?v=20261224-2"></script>
+<script src="quiz-firebase.js?v=20261224-2"></script>
 </body>
 </html>

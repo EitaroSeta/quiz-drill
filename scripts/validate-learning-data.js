@@ -26,8 +26,9 @@ function loadRoot(root) {
   const L = evalConsts(p('quiz-learning-data.js'), ['QUIZ_LEARNING_META', 'CONCEPT_MASTER', 'SERVICE_MASTER']);
   const hierarchy = fs.existsSync(p('quiz-learning-hierarchy.js')) ? evalConsts(p('quiz-learning-hierarchy.js'), ['CONCEPT_HIERARCHY']).CONCEPT_HIERARCHY : null;
   const diagrams = fs.existsSync(p('quiz-diagrams.js')) ? evalConsts(p('quiz-diagrams.js'), ['CONCEPT_DIAGRAMS']).CONCEPT_DIAGRAMS : null;
+  const tables = fs.existsSync(p('quiz-tables.js')) ? evalConsts(p('quiz-tables.js'), ['CONCEPT_TABLES']).CONCEPT_TABLES : null;
   const reviewLog = fs.existsSync(p('learning-data-review-log.json')) ? JSON.parse(fs.readFileSync(p('learning-data-review-log.json'), 'utf8')) : null;
-  return { config: QUIZ_CONFIG, bank: QUESTION_BANK, meta: L.QUIZ_LEARNING_META, concepts: L.CONCEPT_MASTER, services: L.SERVICE_MASTER, hierarchy, reviewLog, diagrams };
+  return { config: QUIZ_CONFIG, bank: QUESTION_BANK, meta: L.QUIZ_LEARNING_META, concepts: L.CONCEPT_MASTER, services: L.SERVICE_MASTER, hierarchy, reviewLog, diagrams, tables };
 }
 const loadQuizDataFile = file => { const d = evalConsts(file, ['QUIZ_CONFIG', 'QUESTION_BANK']); return { config: d.QUIZ_CONFIG, bank: d.QUESTION_BANK }; };
 
@@ -113,7 +114,7 @@ function compareRevisions(oldBank, newBank) {
 // ---- 検証の本体 ----
 // data: loadRoot() の返り値。opts: { requireAll, baseline: {config, bank}, expectUnchanged, minJudgeableRatio, today }
 function validate(data, opts = {}) {
-  const { config, bank: QUESTION_BANK, meta: META, concepts: CONCEPTS, services: SERVICES, hierarchy, reviewLog, diagrams } = data;
+  const { config, bank: QUESTION_BANK, meta: META, concepts: CONCEPTS, services: SERVICES, hierarchy, reviewLog, diagrams, tables } = data;
   const today = opts.today || todayStr();
   const errors = [], warnings = [], info = [];
   const err = m => errors.push(m), warn = m => warnings.push(m);
@@ -307,6 +308,30 @@ function validate(data, opts = {}) {
     });
     const unverifiedDg = Object.values(diagrams).filter(d => d && d.verifiedOn === null).length;
     info.push(`概念の図: ${Object.keys(diagrams).length}件（公式資料で未確認 ${unverifiedDg}件）`);
+  }
+
+  // ---- 概念の比較表（quiz-tables.js） ----
+  if (tables) {
+    const cellOk = v => typeof v === 'string' && v.trim() !== '';
+    Object.entries(tables).forEach(([id, t]) => {
+      const at = `表 ${id}`;
+      if (!CONCEPTS[id]) err(`${at}: 概念 ${id} が CONCEPT_MASTER にない`);
+      if (!t || typeof t.title !== 'string' || !t.title.trim()) err(`${at}: title がない`);
+      const cols = t && Array.isArray(t.columns) ? t.columns : null;
+      if (!cols || cols.length < 2) { err(`${at}: columns は2列以上の配列`); return; }
+      if (cols.slice(1).some(c => !cellOk(c))) err(`${at}: 空の列見出しがある（1列目以外）`);
+      if (typeof cols[0] !== 'string') err(`${at}: 1列目の見出しは文字列（空文字可）`);
+      const rows = Array.isArray(t.rows) ? t.rows : [];
+      if (rows.length < 2) err(`${at}: rows は2行以上`);
+      rows.forEach((r, i) => {
+        if (!Array.isArray(r) || r.length !== cols.length) err(`${at} rows[${i}]: セル数が列数（${cols.length}）と違う`);
+        else if (!r.every(cellOk)) err(`${at} rows[${i}]: 空のセルがある（対象外は「—」と書く）`);
+      });
+      if (t.caption !== undefined && !cellOk(t.caption)) err(`${at}: caption が空`);
+      checkSources(at, t);
+    });
+    const unverifiedTb = Object.values(tables).filter(t => t && t.verifiedOn === null).length;
+    info.push(`概念の比較表: ${Object.keys(tables).length}件（公式資料で未確認 ${unverifiedTb}件）`);
   }
 
   // ---- レビュー記録 ----
