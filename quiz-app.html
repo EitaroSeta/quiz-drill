@@ -261,9 +261,9 @@
 
 <div id="toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm w-[calc(100%-2rem)]" role="status" aria-live="polite"></div>
 
-<script src="quiz-data.js?v=20261222"></script>
-<script src="quiz-learning-data.js?v=20261222"></script>
-<script src="quiz-learning.js?v=20261222"></script>
+<script src="quiz-data.js?v=20261222-2"></script>
+<script src="quiz-learning-data.js?v=20261222-2"></script>
+<script src="quiz-learning.js?v=20261222-2"></script>
 <script>
 // ===================== APP STATE =====================
 const S = {
@@ -924,7 +924,7 @@ function renderHistory() {
   }
   document.getElementById('history-title').textContent = '過去の回';
   const list = QL.listSessions(history);
-  box.appendChild(h('p', { class: 'text-xs text-slate-500 mb-3 px-1' }, `保存されている${list.length}回分（新しい順）。回を選ぶと、出題された問題と自分の回答・解説を見返せます。`));
+  box.appendChild(h('p', { class: 'text-xs text-slate-500 mb-3 px-1' }, `保存されている${list.length}回分（通常${list.filter(s => s.mode === 'normal').length}回・復習${list.filter(s => s.mode === 'review').length}回、新しい順）。回を選ぶと、出題された問題と自分の回答・解説を見返せます。`));
   if (!list.length) { box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-6 text-sm text-slate-600' }, 'まだ記録がありません。')); return; }
   box.appendChild(h('ul', { class: 'space-y-2' }, list.map(s => {
     const m = QL.sessionSummary(s);
@@ -1008,6 +1008,18 @@ async function deleteLearning() {
 
 // ---- クラウド同期（quiz-firebase.js が状態を知らせる。設定がなければ何も表示しない） ----
 const cloudSignedIn = () => !!(window.QuizCloud && window.QuizCloud.available && window.QuizCloud.getState().user);
+// この端末に保存されている回の内訳（同期後はクラウドの分も含む）
+function historyCounts() {
+  const r = QL ? QL.loadHistory(QUIZ_ID) : null;
+  const ss = r && r.ok ? r.history.sessions : [];
+  const normal = ss.filter(s => s.mode === 'normal').length;
+  return { total: ss.length, normal, review: ss.filter(s => s.mode === 'review').length };
+}
+function syncedSummary(st) {
+  const c = historyCounts();
+  const moved = [st.downloaded ? `クラウドから${st.downloaded}回取り込み` : '', st.uploaded ? `${st.uploaded}回をクラウドへ送信` : ''].filter(Boolean).join('・');
+  return `合計${c.total}回（通常${c.normal}回・復習${c.review}回）${moved ? `。今回の同期：${moved}` : ''}`;
+}
 function renderCloud(st) {
   const box = document.getElementById('cloud-box'), status = document.getElementById('cloud-status'), btn = document.getElementById('cloud-btn');
   if (!window.QuizCloud || !window.QuizCloud.available || !st || st.status === 'off') { box.hidden = true; return; }
@@ -1017,7 +1029,7 @@ function renderCloud(st) {
     loading: '同期の準備中…',
     'signed-out': '☁ Googleアカウントでログインすると、学習履歴をほかの端末と同期できます。',
     syncing: `☁ ${name} で同期中…`,
-    synced: `☁ ${name} で同期済み${st.downloaded ? `（クラウドから${st.downloaded}回分を取り込みました）` : ''}`,
+    synced: `☁ ${name} で同期済み：${syncedSummary(st)}`,
     error: `⚠ ${st.message || '同期でエラーが起きました。'}`,
   }[st.status] || '';
   status.textContent = st.status === 'synced' && st.message ? `${text}。${st.message}` : text;
@@ -1111,8 +1123,8 @@ refreshLearningEntry();
 renderCloud(window.QuizCloud && window.QuizCloud.getState());
 </script>
 <!-- クラウド同期（firebase-config.js が null なら何もしない）。上の画面の処理より後に読み込み、状態はイベントで受け取る -->
-<script src="firebase-config.js?v=20261222"></script>
-<script src="quiz-sync.js?v=20261222"></script>
-<script src="quiz-firebase.js?v=20261222"></script>
+<script src="firebase-config.js?v=20261222-2"></script>
+<script src="quiz-sync.js?v=20261222-2"></script>
+<script src="quiz-firebase.js?v=20261222-2"></script>
 </body>
 </html>

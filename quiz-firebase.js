@@ -2,7 +2,7 @@
 // firebase-config.js の QUIZ_FIREBASE_CONFIG が null のときは何もしない（Firebase も読み込まない）。
 // 保存場所: users/{uid}/quizzes/{quizId}/sessions/{sessionId}。読み書きできるのは運営者本人だけ（Firebase コンソールに公開した firestore.rules で制限）。
 // 画面へは window の 'quizcloud:change' イベントで状態を知らせる:
-//   detail = { status: 'off'|'loading'|'signed-out'|'syncing'|'synced'|'error', user: {name, email}|null, message, downloaded }
+//   detail = { status: 'off'|'loading'|'signed-out'|'syncing'|'synced'|'error', user: {name, email}|null, message, downloaded, uploaded }
 (function () {
   'use strict';
   const FIREBASE_VERSION = '11.0.2';
@@ -12,7 +12,7 @@
   // QUIZ_CONFIG は quiz-data.js の const（window のプロパティにならない）
   const quizId = (typeof QUIZ_CONFIG !== 'undefined' && QUIZ_CONFIG.quizId) || 'default';
 
-  let state = { status: 'off', user: null, message: '', downloaded: 0 };
+  let state = { status: 'off', user: null, message: '', downloaded: 0, uploaded: 0 };
   const emit = patch => {
     state = Object.assign({}, state, patch);
     window.dispatchEvent(new CustomEvent('quizcloud:change', { detail: state }));
@@ -74,7 +74,7 @@
       try {
         const r = await core.sync(u.uid);
         if (r.error && r.error !== 'quota') emit({ status: 'error', message: 'この端末の学習履歴が読み取れないため、同期を止めました（学習カルテで詳細を確認できます）。' });
-        else emit({ status: 'synced', downloaded: r.downloaded, message: r.error === 'quota' ? 'この端末の保存容量が不足しています。' : '' });
+        else emit({ status: 'synced', downloaded: r.downloaded, uploaded: r.uploaded, message: r.error === 'quota' ? 'この端末の保存容量が不足しています。' : '' });
       } catch (e) {
         // 運営者以外のアカウントは firestore.rules で拒否される。ログアウトして終わる
         if (e && e.code === 'permission-denied') {
@@ -98,7 +98,7 @@
     cloud.push = async session => {
       const u = a.currentUser;
       if (!u) return;
-      try { await core.push(u.uid, session); emit({ status: 'synced', downloaded: 0, message: '' }); }
+      try { await core.push(u.uid, session); emit({ status: 'synced', downloaded: 0, uploaded: 0, message: '' }); }
       catch (e) { emit({ status: 'error', message: '今回の結果をクラウドに保存できませんでした（' + errCode(e) + '）。次回の同期で送ります。' }); }
     };
     cloud.clearRemote = async () => {
@@ -108,7 +108,7 @@
     };
 
     auth.onAuthStateChanged(a, u => {
-      if (!u) { emit({ status: 'signed-out', user: null, message: '', downloaded: 0 }); return; }
+      if (!u) { emit({ status: 'signed-out', user: null, message: '', downloaded: 0, uploaded: 0 }); return; }
       emit({ user: who(u) });
       syncNow();
     });
