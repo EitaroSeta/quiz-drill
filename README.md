@@ -41,6 +41,7 @@ A browser-based quiz drill app with swappable question data, timer, review mode,
 | 関連知識 | 問題を解くために必要な概念・サービス・比較のポイントとAWS公式資料へのリンク |
 | 学習カルテ | 直近3回／すべての通常出題を集計し、分野・概念・サービス（参考）別に表示 |
 | 過去の回の振り返り | 学習カルテから、保存されている回を新しい順に一覧（日時・モード・正答率・所要時間）。回を選ぶと出題された問題・自分の選択・正解・解説を表示し、「間違えた問題だけ」で絞り込める。各問題に過去の回答の推移（例: 12/1×(A) → 12/8○）を表示。回答後に改訂された問題は当時の選択と正解だけを表示（問題文は保存しない） |
+| 概念の図 | 経路や構成が分かりにくい概念に、箱と矢印の図を付ける（関連知識の画面と、解答確認の「図で確認」）。図も教材と同じく公式資料で確認した日付を持ち、未確認の図には注意書きを出す。2026-12-23時点で4件（エンドポイント、Direct ConnectとVPN、Gateway Load Balancer、RDSのマルチAZとリードレプリカ） |
 | 苦手分野の復習 | 苦手な概念に関連する問題だけを出題（復習の結果は通常の評価と別に集計） |
 
 ## 学習支援機能
@@ -84,6 +85,7 @@ PLAYWRIGHT_MODULE=<playwrightのパス> node tests/e2e-learning.js . <改修前�
 - 設問別タグ: 概念・サービスの参照先、`primaryConceptIds`・`primaryServiceIds`・`relatedServiceIds` の重複、全誤答と全選び忘れの対応、各 `conceptIds` が空でないこと・重複がないこと
 - 教材: `verifiedOn` が実在する過去の日付か `null`、未検証の教材に理由（`verificationNote`）があること、公式資料のURLの許可範囲
 - 概念の階層（`quiz-learning-hierarchy.js`）: 分類IDの重複・形式、親の参照先、循環参照、階層の深さ、未分類の詳細概念、1つの概念が複数の中分類に属していないこと。分類ごとの主問題数と、弱点判定に必要な問題数（異なる3問）がある分類の割合を表示する（問題数の少ない詳細概念はエラーにしない。`--min-judgeable-ratio 0.8` のように下限を指定するとエラーにできる）
+- 概念の図（`quiz-diagrams.js`）: 概念IDの参照先、ノードIDの重複、矢印の参照先、図の範囲からのはみ出し、種類（kind）、説明文、出典URLの許可範囲と確認日（教材と同じ規則）
 - revision（`--baseline <旧quiz-data.js>` か `--baseline-ref <gitの参照>`）: 正解・形式・選択肢IDが変わったのに `revision` が同じならエラー、問題文・選択肢の文言だけの変更や、変更なしでの `revision` の増加は警告。`--expect-unchanged` を付けると、解説を含めて問題データが変わっていないことも確認する
 - 作業記録（`learning-data-review-log.json`）: 日付・件数の形式、修正件数の内訳と合計の一致
 
@@ -162,6 +164,7 @@ const QUESTION_BANK = [
 | `firebase-config.js` | Firebase の設定（既定は `null`＝同期なし） |
 | `firestore.rules` | Firestore のアクセス制御ルール（運営者本人だけが読み書き） |
 | `quiz-learning-hierarchy.js` | 概念の階層（大分類・中分類と、中分類に属する詳細概念）。検証と一覧で使う（アプリの分析ではまだ使っていない） |
+| `quiz-diagrams.js` | 概念の図（`CONCEPT_DIAGRAMS`）。キーは概念ID、箱・囲み・矢印の座標と説明文・出典・確認日。アプリがSVGに描く（AWS公式アイコンは使わない）。無ければ図を出さないだけ |
 | `learning-data-review-log.json` | 学習データの作成・レビュー・検証の作業記録 |
 | `scripts/validate-learning-data.js` | 学習データの検証 |
 | `scripts/learning-data-review.js` | `LEARNING_DATA_REVIEW.md`（学習データの一覧と作業実績）の生成 |

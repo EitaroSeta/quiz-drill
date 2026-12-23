@@ -129,6 +129,16 @@
         "記述を確認できる範囲に修正": 4
       },
       "summary": "未確認だった5件（Control Tower、Direct ConnectのVPNバックアップ、Gateway Load Balancer、EFA、リージョン間の転送費用）を、作成者が公式ページ（ドキュメントの.md版、S3料金ページのHTML、Direct ConnectのFAQ）を取得して照合した。推論だった比較の記述4件を公式の記載に沿って書き換え（StackSetsの比較→Organizationsとの関係、LAGは同じエンドポイントで終端、Network Firewallはマネージド型、EFAはクラスター配置グループでの起動が推奨で必須ではない）、5件とも確認済みにした。"
+    },
+    {
+      "id": "add-concept-diagrams-1",
+      "name": "概念の図（試作4件）",
+      "date": "2026-12-23",
+      "actor": "作成者（AI）",
+      "agents": 0,
+      "fixes": 0,
+      "fixBreakdown": {},
+      "summary": "経路の理解が要る4概念（ゲートウェイ/インターフェースエンドポイント、Direct ConnectとVPNのバックアップ、Gateway Load Balancer、RDSのマルチAZとリードレプリカ）に図を付けた。図の各要素（料金の有無、ENI、BGPルートの優先、GENEVE 6081とルートテーブルによる経路の順序、同期/非同期レプリケーションとスタンバイの読み取り不可）は、作成者が公式ページ（.md版）を取得して確認した。独立レビューはしていない"
     }
   ]
 }

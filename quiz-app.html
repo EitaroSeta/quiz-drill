@@ -261,9 +261,10 @@
 
 <div id="toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm w-[calc(100%-2rem)]" role="status" aria-live="polite"></div>
 
-<script src="quiz-data.js?v=20261222-2"></script>
-<script src="quiz-learning-data.js?v=20261222-2"></script>
-<script src="quiz-learning.js?v=20261222-2"></script>
+<script src="quiz-data.js?v=20261223"></script>
+<script src="quiz-learning-data.js?v=20261223"></script>
+<script src="quiz-learning.js?v=20261223"></script>
+<script src="quiz-diagrams.js?v=20261223"></script>
 <script>
 // ===================== APP STATE =====================
 const S = {
@@ -643,6 +644,69 @@ function notify(msg) {
 }
 const newSessionId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 function beginSession(mode) { if (mode === 'normal') { LS.origin = null; LS.resultsReady = false; } LS.mode = mode; LS.sessionId = newSessionId(); }
+// ---- 概念の図（quiz-diagrams.js のデータを SVG に描く。文字は textContent で入れる） ----
+const DIAGRAMS = typeof CONCEPT_DIAGRAMS !== 'undefined' ? CONCEPT_DIAGRAMS : {};
+const DG_AREA = { vpc: ['#16a34a', '#f0fdf4', '5 3'], public: ['#16a34a', '#dcfce7', ''], private: ['#2563eb', '#eff6ff', ''], az: ['#0284c7', '#f0f9ff', '5 3'], onprem: ['#64748b', '#f8fafc', ''], aws: ['#ea580c', '#fff7ed', ''], plain: ['#94a3b8', '#ffffff', ''] };
+const DG_NODE = { compute: ['#ea580c', '#fff7ed'], network: ['#7c3aed', '#f5f3ff'], endpoint: ['#7c3aed', '#ede9fe'], storage: ['#16a34a', '#f0fdf4'], db: ['#2563eb', '#eff6ff'], service: ['#0f766e', '#f0fdfa'], external: ['#475569', '#f1f5f9'] };
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (v !== null && v !== undefined && v !== '') e.setAttribute(k, v); });
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svgText(parent, x, y, label, attrs) {
+  const lines = String(label).split('\n'), lh = 12.5;
+  const t = svgEl('text', Object.assign({ x, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#1e293b' }, attrs || {}), parent);
+  lines.forEach((ln, i) => { const sp = svgEl('tspan', { x, y: y - (lines.length - 1) * lh / 2 + i * lh + 3.5 }, t); sp.textContent = ln; });
+  return t;
+}
+// 箱の中心から点(px,py)へ向かう線が箱の縁と交わる点
+function boxEdgePoint(n, px, py) {
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2, dx = px - cx, dy = py - cy;
+  if (!dx && !dy) return [cx, cy];
+  const sx = dx ? (n.w / 2) / Math.abs(dx) : Infinity, sy = dy ? (n.h / 2) / Math.abs(dy) : Infinity, k = Math.min(sx, sy);
+  return [cx + dx * k, cy + dy * k];
+}
+function renderDiagram(conceptId) {
+  const d = DIAGRAMS[conceptId];
+  if (!d) return null;
+  const nodes = Object.fromEntries((d.nodes || []).map(n => [n.id, n]));
+  const svg = svgEl('svg', { viewBox: `0 0 ${d.width} ${d.height}`, role: 'img', 'aria-label': d.title, class: 'w-full h-auto', style: 'max-width:520px' });
+  const defs = svgEl('defs', {}, svg);
+  const mk = svgEl('marker', { id: `dg-arrow-${conceptId}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+  svgEl('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#334155' }, mk);
+  (d.areas || []).forEach(a => {
+    const [stroke, fill, dash] = DG_AREA[a.kind] || DG_AREA.plain;
+    svgEl('rect', { x: a.x, y: a.y, width: a.w, height: a.h, rx: 8, fill, stroke, 'stroke-width': 1.5, 'stroke-dasharray': dash }, svg);
+    const t = svgEl('text', { x: a.x + 8, y: a.y + 14, 'font-size': 10, 'font-weight': 'bold', fill: stroke }, svg); t.textContent = a.label;
+  });
+  const labels = [];
+  (d.edges || []).forEach(e => {
+    const a = nodes[e.from], b = nodes[e.to]; if (!a || !b) return;
+    const via = e.via || [];
+    const first = via[0] || [b.x + b.w / 2, b.y + b.h / 2], last = via[via.length - 1] || [a.x + a.w / 2, a.y + a.h / 2];
+    const pts = [boxEdgePoint(a, ...first), ...via, boxEdgePoint(b, ...last)];
+    svgEl('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: '#334155', 'stroke-width': e.thick ? 2.6 : 1.4, 'stroke-dasharray': e.dashed ? '5 4' : '',
+      'marker-end': `url(#dg-arrow-${conceptId})`, 'marker-start': e.both ? `url(#dg-arrow-${conceptId})` : '' }, svg);
+    if (e.label) {
+      const mid = Math.floor((pts.length - 1) / 2), p = pts[mid], q = pts[mid + 1];
+      labels.push([e.lx ?? (p[0] + q[0]) / 2, e.ly ?? (p[1] + q[1]) / 2, e.label]);
+    }
+  });
+  (d.nodes || []).forEach(n => {
+    const [stroke, fill] = DG_NODE[n.kind] || DG_NODE.external;
+    svgEl('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: 6, fill, stroke, 'stroke-width': 1.6 }, svg);
+    svgText(svg, n.x + n.w / 2, n.y + n.h / 2, n.label, { 'font-weight': 'bold' });
+  });
+  // 矢印の文字は最後に描き、白い縁取りで線の上でも読めるようにする
+  labels.forEach(([x, y, t]) => { svgText(svg, x, y, t, { 'font-size': 9.5, fill: '#0f172a', stroke: '#ffffff', 'stroke-width': 3, 'paint-order': 'stroke' }); });
+  return h('figure', { class: 'my-3' },
+    h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, `図：${d.title}`),
+    h('div', { class: 'bg-white border border-slate-200 rounded-xl p-2 flex justify-center' }, svg),
+    h('figcaption', { class: 'text-xs text-slate-600 leading-relaxed mt-2' }, d.caption || ''),
+    d.verifiedOn ? null : h('p', { class: 'text-xs text-amber-700 mt-1' }, '※ この図は公式資料での確認がまだです。'),
+    sourceLinks((d.sources || []).filter(QL ? QL.isSafeAwsUrl : () => false)));
+}
 const conceptName = id => (LDATA.concepts[id] && LDATA.concepts[id].name) || id;
 const serviceName = id => (LDATA.services[id] && LDATA.services[id].name) || id;
 
@@ -768,6 +832,11 @@ function renderQuestionLearning(q, chosen) {
   } else if (content.status === 'incorrect') {
     box.appendChild(h('p', { class: 'text-xs text-slate-500 mb-3' }, 'この誤答に対応する確認ポイントは未登録です。下の概念を復習しましょう。'));
   }
+  content.primaryConceptIds.filter(id => DIAGRAMS[id]).forEach(id => {
+    const fig = renderDiagram(id);
+    if (fig) box.appendChild(h('details', { class: 'mb-3 border border-blue-200 bg-blue-50 rounded-xl p-3' },
+      h('summary', { class: 'text-xs font-bold text-blue-800 cursor-pointer' }, `図で確認：${DIAGRAMS[id].title}`), fig));
+  });
   box.appendChild(h('div', { class: 'text-xs font-bold text-slate-700 mb-2' }, 'この問題を解くために必要な知識'));
   box.appendChild(h('div', { class: 'flex flex-wrap gap-2 mb-3' }, content.concepts.map(c =>
     h('button', { class: `text-xs px-3 py-1.5 rounded-lg border ${content.primaryConceptIds.includes(c.id) ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700'}`, onclick: () => openLearn(c.id) },
@@ -800,6 +869,7 @@ function openLearn(conceptId, back) {
     box.appendChild(h('div', { class: 'bg-white rounded-2xl shadow p-6 mb-4' },
       h('div', { class: 'flex items-start gap-2 flex-wrap mb-2' }, h('h1', { class: 'text-lg font-bold text-slate-800 flex-1 min-w-0' }, c.name), verifiedBadge(c)),
       h('p', { class: 'text-sm text-slate-700 leading-relaxed mb-4' }, c.summary),
+      renderDiagram(conceptId),
       (c.decisionPoints || []).length ? h('div', {}, h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, '判断のポイント'),
         h('ul', { class: 'text-sm text-slate-700 list-disc pl-5 space-y-1 mb-4' }, c.decisionPoints.map(p => h('li', {}, p)))) : null,
       (c.comparisons || []).length ? h('div', {}, h('div', { class: 'text-xs font-bold text-slate-700 mb-1' }, '比較・混同しやすい点'),
@@ -1123,8 +1193,8 @@ refreshLearningEntry();
 renderCloud(window.QuizCloud && window.QuizCloud.getState());
 </script>
 <!-- クラウド同期（firebase-config.js が null なら何もしない）。上の画面の処理より後に読み込み、状態はイベントで受け取る -->
-<script src="firebase-config.js?v=20261222-2"></script>
-<script src="quiz-sync.js?v=20261222-2"></script>
-<script src="quiz-firebase.js?v=20261222-2"></script>
+<script src="firebase-config.js?v=20261223"></script>
+<script src="quiz-sync.js?v=20261223"></script>
+<script src="quiz-firebase.js?v=20261223"></script>
 </body>
 </html>

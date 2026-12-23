@@ -25,8 +25,9 @@ function loadRoot(root) {
   const { QUIZ_CONFIG, QUESTION_BANK } = evalConsts(p('quiz-data.js'), ['QUIZ_CONFIG', 'QUESTION_BANK']);
   const L = evalConsts(p('quiz-learning-data.js'), ['QUIZ_LEARNING_META', 'CONCEPT_MASTER', 'SERVICE_MASTER']);
   const hierarchy = fs.existsSync(p('quiz-learning-hierarchy.js')) ? evalConsts(p('quiz-learning-hierarchy.js'), ['CONCEPT_HIERARCHY']).CONCEPT_HIERARCHY : null;
+  const diagrams = fs.existsSync(p('quiz-diagrams.js')) ? evalConsts(p('quiz-diagrams.js'), ['CONCEPT_DIAGRAMS']).CONCEPT_DIAGRAMS : null;
   const reviewLog = fs.existsSync(p('learning-data-review-log.json')) ? JSON.parse(fs.readFileSync(p('learning-data-review-log.json'), 'utf8')) : null;
-  return { config: QUIZ_CONFIG, bank: QUESTION_BANK, meta: L.QUIZ_LEARNING_META, concepts: L.CONCEPT_MASTER, services: L.SERVICE_MASTER, hierarchy, reviewLog };
+  return { config: QUIZ_CONFIG, bank: QUESTION_BANK, meta: L.QUIZ_LEARNING_META, concepts: L.CONCEPT_MASTER, services: L.SERVICE_MASTER, hierarchy, reviewLog, diagrams };
 }
 const loadQuizDataFile = file => { const d = evalConsts(file, ['QUIZ_CONFIG', 'QUESTION_BANK']); return { config: d.QUIZ_CONFIG, bank: d.QUESTION_BANK }; };
 
@@ -112,7 +113,7 @@ function compareRevisions(oldBank, newBank) {
 // ---- 検証の本体 ----
 // data: loadRoot() の返り値。opts: { requireAll, baseline: {config, bank}, expectUnchanged, minJudgeableRatio, today }
 function validate(data, opts = {}) {
-  const { config, bank: QUESTION_BANK, meta: META, concepts: CONCEPTS, services: SERVICES, hierarchy, reviewLog } = data;
+  const { config, bank: QUESTION_BANK, meta: META, concepts: CONCEPTS, services: SERVICES, hierarchy, reviewLog, diagrams } = data;
   const today = opts.today || todayStr();
   const errors = [], warnings = [], info = [];
   const err = m => errors.push(m), warn = m => warnings.push(m);
@@ -263,6 +264,50 @@ function validate(data, opts = {}) {
     }
   } else warn('概念の階層（quiz-learning-hierarchy.js）がない');
   info.push(`誤答分析専用の概念（主概念として登録された問題がなく、誤答・選び忘れでだけ参照される）: ${H.wrongOnly.length}件`);
+
+  // ---- 概念の図（quiz-diagrams.js） ----
+  if (diagrams) {
+    const AREA_KINDS = ['vpc', 'public', 'private', 'az', 'onprem', 'aws', 'plain'];
+    const NODE_KINDS = ['compute', 'network', 'endpoint', 'storage', 'db', 'service', 'external'];
+    const num = v => typeof v === 'number' && Number.isFinite(v);
+    Object.entries(diagrams).forEach(([id, d]) => {
+      const at = `図 ${id}`;
+      if (!CONCEPTS[id]) err(`${at}: 概念 ${id} が CONCEPT_MASTER にない`);
+      if (!d || typeof d.title !== 'string' || !d.title.trim()) err(`${at}: title がない`);
+      if (!d || !d.caption) err(`${at}: caption（図の説明文）がない`);
+      if (!d || !num(d.width) || !num(d.height) || d.width <= 0 || d.height <= 0) { err(`${at}: width/height が正の数でない`); return; }
+      const inside = (o, where) => {
+        if (![o.x, o.y, o.w, o.h].every(num) || o.w <= 0 || o.h <= 0) err(`${where}: x/y/w/h が不正`);
+        else if (o.x < 0 || o.y < 0 || o.x + o.w > d.width || o.y + o.h > d.height) err(`${where}: 図の範囲（${d.width}×${d.height}）からはみ出す`);
+      };
+      (Array.isArray(d.areas) ? d.areas : []).forEach((a, i) => {
+        inside(a, `${at} areas[${i}]`);
+        if (!AREA_KINDS.includes(a.kind)) err(`${at} areas[${i}]: kind が不正 (${a.kind})`);
+        if (!a.label) err(`${at} areas[${i}]: label がない`);
+      });
+      const nodes = Array.isArray(d.nodes) ? d.nodes : [];
+      if (!nodes.length) err(`${at}: nodes がない`);
+      const ids = nodes.map(n => n && n.id);
+      dups(ids).forEach(x => err(`${at}: ノードIDの重複 ${x}`));
+      nodes.forEach((n, i) => {
+        const w = `${at} ノード ${n && n.id || i}`;
+        if (!n || !n.id) err(`${w}: id がない`);
+        if (!n || !n.label) err(`${w}: label がない`);
+        if (!NODE_KINDS.includes(n && n.kind)) err(`${w}: kind が不正 (${n && n.kind})`);
+        if (n) inside(n, w);
+      });
+      (Array.isArray(d.edges) ? d.edges : []).forEach((e, i) => {
+        const w = `${at} edges[${i}]`;
+        if (!ids.includes(e.from)) err(`${w}: from のノード ${e.from} がない`);
+        if (!ids.includes(e.to)) err(`${w}: to のノード ${e.to} がない`);
+        if (e.via !== undefined && !(Array.isArray(e.via) && e.via.every(p => Array.isArray(p) && p.length === 2 && p.every(num)))) err(`${w}: via は [[x,y],...] の形`);
+        if ((e.lx !== undefined && !num(e.lx)) || (e.ly !== undefined && !num(e.ly))) err(`${w}: lx/ly が数でない`);
+      });
+      checkSources(at, d);
+    });
+    const unverifiedDg = Object.values(diagrams).filter(d => d && d.verifiedOn === null).length;
+    info.push(`概念の図: ${Object.keys(diagrams).length}件（公式資料で未確認 ${unverifiedDg}件）`);
+  }
 
   // ---- レビュー記録 ----
   if (reviewLog) {

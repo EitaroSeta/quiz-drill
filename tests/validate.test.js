@@ -229,3 +229,14 @@ test('コマンドライン: 壊したデータのフォルダを --root に渡�
   assert.match(ng.stdout, /NG: エラー/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+// ---- 概念の図 ----
+const firstDiagram = d => Object.values(d.diagrams)[0];
+test('図: 存在しない概念の図はエラー', () => { const d = fresh(); d.diagrams['no.such-concept'] = structuredClone(firstDiagram(d)); expectError(d, '概念 no.such-concept が CONCEPT_MASTER にない'); });
+test('図: 矢印の参照先ノードがないとエラー', () => { const d = fresh(); firstDiagram(d).edges[0].to = 'ghost'; expectError(d, 'to のノード ghost がない'); });
+test('図: ノードIDの重複はエラー', () => { const d = fresh(); const g = firstDiagram(d); g.nodes.push({ ...g.nodes[0] }); expectError(d, 'ノードIDの重複'); });
+test('図: 範囲からはみ出す箱はエラー', () => { const d = fresh(); const g = firstDiagram(d); g.nodes[0].x = g.width; expectError(d, 'からはみ出す'); });
+test('図: kind の不正はエラー', () => { const d = fresh(); firstDiagram(d).nodes[0].kind = 'icon'; expectError(d, 'kind が不正 (icon)'); });
+test('図: 許可されていない出典URLはエラー', () => { const d = fresh(); firstDiagram(d).sources = ['https://example.com/']; expectError(d, '許可されていないURL'); });
+test('図: 未確認なのに理由がないとエラー', () => { const d = fresh(); const g = firstDiagram(d); g.verifiedOn = null; delete g.verificationNote; expectError(d, 'verificationNote'); });
+test('図: 説明文がないとエラー', () => { const d = fresh(); delete firstDiagram(d).caption; expectError(d, 'caption'); });
